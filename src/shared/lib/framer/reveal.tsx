@@ -24,7 +24,7 @@ export const Reveal: React.FC<RevealProps> = ({
       opacity: 1,
       x: 0,
       y: 0,
-      transition: { duration: 0.6, ease: "easeOut", delay },
+      transition: { duration: 0.6, ease: "easeOut" as const, delay },
     },
   };
 

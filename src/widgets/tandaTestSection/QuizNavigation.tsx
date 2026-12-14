@@ -1,12 +1,11 @@
-// QuizNavigation.tsx
-import { ArrowBack } from "@mui/icons-material";
-
+import { ArrowLeft } from "lucide-react";
 interface QuizNavigationProps {
   currentQuestionIndex: number;
   totalQuestions: number;
   selectedOption: string | null;
   isSubmitting: boolean;
   onPrevious: () => void;
+  onNext: () => void;
 }
 
 export const QuizNavigation = ({
@@ -15,35 +14,29 @@ export const QuizNavigation = ({
   selectedOption,
   isSubmitting,
   onPrevious,
+  onNext,
 }: QuizNavigationProps) => {
+  const isLast = currentQuestionIndex === totalQuestions - 1;
+
   return (
-    <div className="bg-white border-t border-gray-200 px-4 py-3">
-      <div className="flex justify-between items-center">
-        {/* Кнопка Назад */}
-        <button
-          onClick={onPrevious}
-          disabled={currentQuestionIndex === 0 || isSubmitting}
-          className="flex items-center text-gray-500 hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
-        >
-          <ArrowBack className="text-lg mr-1" />
-          <span>Назад</span>
-        </button>
-
-        {/* Статус */}
-        <div className="flex items-center gap-4">
-          {selectedOption && !isSubmitting && (
-            <span className="text-sm text-gray-500">Переход к следующему...</span>
-          )}
-          {isSubmitting && (
-            <span className="text-sm text-gray-500">Сохранение...</span>
-          )}
-        </div>
-
-        {/* Номер вопроса */}
-        <div className="text-sm text-gray-400 font-medium">
-          {currentQuestionIndex + 1}/{totalQuestions}
-        </div>
-      </div>
+    <div className="flex justify-between items-center">
+      <button
+        type="button"
+        onClick={onPrevious}
+        disabled={currentQuestionIndex === 0}
+        className="py-2 text-sm text-gray-500 hover:text-gray-900 disabled:opacity-30 cursor-pointer disabled:cursor-default"
+      >
+        <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" />
+          Назад
+      </button>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={!selectedOption || isSubmitting}
+        className="px-5 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-medium cursor-pointer disabled:opacity-30 disabled:cursor-default"
+      >
+        {isLast ? "Завершить" : "Далее"}
+      </button>
     </div>
   );
 };

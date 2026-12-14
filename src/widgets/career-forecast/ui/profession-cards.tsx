@@ -21,7 +21,7 @@ export const ProfessionCards = () => {
             transition={{ duration: 0.5, delay: index * 0.1 }}
             className={cn(
               "bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-105 border-l-4",
-              isVisible ? "opacity-100 border-l-[#0c7d70]" : "opacity-60 hover:opacity-80 border-l-gray-300"
+              isVisible ? "opacity-100 border-l-brand-600" : "opacity-60 hover:opacity-80 border-l-gray-300"
             )}
             style={{ borderLeftColor: isVisible ? '#0c7d70' : profession.color }}
             onClick={() => actions.openModal(profession)}
@@ -32,14 +32,14 @@ export const ProfessionCards = () => {
               </h3>
               <div className="flex items-center gap-2">
                 {latestData.growth > 0 ? (
-                  <TrendingUp className="w-5 h-5 text-[#0c7d70]" />
+                  <TrendingUp className="w-5 h-5 text-brand-600" />
                 ) : (
                   <TrendingDown className="w-5 h-5 text-red-500" />
                 )}
                 <span
                   className={cn(
                     "text-sm font-bold",
-                    latestData.growth > 0 ? "text-[#0c7d70]" : "text-red-600"
+                    latestData.growth > 0 ? "text-brand-600" : "text-red-600"
                   )}
                 >
                   {latestData.growth > 0 ? "+" : ""}

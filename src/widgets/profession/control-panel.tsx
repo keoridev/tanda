@@ -5,7 +5,6 @@ import {
   History,
   TrendingUp,
   Calendar,
-  PieChart,
   AreaChart,
 } from "lucide-react";
 import { useProfessionStore } from "~entities/profession";
@@ -96,7 +95,7 @@ export const ControlPanel = () => {
                 <ToggleGroupItem
                   key={option.value}
                   value={option.value}
-                  className="flex flex-col h-20 p-3 data-[state=on]:bg-[#0c7d70] data-[state=on]:text-white hover:bg-[#0c7d70]/10 transition-all"
+                  className="flex flex-col h-20 p-3 data-[state=on]:bg-brand-600 data-[state=on]:text-white hover:bg-brand-600/10 transition-all"
                 >
                   <Icon className="w-5 h-5 mb-2" />
                   <span className="text-sm font-medium">{option.label}</span>
@@ -144,8 +143,8 @@ export const ControlPanel = () => {
                   variant={timeRange === option.value ? "default" : "outline"}
                   className={`flex flex-col h-24 p-4 transition-all hover:scale-105 ${
                     timeRange === option.value 
-                      ? 'bg-[#0c7d70] hover:bg-[#0a6b5f] text-white' 
-                      : 'hover:bg-[#0c7d70]/5 hover:border-[#0c7d70]/30'
+                      ? 'bg-brand-600 hover:bg-brand-700 text-white' 
+                      : 'hover:bg-brand-600/5 hover:border-brand-600/30'
                   }`}
                   onClick={() => actions.setTimeRange(option.value as any)}
                 >
@@ -170,7 +169,7 @@ export const ControlPanel = () => {
               Скачайте данные в различных форматах
             </p>
           </div>
-          <Button variant="outline" size="default" className="gap-2 hover:bg-[#0c7d70] hover:text-white hover:border-[#0c7d70]">
+          <Button variant="outline" size="default" className="gap-2 hover:bg-brand-600 hover:text-white hover:border-brand-600">
             <Download className="w-5 h-5" />
             Экспорт
           </Button>

@@ -1,238 +1,152 @@
-// widgets/tandaStrongSection/ui/StrongSection.tsx
-import { FC, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Trophy, AlertCircle } from "lucide-react";
+import { FC, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  Sparkles,
+  Trophy,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { ProfessionCard } from "~features/tandaStrongSides";
 import { ResultChartProps } from "~features/tandaResults";
-import { fetchTopProfessions, Profession } from "~shared/lib/api/tandaApi";
-
-interface SkillWithProfession {
-  skill: string;
-  score: number;
-  professionData: Profession;
-}
-
-const EmptyState: FC<{ onRetry?: () => void }> = ({ onRetry }) => (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.6, ease: "easeOut" }}
-    className="text-center py-20 bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl border border-white/80 overflow-hidden relative"
-  >
-    <div className="absolute top-0 left-0 w-32 h-32 bg-amber-100/30 rounded-full filter blur-3xl -z-10"></div>
-    <div className="absolute bottom-0 right-0 w-40 h-40 bg-blue-100/30 rounded-full filter blur-3xl -z-10"></div>
-
-    <div className="relative z-10">
-      <div className="mb-8 flex justify-center">
-        <div className="p-4 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl shadow-lg inline-flex">
-          <AlertCircle className="w-10 h-10 text-white" />
-        </div>
-      </div>
-
-      <h3 className="text-3xl font-bold text-gray-800 mb-5 tracking-tight">
-        Результаты пока недоступны
-      </h3>
-
-      <p className="text-xl text-gray-600 max-w-lg mx-auto leading-relaxed mb-8">
-        Пройдите тест, чтобы открыть свои уникальные таланты и найти идеальную
-        профессию
-      </p>
-
-      {onRetry && (
-        <motion.button
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={onRetry}
-          className="px-8 py-3.5 bg-gradient-to-br from-orange-500 to-amber-500 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
-        >
-          Попробовать снова
-        </motion.button>
-      )}
-    </div>
-  </motion.div>
-);
-
-const getBackgroundColor = (index: number): string => {
-  const colors = [
-    "bg-[#8dddce]",
-    "bg-[#98eff7]",
-    "bg-[#e3f1f8]",
-    "bg-[#5ce4f4]",
-    "bg-[#bce1e1]",
-    "bg-[#f7e1b3]",
-  ];
-  return colors[index % colors.length];
-};
+import {
+  calculateFacultyMatches,
+  useTandaConfigStore,
+} from "~entities/tanda-config";
 
 export const StrongSection: FC<ResultChartProps> = ({ results }) => {
-  const [topSkills, setTopSkills] = useState<SkillWithProfession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const faculties = useTandaConfigStore((s) => s.faculties);
+  const skills = useTandaConfigStore((s) => s.skills);
+  const questions = useTandaConfigStore((s) => s.questions);
+  const topCount = useTandaConfigStore((s) => s.settings.topFacultiesCount);
 
-  useEffect(() => {
-    const loadProfessions = async () => {
-      console.log("=== StrongSection загрузка ===");
-      console.log("Получены результаты теста:", results);
+  const [showAll, setShowAll] = useState(false);
 
-      const hasResults = Object.values(results).some((score) => score > 0);
+  const hasPositiveScore = useMemo(
+    () => Object.values(results || {}).some((score) => Number(score) > 0),
+    [results],
+  );
 
-      if (!hasResults) {
-        console.warn("Нет результатов теста");
-        setLoading(false);
-        return;
-      }
+  const allMatches = useMemo(() => {
+    if (!hasPositiveScore) return [];
+    return calculateFacultyMatches(faculties, skills, questions, results);
+  }, [faculties, skills, questions, results, hasPositiveScore]);
 
-      try {
-        setLoading(true);
-        setError(null);
-
-        // Получаем профессии от бэкенда
-        const professionsFromBackend = await fetchTopProfessions(results);
-
-        console.log("Профессии от бэкенда:", professionsFromBackend);
-
-        if (!professionsFromBackend || professionsFromBackend.length === 0) {
-          console.warn("Бэкенд не вернул профессии");
-          setError("Не найдено подходящих профессий");
-          setLoading(false);
-          return;
-        }
-
-        // Детальный лог каждой профессии
-        professionsFromBackend.forEach((prof, idx) => {
-          console.log(`[${idx}] skillDisplay:`, prof.skillDisplay);
-          console.log(`[${idx}] profession:`, prof.profession);
-          console.log(`[${idx}] image:`, prof.image);
-          console.log(`[${idx}] reason:`, prof.reason?.substring(0, 50));
-          console.log(
-            `[${idx}] description:`,
-            prof.description?.substring(0, 50),
-          );
-        });
-
-        // Сортируем по баллам
-        const sortedProfessions = [...professionsFromBackend].sort((a, b) => {
-          const scoreA = results[a.skillDisplay as keyof typeof results] || 0;
-          const scoreB = results[b.skillDisplay as keyof typeof results] || 0;
-          return scoreB - scoreA;
-        });
-
-        const top3Professions = sortedProfessions.slice(0, 3);
-        console.log("Топ-3 профессии:", top3Professions);
-
-        const skillsWithProfessions = top3Professions.map((prof) => {
-          const score = results[prof.skillDisplay as keyof typeof results] || 0;
-
-          console.log("Обрабатываем profession:", prof);
-
-          return {
-            skill: prof.skillDisplay,
-            score: score,
-            professionData: prof,
-          };
-        });
-
-        console.log("Итоговые данные:", skillsWithProfessions);
-        setTopSkills(skillsWithProfessions);
-      } catch (err: any) {
-        console.error("Ошибка загрузки профессий:", err);
-        setError(
-          err.response?.data?.message ||
-            "Не удалось загрузить рекомендации профессий",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProfessions();
-  }, [results]);
-
-  if (loading) {
+  if (!hasPositiveScore || allMatches.length === 0) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Анализируем ваши сильные стороны...</p>
-        </div>
+      <div className="max-w-7xl mx-auto py-12">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center py-16 px-6 bg-white rounded-3xl shadow-lg border border-gray-100"
+        >
+          <div className="mb-6 flex justify-center">
+            <div className="p-4 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl shadow-md inline-flex">
+              <AlertCircle className="w-9 h-9 text-white" />
+            </div>
+          </div>
+          <h3 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-3">
+            Результаты пока не сформированы
+          </h3>
+          <p className="text-base sm:text-lg text-gray-500 max-w-lg mx-auto mb-7">
+            Пройдите профориентационный тест, чтобы узнать свои сильные навыки и подходящие факультеты
+          </p>
+          <button
+            onClick={() => navigate("/test")}
+            className="px-7 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md transition-all cursor-pointer"
+          >
+            Перейти к тесту
+          </button>
+        </motion.div>
       </div>
     );
   }
 
-  if (error || topSkills.length === 0) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <EmptyState onRetry={() => window.location.reload()} />
-      </div>
-    );
-  }
+  const visibleMatches = showAll
+    ? allMatches
+    : allMatches.slice(0, Math.max(1, topCount));
+  const hasMore = allMatches.length > Math.max(1, topCount);
 
   return (
-    <div className="min-h-screen mt-[90px]">
-      <div className="py-16">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center bg-gradient-to-r from-blue-100 to-indigo-100 px-6 py-2 rounded-full mb-5">
-            <Sparkles className="w-5 h-5 text-blue-500 mr-2" />
-            <span className="text-blue-600 font-medium tracking-wide">
-              Ваши сильные стороны
-            </span>
-          </div>
-          <h2 className="text-4xl md:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
-            Профессии, которые вам подходят
-          </h2>
-          <p className="text-xl text-gray-600 max-w-xl mx-auto">
-            На основе ваших результатов мы подобрали профессии, где вы сможете
-            раскрыть свой потенциал
-          </p>
-        </motion.div>
-
-        <div className="space-y-14">
-          <AnimatePresence mode="wait">
-            {topSkills.map((item, index) => {
-              const maxScore = Math.max(...topSkills.map((s) => s.score));
-              const percentScore =
-                maxScore > 0 ? Math.round((item.score / maxScore) * 100) : 0;
-
-              return (
-                <ProfessionCard
-                  key={`${item.skill}-${index}`}
-                  data={{
-                    testLink: "",
-                    professions: [item.professionData.profession],
-                    groups: [],
-                    image: item.professionData.image,
-                    backgroundColor: getBackgroundColor(index),
-                    reason: item.professionData.reason,
-                    description: item.professionData.description,
-                  }}
-                  score={percentScore}
-                  index={index}
-                  skill={item.skill}
-                />
-              );
-            })}
-          </AnimatePresence>
+    <section className="py-12 sm:py-16">
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="text-center mb-12"
+      >
+        <div className="inline-flex items-center bg-teal-50 border border-teal-200/70 px-5 py-2 rounded-full mb-4">
+          <Sparkles className="w-4 h-4 text-brand-600 mr-2" />
+          <span className="text-brand-600 text-sm font-semibold">
+            Персональный рейтинг факультетов
+          </span>
         </div>
+        <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3 tracking-tight">
+          Факультеты и профессии, которые вам подходят
+        </h2>
+        <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
+          Рейтинг рассчитан на основе ваших ответов и того, на какие навыки больше опирается каждый факультет
+        </p>
+      </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-20 text-center"
-        >
-          <div className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl border border-gray-200/80">
-            <Trophy className="w-6 h-6 text-amber-500 mr-3" />
-            <span className="text-gray-700 font-medium">
-              Мы нашли {topSkills.length} перспективных направлений для вас
-            </span>
-          </div>
-        </motion.div>
+      <div className="space-y-10">
+        {visibleMatches.map((item, index) => (
+          <ProfessionCard
+            key={item.faculty.id}
+            data={{
+              facultyName: item.faculty.name,
+              facultyCode: item.faculty.code,
+              duration: item.faculty.duration,
+              accentColor: item.faculty.accentColor,
+              professions: item.faculty.professions,
+              image: item.faculty.image,
+              reason: item.faculty.reason,
+              description: item.faculty.description,
+              contributions: item.contributions,
+            }}
+            score={item.matchPercent}
+            index={index}
+            skill={item.dominantSkill?.name || "Комплексный профиль"}
+          />
+        ))}
       </div>
-    </div>
+
+      {hasMore && (
+        <div className="mt-10 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white hover:bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-700 shadow-xs transition-all cursor-pointer"
+          >
+            {showAll ? (
+              <>
+                Показать только Топ-{topCount}
+                <ChevronUp className="w-4 h-4" />
+              </>
+            ) : (
+              <>
+                Показать все факультеты ({allMatches.length})
+                <ChevronDown className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-12 text-center">
+        <div className="inline-flex items-center px-5 py-3 bg-white rounded-2xl border border-gray-200/80 shadow-2xs">
+          <Trophy className="w-5 h-5 text-amber-500 mr-2.5" />
+          <span className="text-sm text-gray-700 font-medium">
+            Лидер совместимости:{" "}
+            <strong className="text-gray-900">
+              {allMatches[0]?.faculty.name} ({allMatches[0]?.matchPercent}%)
+            </strong>
+          </span>
+        </div>
+      </div>
+    </section>
   );
 };

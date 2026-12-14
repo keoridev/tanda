@@ -24,7 +24,7 @@ interface ProfessionStore {
   };
 }
 
-export const useProfessionStore = create<ProfessionStore>((set, get) => ({
+export const useProfessionStore = create<ProfessionStore>((set) => ({
   data: professionsData,
   selectedProfessions: new Set(professionsData.map((p) => p.id)),
   viewMode: "growth",

@@ -1,11 +1,11 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { GenericLayout } from "~app/layout";
+import { GenericLayout, InterLayout } from "~app/layout";
 import { tandaPageRoute } from "~pages/tanda";
 import { TestPageRoute } from "~pages/tandaTestPage";
 import { LoginPageRoute } from "~pages/tandaLoginPage/tandaLogin.route";
 import { ResultPageRoute } from "~pages/tandaResultPage";
 import { MentorPageRoute } from "~pages/mentor-page";
-import { InterLayout } from "~app/layout";
+import { AdminPageRoute } from "~pages/adminPage";
 
 const router = createBrowserRouter([
   {
@@ -20,6 +20,7 @@ const router = createBrowserRouter([
     errorElement: <h1>Error 404!</h1>,
     children: [TestPageRoute, LoginPageRoute],
   },
+  AdminPageRoute,
 ]);
 
 export function BrowserRouter() {

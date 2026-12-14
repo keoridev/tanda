@@ -247,8 +247,8 @@ export const  ChartContainer = () => {
           <span className="font-medium">Прогноз</span>
         </div>
         {timeRange === "all" && (
-          <div className="flex items-center gap-3 text-[#0c7d70]">
-            <div className="w-6 h-0.5 bg-[#0c7d70] rounded-full"></div>
+          <div className="flex items-center gap-3 text-brand-600">
+            <div className="w-6 h-0.5 bg-brand-600 rounded-full"></div>
             <span className="font-medium">Текущий год</span>
           </div>
         )}

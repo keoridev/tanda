@@ -1,16 +1,18 @@
+import { Link } from "react-router-dom";
+import { Logo } from "~shared/ui/logo";
+
 export const HomeHeader = () => {
   return (
-    <div className="">
-      <div className="container mx-auto">
-        <div className="flex items-center r-sm:justify-center px-5 py-10 r-sm:px-5 r-sm:py-4">
-          <h3
-            className="text-[#0c7d70] text-3xl font-extrabold font-roboto 
-            r-sm:text-[27px] r-xs:text-[24px] xxs:text-[22px]"
-          >
-            TANDA.COMTEHNO
-          </h3>
-        </div>
-      </div>
-    </div>
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4">
+      <Link to="/" aria-label="TANDA, на главную">
+        <Logo />
+      </Link>
+      <Link
+        to="/test"
+        className="whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+      >
+        Пройти тест
+      </Link>
+    </header>
   );
 };

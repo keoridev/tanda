@@ -71,7 +71,7 @@ export const AnalysisModal: React.FC<AnalysisModalProps> = ({
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: "spring" }}
-                className="w-20 h-20 bg-[#0c7d70] rounded-full flex items-center justify-center mx-auto mb-6"
+                className="w-20 h-20 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-6"
               >
                 <AutoAwesome className="text-white text-3xl" />
               </motion.div>
@@ -91,7 +91,7 @@ export const AnalysisModal: React.FC<AnalysisModalProps> = ({
                   initial={{ width: "0%" }}
                   animate={{ width: `${progress}%` }}
                   transition={{ duration: 0.5 }}
-                  className="bg-[#0c7d70] h-2 rounded-full transition-all duration-300"
+                  className="bg-brand-600 h-2 rounded-full transition-all duration-300"
                 />
               </div>
               <div className="flex justify-between text-sm text-gray-500">
@@ -121,7 +121,7 @@ export const AnalysisModal: React.FC<AnalysisModalProps> = ({
                       animate={{ scale: 1 }}
                       className="ml-auto"
                     >
-                      <CheckCircle className="text-[#0c7d70]" />
+                      <CheckCircle className="text-brand-600" />
                     </motion.div>
                   )}
                 </motion.div>
@@ -133,7 +133,7 @@ export const AnalysisModal: React.FC<AnalysisModalProps> = ({
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                className="w-8 h-8 border-2 border-[#0c7d70] border-t-transparent rounded-full mx-auto mb-2"
+                className="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full mx-auto mb-2"
               />
               <p className="text-gray-600 text-sm">
                 {progress < 100 ? "Идет анализ..." : "Анализ завершен!"}

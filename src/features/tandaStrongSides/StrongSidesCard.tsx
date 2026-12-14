@@ -1,17 +1,22 @@
-import { FC, useState, useEffect, useRef } from "react";
+import { FC, useState, useEffect } from "react";
 import { motion } from "framer-motion";
-
 import {
   Star,
   CheckCircle2,
+  GraduationCap,
   Briefcase,
-  ArrowRight,
   Rocket,
   ChevronDown,
   ChevronUp,
+  Layers,
 } from "lucide-react";
+import { SkillContribution } from "~entities/tanda-config";
 
-interface ProfessionData {
+export interface FacultyCardData {
+  facultyName?: string;
+  facultyCode?: string;
+  duration?: string;
+  accentColor?: string;
   testLink?: string;
   professions?: string[] | { profession: string }[];
   groups?: string[];
@@ -19,330 +24,269 @@ interface ProfessionData {
   backgroundColor?: string;
   reason?: string;
   description?: string;
+  contributions?: SkillContribution[];
 }
 
-// Animated counter with smooth transitions
 const AnimatedScore: FC<{ score: number }> = ({ score }) => {
   const [displayScore, setDisplayScore] = useState(0);
 
   useEffect(() => {
     const startTime = Date.now();
-    const duration = 1200;
+    const duration = 950;
+    let frameId: number;
 
     const animate = () => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const easedProgress = 1 - Math.pow(1 - progress, 3);
-      const currentScore = Math.floor(score * easedProgress);
-
-      setDisplayScore(currentScore);
+      setDisplayScore(Math.round(score * easedProgress));
 
       if (progress < 1) {
-        requestAnimationFrame(animate);
+        frameId = requestAnimationFrame(animate);
       }
     };
 
     const timer = setTimeout(() => {
-      requestAnimationFrame(animate);
-    }, 300);
+      frameId = requestAnimationFrame(animate);
+    }, 200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (frameId) cancelAnimationFrame(frameId);
+    };
   }, [score]);
 
   return (
-    <span className="font-bold text-3xl bg-gradient-to-r from-amber-400 to-yellow-500 bg-clip-text text-transparent">
+    <span className="font-extrabold text-2xl sm:text-3xl bg-gradient-to-r from-amber-300 to-yellow-400 bg-clip-text text-transparent">
       {displayScore}%
     </span>
   );
 };
 
-// ProfessionBadge - принимает только строку
-const ProfessionBadge: FC<{ profession: string; index: number }> = ({
-  profession,
-  index,
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: index * 0.1, duration: 0.5 }}
-    whileHover={{ y: -3 }}
-    whileTap={{ scale: 0.98 }}
-    className="group relative"
-  >
-    <div className="relative z-10 bg-gradient-to-br from-white/90 to-white/70 backdrop-blur-md px-6 py-4 rounded-xl border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:border-white/80">
-      <div className="flex items-center gap-3">
-        <div className="w-3 h-3 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full flex-shrink-0"></div>
-        <span className="font-semibold text-gray-800 text-lg tracking-tight">
-          {profession}
-        </span>
-        <ArrowRight className="w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-all duration-300 group-hover:translate-x-1" />
-      </div>
-    </div>
-    <div className="absolute inset-0 bg-gradient-to-r from-emerald-300/30 to-teal-400/30 rounded-xl blur-md group-hover:blur-lg opacity-0 group-hover:opacity-100 transition-all duration-500 -z-10"></div>
-  </motion.div>
-);
-
-// Expandable content with show more/less functionality
-const ExpandableContent: FC<{
+const ExpandableBlock: FC<{
   title: string;
   content: string;
   icon: React.ReactNode;
-  delay: number;
-}> = ({ title, content, icon, delay }) => {
+}> = ({ title, content, icon }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [needsExpansion, setNeedsExpansion] = useState(false);
-  const contentRef = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    const checkTextOverflow = () => {
-      if (contentRef.current && window.innerWidth < 1024) {
-        const lineHeight = parseInt(
-          getComputedStyle(contentRef.current).lineHeight,
-        );
-        const maxHeight = lineHeight * 5;
-        setNeedsExpansion(contentRef.current.scrollHeight > maxHeight);
-      } else {
-        setNeedsExpansion(false);
-      }
-    };
-
-    checkTextOverflow();
-    window.addEventListener("resize", checkTextOverflow);
-
-    return () => window.removeEventListener("resize", checkTextOverflow);
-  }, [content]);
+  const isLong = (content?.length || 0) > 220;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-      className="mb-10"
-    >
-      <div className="flex items-center gap-4 mb-6">
-        <div className="p-2.5 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg shadow-md">
+    <div className="space-y-2.5">
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-gradient-to-br from-brand-600 to-teal-500 rounded-xl shadow-xs text-white">
           {icon}
         </div>
-        <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
-          {title}
-        </h3>
+        <h4 className="text-lg font-bold text-gray-900">{title}</h4>
       </div>
-
-      <div className="relative">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: delay + 0.1, duration: 0.4 }}
-          className="p-6 bg-gradient-to-br from-emerald-50/80 to-white rounded-xl border-l-4 border-emerald-400 shadow-sm"
+      <div className="p-5 bg-gray-50/90 rounded-2xl border border-gray-100">
+        <p
+          className={`text-sm sm:text-base text-gray-700 leading-relaxed ${
+            isLong && !isExpanded ? "max-lg:line-clamp-4" : ""
+          }`}
         >
-          <p
-            ref={contentRef}
-            className={`text-lg text-gray-700 leading-relaxed tracking-normal ${
-              needsExpansion && !isExpanded ? "line-clamp-5" : ""
-            }`}
+          {content || "Описание настраивается в админ-панели."}
+        </p>
+        {isLong && (
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="lg:hidden inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-brand-600 cursor-pointer"
           >
-            {content || "Информация временно недоступна"}
-          </p>
-
-          {needsExpansion && (
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="lg:hidden flex items-center mt-4 text-emerald-600 font-medium text-sm"
-            >
-              {isExpanded ? (
-                <>
-                  <span>Свернуть</span>
-                  <ChevronUp className="w-4 h-4 ml-1" />
-                </>
-              ) : (
-                <>
-                  <span>Развернуть</span>
-                  <ChevronDown className="w-4 h-4 ml-1" />
-                </>
-              )}
-            </button>
-          )}
-        </motion.div>
+            {isExpanded ? (
+              <>
+                Свернуть <ChevronUp className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                Читать полностью <ChevronDown className="w-3.5 h-3.5" />
+              </>
+            )}
+          </button>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 };
 
-// Исправленный ProfessionCard - теперь правильно принимает data
 export const ProfessionCard: FC<{
-  data: ProfessionData;
+  data: FacultyCardData;
   score: number;
   index: number;
   skill: string;
 }> = ({ data, score, index, skill }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Отладка: что пришло в компонент
-  console.log(`ProfessionCard для ${skill}:`, {
-    data,
-    score,
-    index,
-    skill,
-    image: data?.image,
-    reason: data?.reason,
-    description: data?.description,
-    professions: data?.professions,
-  });
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 60, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        delay: index * 0.15,
-        duration: 0.8,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    },
-    hover: {
-      y: -8,
-      transition: { duration: 0.3, ease: "easeOut" },
-    },
-  };
-
   const professionsList = Array.isArray(data.professions)
     ? data.professions.map((p) =>
         typeof p === "string" ? p : p.profession || String(p),
       )
     : [];
 
-  // Проверяем, есть ли данные для отображения
-  const hasImage = data?.image && data.image !== "";
-  const hasReason = data?.reason && data.reason !== "";
-  const hasDescription = data?.description && data.description !== "";
+  const accent = data.accentColor || "#0D9488";
+  const rankBadges = [
+    "№1 · Лучшее совпадение",
+    "№2 · Отличная альтернатива",
+    "№3 · Перспективное направление",
+  ];
 
   return (
     <motion.div
-      variants={cardVariants}
-      initial="hidden"
-      animate="visible"
-      whileHover="hover"
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        delay: Math.min(index * 0.08, 0.3),
+        duration: 0.55,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      whileHover={{ y: -4 }}
       className="group relative"
     >
-      <div className="flex flex-col lg:flex-row gap-0 bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 border border-white/80 overflow-hidden">
+      <div className="flex flex-col lg:flex-row bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden">
+        {/* Левая цветная витрина факультета */}
         <div
-          className={`flex-1 max-w-full lg:max-w-[500px] relative overflow-hidden ${data.backgroundColor || "bg-gradient-to-br from-emerald-400 to-teal-500"}`}
-          style={{ minHeight: "480px" }}
+          className="lg:w-[420px] xl:w-[460px] flex-shrink-0 relative overflow-hidden p-7 sm:p-8 flex flex-col justify-between text-white"
+          style={{
+            background: `linear-gradient(145deg, ${accent} 0%, ${accent}dd 55%, #0f172a 140%)`,
+          }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-black/10"></div>
+          <div className="absolute -top-20 -right-20 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
-          <div className="relative z-10 p-8 flex flex-col items-center justify-center h-full text-center">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: index * 0.15 + 0.3, duration: 0.6 }}
-              className="mb-8"
-            >
-              <div className="flex items-center bg-gradient-to-r from-gray-900/95 to-gray-800/95 backdrop-blur-md px-7 py-3.5 rounded-full shadow-2xl border border-gray-700/30">
-                <Star className="w-7 h-7 text-yellow-400 fill-current mr-3 animate-pulse" />
-                <div className="flex items-center text-left">
-                  <AnimatedScore score={score} />
+          <div className="relative z-10 space-y-5">
+            {/* Верхние бейджи рейтинга и совместимости */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold tracking-wide">
+                {rankBadges[index] || `№${index + 1} в рейтинге`}
+              </span>
+
+              <div className="flex items-center bg-gray-950/75 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-white/15">
+                <Star className="w-5 h-5 text-yellow-400 fill-current mr-2" />
+                <AnimatedScore score={score} />
+              </div>
+            </div>
+
+            {/* Код и название факультета */}
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                {data.facultyCode && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white text-gray-900 font-extrabold text-xs">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    {data.facultyCode}
+                  </span>
+                )}
+                {data.duration && (
+                  <span className="text-xs text-white/80 font-medium">
+                    {data.duration}
+                  </span>
+                )}
+              </div>
+
+              <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight">
+                {data.facultyName || skill}
+              </h3>
+            </div>
+
+            {/* Кем работать: профессии */}
+            {professionsList.length > 0 && (
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-white/75 font-semibold mb-2">
+                  Кем работают выпускники:
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {professionsList.map((prof, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3.5 py-1.5 rounded-xl bg-white/95 text-gray-900 font-semibold text-xs sm:text-sm shadow-sm"
+                    >
+                      {prof}
+                    </span>
+                  ))}
                 </div>
               </div>
-            </motion.div>
-
-            <motion.h3
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.15 + 0.5, duration: 0.6 }}
-              className="text-4xl font-bold mb-8 text-gray-900 tracking-tight"
-            >
-              {skill}
-            </motion.h3>
-
-            {/* Профессии */}
-            <div className="space-y-4 mb-8 w-full max-w-md">
-              {professionsList.length > 0 ? (
-                professionsList.map((profession, idx) => (
-                  <ProfessionBadge
-                    key={idx}
-                    profession={profession}
-                    index={idx}
-                  />
-                ))
-              ) : (
-                <div className="text-gray-600 text-center">
-                  Профессии не найдены
-                </div>
-              )}
-            </div>
-
-            {/* Изображение */}
-            {hasImage && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.15 + 0.7, duration: 0.6 }}
-                className="mt-auto"
-              >
-                <img
-                  src={data.image}
-                  alt={skill}
-                  className="max-h-96 max-w-full transform group-hover:scale-105 transition-transform duration-500"
-                  onError={(e) => {
-                    console.error(
-                      `Ошибка загрузки изображения для ${skill}:`,
-                      data.image,
-                    );
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-              </motion.div>
             )}
           </div>
+
+          {/* Изображение */}
+          {data.image && (
+            <div className="relative z-10 mt-6 flex justify-center">
+              <img
+                src={data.image}
+                alt={data.facultyName || skill}
+                className="max-h-56 w-auto object-contain drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            </div>
+          )}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.15 + 0.4, duration: 0.6 }}
-          className="flex-1 p-8 bg-gradient-to-br from-white/95 to-gray-50/95 backdrop-blur-sm"
-        >
-          <ExpandableContent
-            title="Почему подходит"
-            content={
-              hasReason
-                ? data.reason!
-                : "Информация временно недоступна. Пожалуйста, обратитесь к администратору."
-            }
-            icon={<CheckCircle2 className="w-6 h-6 text-white" />}
-            delay={index * 0.15 + 0.6}
-          />
+        {/* Правая аналитическая часть */}
+        <div className="flex-1 p-6 sm:p-8 space-y-6 bg-white flex flex-col justify-between">
+          <div className="space-y-6">
+            {/* За счёт каких навыков подошёл факультет */}
+            {data.contributions && data.contributions.length > 0 && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-brand-600" />
+                    Профиль навыков факультета и ваш вклад
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    Главный упор: <strong className="text-gray-800">{skill}</strong>
+                  </span>
+                </div>
 
-          <ExpandableContent
-            title="Суть профессии"
-            content={
-              hasDescription
-                ? data.description!
-                : "Информация временно недоступна. Пожалуйста, обратитесь к администратору."
-            }
-            icon={<Briefcase className="w-6 h-6 text-white" />}
-            delay={index * 0.15 + 0.7}
-          />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {data.contributions.slice(0, 4).map((c) => (
+                    <div key={c.skillId} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-gray-800 truncate pr-2">
+                          {c.skillName}
+                        </span>
+                        <span className="text-gray-500 whitespace-nowrap">
+                          вес <strong className="text-gray-700">{c.weightSharePercent}%</strong> · вы{" "}
+                          <strong style={{ color: c.color }}>
+                            {c.userSkillPercent}%
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${c.userSkillPercent}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.7, ease: "easeOut" }}
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: c.color }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: index * 0.15 + 0.8 }}
-            className="flex justify-end"
-          >
-            <div className="flex items-center text-blue-500">
-              <Rocket className="w-5 h-5 mr-2" />
-              <span className="text-sm font-medium tracking-wide">
-                Отличный потенциал
-              </span>
-            </div>
-          </motion.div>
-        </motion.div>
+            <ExpandableBlock
+              title="Почему этот факультет вам подходит"
+              content={data.reason || ""}
+              icon={<CheckCircle2 className="w-5 h-5" />}
+            />
+
+            <ExpandableBlock
+              title="О факультете и программе обучения"
+              content={data.description || ""}
+              icon={<Briefcase className="w-5 h-5" />}
+            />
+          </div>
+
+          <div className="pt-2 flex items-center justify-between text-xs text-gray-400 border-t border-gray-100">
+            <span>Рассчитано по матрице весов факультета</span>
+            <span className="inline-flex items-center text-brand-600 font-semibold">
+              <Rocket className="w-4 h-4 mr-1.5" />
+              Высокий потенциал роста
+            </span>
+          </div>
+        </div>
       </div>
     </motion.div>
   );

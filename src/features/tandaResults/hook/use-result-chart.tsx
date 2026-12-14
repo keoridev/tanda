@@ -1,11 +1,20 @@
 import { useMemo, useState, useEffect } from "react";
-import { SKILL_COLORS, SKILLS_MAP } from "~entities/result-chart";
 import { ChartData } from "~entities/result-chart";
-
+import {
+  normalizeSkillScoresMap,
+  renderSkillIcon,
+  useTandaConfigStore,
+} from "~entities/tanda-config";
 import { Award, TrendingUp, Star, Target } from "lucide-react";
 
+const hexToGradient = (hex: string) =>
+  `linear-gradient(135deg, ${hex} 0%, ${hex}cc 100%)`;
+
 export const useResultChart = (results: { [key: string]: number }) => {
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
+  const skills = useTandaConfigStore((s) => s.skills);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 1024 : false,
+  );
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 1024);
@@ -13,33 +22,45 @@ export const useResultChart = (results: { [key: string]: number }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const { data, isEmpty, totalScore, averageScore } = useMemo(() => {
-    const rawData: ChartData[] = SKILLS_MAP.map((skill, index) => ({
-      name: skill.name,
-      absoluteValue: results[skill.name] || 0,
-      value: 0,
-      icon: skill.icon,
-      color: SKILL_COLORS[index % SKILL_COLORS.length].color,
-      gradient: SKILL_COLORS[index % SKILL_COLORS.length].gradient,
-    })).filter((item) => item.absoluteValue > 0);
+  const { data, radarData, isEmpty, totalScore, averageScore } = useMemo(() => {
+    const { byId } = normalizeSkillScoresMap(skills, results);
 
-    const total = rawData.reduce((acc, item) => acc + item.absoluteValue, 0);
-    const average = total / rawData.length;
+    const allItems: ChartData[] = skills.map((skill) => {
+      const rawScore = byId[skill.id] || 0;
+      const clampedScore = Math.max(0, rawScore);
+      return {
+        name: skill.name,
+        absoluteValue: clampedScore,
+        value: 0,
+        icon: renderSkillIcon(skill.iconName, 20),
+        color: skill.color,
+        gradient: hexToGradient(skill.color),
+      };
+    });
 
-    const calculatedData = rawData
-      .map((item) => ({
-        ...item,
-        value: total > 0 ? Math.round((item.absoluteValue / total) * 100) : 0,
-      }))
-      .sort((a, b) => b.value - a.value);
+    const total = allItems.reduce((acc, item) => acc + item.absoluteValue, 0);
+    const activeCount = allItems.filter((i) => i.absoluteValue > 0).length;
+    const average = allItems.length > 0 ? total / allItems.length : 0;
+
+    const withPercentages = allItems.map((item) => ({
+      ...item,
+      value: total > 0 ? Math.round((item.absoluteValue / total) * 100) : 0,
+    }));
+
+    const sortedData = [...withPercentages].sort((a, b) => {
+      if (b.value !== a.value) return b.value - a.value;
+      return b.absoluteValue - a.absoluteValue;
+    });
 
     return {
-      data: calculatedData,
-      isEmpty: calculatedData.length === 0,
+      data: sortedData,
+      // Keep original skill order for RadarChart so axes remain stable & symmetric
+      radarData: withPercentages,
+      isEmpty: total === 0 || activeCount === 0,
       totalScore: total,
-      averageScore: Math.round(average),
+      averageScore: Number.isFinite(average) ? Math.round(average) : 0,
     };
-  }, [results]);
+  }, [results, skills]);
 
   const getTopSkill = () => data[0];
 
@@ -50,7 +71,7 @@ export const useResultChart = (results: { [key: string]: number }) => {
         icon: <Award size={16} />,
         color: "#10B981",
       };
-    if (value >= 15)
+    if (value >= 16)
       return {
         level: "Продвинутый",
         icon: <Star size={16} />,
@@ -67,6 +88,7 @@ export const useResultChart = (results: { [key: string]: number }) => {
 
   return {
     data,
+    radarData,
     isEmpty,
     totalScore,
     averageScore,

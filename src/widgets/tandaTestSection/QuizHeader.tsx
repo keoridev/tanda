@@ -1,65 +1,36 @@
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+
 interface QuizHeaderProps {
-  timeSpent: number;
+  currentQuestionIndex: number;
   answeredQuestions: number;
   totalQuestions: number;
 }
 
 export const QuizHeader = ({
-  timeSpent,
+  currentQuestionIndex,
   answeredQuestions,
   totalQuestions,
 }: QuizHeaderProps) => {
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const progress = (answeredQuestions / totalQuestions) * 100;
+  const progress =
+    totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
 
   return (
-    <div className="bg-white border-b border-gray-200">
-      <div className="px-4 py-4">
-        {/* Основная информация */}
-        <div className="flex justify-between items-center mb-4">
-          <div>
-            <h1 className="text-lg font-medium text-gray-900">Профориентационный тест</h1>
-            <p className="text-sm text-gray-600 mt-1">
-              Вопрос {answeredQuestions + 1} из {totalQuestions}
-            </p>
-          </div>
-          
-          {/* Статистика */}
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <div className="text-sm text-gray-600">Время</div>
-              <div className="text-lg font-medium text-gray-900 font-mono">
-                {formatTime(timeSpent)}
-              </div>
-            </div>
-            
-            <div className="text-right">
-              <div className="text-sm text-gray-600">Прогресс</div>
-              <div className="text-lg font-medium text-gray-900">
-                {answeredQuestions}<span className="text-gray-500">/{totalQuestions}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Прогресс-бар */}
-        <div className="mb-1">
-          <div className="flex justify-between text-sm text-gray-600 mb-1">
-            <span className="font-medium text-[#0c7d70]">{Math.round(progress)}%</span>
-            <span>{answeredQuestions} ответов</span>
-          </div>
-          <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#0c7d70] rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
+    <div>
+      <div className="flex items-center justify-between text-sm text-gray-500 mb-2">
+        <Link to="/" className="hover:text-gray-900">
+          <ArrowLeft aria-hidden="true" className="mr-1 inline h-4 w-4" />
+          На главную
+        </Link>
+        <span className="tabular-nums">
+          Вопрос {currentQuestionIndex + 1} из {totalQuestions}
+        </span>
+      </div>
+      <div className="h-1 bg-gray-100 rounded-full">
+        <div
+          className="h-full bg-brand-600 rounded-full transition-all duration-300"
+          style={{ width: `${progress}%` }}
+        />
       </div>
     </div>
   );

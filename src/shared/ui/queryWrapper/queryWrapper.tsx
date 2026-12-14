@@ -1,5 +1,4 @@
 import { CircularProgress } from "@mui/material";
-import { Navigate } from "react-router-dom";
 
 interface QueryWrapperProps {
   isLoading: boolean;
@@ -15,7 +14,7 @@ export function QueryWrapper({
   if (isLoading) {
     return (
       <div className="m-auto">
-        <CircularProgress />;
+        <CircularProgress />
       </div>
     );
   }

@@ -11,7 +11,7 @@ interface YearData {
   year: number;
   value: number;
   growth: number;
-  type: "historical" | "forest";
+  type: "historical" | "forecast";
 }
 
 interface Source {
@@ -41,7 +41,7 @@ export const professionsData: ProfessionData[] = [
         name: "U.S. Bureau of Labor Statistics",
         date: "2024",
         description:
-          "Перспективы карьеры для веб-разработчиков и цифровых дизайнеров (рост ~8% на 10 лет) :contentReference[oaicite:0]{index=0}",
+          "Перспективы карьеры для веб-разработчиков и цифровых дизайнеров (рост ~8% на 10 лет)",
       },
       {
         name: "LinkedIn Workforce Report",
@@ -57,11 +57,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 105, growth: 14.1, type: "historical" },
       { year: 2024, value: 110, growth: 19.6, type: "historical" },
       // Прогнозные данные (основано на ~7-10% росте в год для фронтенд)
-      { year: 2025, value: 118, growth: 28, type: "forest" },
-      { year: 2026, value: 126, growth: 36, type: "forest" },
-      { year: 2027, value: 135, growth: 46, type: "forest" },
-      { year: 2028, value: 144, growth: 56, type: "forest" },
-      { year: 2029, value: 155, growth: 68, type: "forest" },
+      { year: 2025, value: 118, growth: 28, type: "forecast" },
+      { year: 2026, value: 126, growth: 36, type: "forecast" },
+      { year: 2027, value: 135, growth: 46, type: "forecast" },
+      { year: 2028, value: 144, growth: 56, type: "forecast" },
+      { year: 2029, value: 155, growth: 68, type: "forecast" },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const professionsData: ProfessionData[] = [
         name: "Noble Desktop / BLS",
         date: "2024",
         description:
-          "Прогнозы BLS: веб/цифровой дизайн и разработка ~7-8% рост до 2034 года; Backend часть включена в общий рост ПО. :contentReference[oaicite:1]{index=1}",
+          "Прогнозы BLS: веб/цифровой дизайн и разработка ~7-8% рост до 2034 года; Backend часть включена в общий рост ПО.",
       },
       {
         name: "GitHub Octoverse",
@@ -95,11 +95,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 105, growth: 14.1, type: "historical" },
       { year: 2024, value: 110, growth: 19.6, type: "historical" },
       // Прогноз — чуть ниже фронтенда, возможно рост ~6-8%/год
-      { year: 2025, value: 117, growth: 27, type: "forest" },
-      { year: 2026, value: 125, growth: 35, type: "forest" },
-      { year: 2027, value: 133, growth: 45, type: "forest" },
-      { year: 2028, value: 142, growth: 56, type: "forest" },
-      { year: 2029, value: 152, growth: 68, type: "forest" },
+      { year: 2025, value: 117, growth: 27, type: "forecast" },
+      { year: 2026, value: 125, growth: 35, type: "forecast" },
+      { year: 2027, value: 133, growth: 45, type: "forecast" },
+      { year: 2028, value: 142, growth: 56, type: "forecast" },
+      { year: 2029, value: 152, growth: 68, type: "forecast" },
     ],
   },
   {
@@ -132,11 +132,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 108, growth: 22.7, type: "historical" },
       { year: 2024, value: 116, growth: 31.8, type: "historical" },
       // Прогноз — может расти быстрее чем backend, чуть медленнее чем самые горячие роли
-      { year: 2025, value: 125, growth: 42, type: "forest" },
-      { year: 2026, value: 135, growth: 54, type: "forest" },
-      { year: 2027, value: 146, growth: 68, type: "forest" },
-      { year: 2028, value: 158, growth: 84, type: "forest" },
-      { year: 2029, value: 170, growth: 102, type: "forest" },
+      { year: 2025, value: 125, growth: 42, type: "forecast" },
+      { year: 2026, value: 135, growth: 54, type: "forecast" },
+      { year: 2027, value: 146, growth: 68, type: "forecast" },
+      { year: 2028, value: 158, growth: 84, type: "forecast" },
+      { year: 2029, value: 170, growth: 102, type: "forecast" },
     ],
   },
   {
@@ -169,11 +169,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 90, growth: 15.4, type: "historical" },
       { year: 2024, value: 94, growth: 20.5, type: "historical" },
       // Прогноз — рост более умеренный, возможно ~5-6%/год
-      { year: 2025, value: 100, growth: 28, type: "forest" },
-      { year: 2026, value: 106, growth: 34, type: "forest" },
-      { year: 2027, value: 112, growth: 41, type: "forest" },
-      { year: 2028, value: 118, growth: 48, type: "forest" },
-      { year: 2029, value: 125, growth: 56, type: "forest" },
+      { year: 2025, value: 100, growth: 28, type: "forecast" },
+      { year: 2026, value: 106, growth: 34, type: "forecast" },
+      { year: 2027, value: 112, growth: 41, type: "forecast" },
+      { year: 2028, value: 118, growth: 48, type: "forecast" },
+      { year: 2029, value: 125, growth: 56, type: "forecast" },
     ],
   },
   {
@@ -206,11 +206,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 116, growth: 20.8, type: "historical" },
       { year: 2024, value: 125, growth: 30.2, type: "historical" },
       // Прогноз — очень позитивный: бизнес ориентированность + цифровой продукт + AI
-      { year: 2025, value: 135, growth: 42, type: "forest" },
-      { year: 2026, value: 148, growth: 54, type: "forest" },
-      { year: 2027, value: 162, growth: 68, type: "forest" },
-      { year: 2028, value: 175, growth: 84, type: "forest" },
-      { year: 2029, value: 190, growth: 108, type: "forest" },
+      { year: 2025, value: 135, growth: 42, type: "forecast" },
+      { year: 2026, value: 148, growth: 54, type: "forecast" },
+      { year: 2027, value: 162, growth: 68, type: "forecast" },
+      { year: 2028, value: 175, growth: 84, type: "forecast" },
+      { year: 2029, value: 190, growth: 108, type: "forecast" },
     ],
   },
   {
@@ -243,11 +243,11 @@ export const professionsData: ProfessionData[] = [
       { year: 2023, value: 100, growth: 13.6, type: "historical" },
       { year: 2024, value: 104, growth: 18.2, type: "historical" },
       // Прогноз — более умеренный рост ~4-5% в год или чуть выше, учитывая конкуренцию с ML/AI
-      { year: 2025, value: 108, growth: 25, type: "forest" },
-      { year: 2026, value: 112, growth: 29, type: "forest" },
-      { year: 2027, value: 116, growth: 33, type: "forest" },
-      { year: 2028, value: 121, growth: 38, type: "forest" },
-      { year: 2029, value: 126, growth: 44, type: "forest" },
+      { year: 2025, value: 108, growth: 25, type: "forecast" },
+      { year: 2026, value: 112, growth: 29, type: "forecast" },
+      { year: 2027, value: 116, growth: 33, type: "forecast" },
+      { year: 2028, value: 121, growth: 38, type: "forecast" },
+      { year: 2029, value: 126, growth: 44, type: "forecast" },
     ],
   },
 ];

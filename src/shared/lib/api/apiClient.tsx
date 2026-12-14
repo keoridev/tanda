@@ -15,7 +15,6 @@ export const apiClient: AxiosInstance = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     console.log(`🚀 ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
-    console.log("Request data:", config.data);
     return config;
   },
   (error) => {
@@ -31,7 +30,6 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     console.error(`❌ ${error.response?.status} ${error.config?.url}`);
-    console.error("Error data:", error.response?.data);
     return Promise.reject(error);
   }
 );

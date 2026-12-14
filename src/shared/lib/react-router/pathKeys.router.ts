@@ -1,26 +1,29 @@
 export const pathKeys = {
   root: "/",
+  admin() {
+    return "/admin";
+  },
   tanda: {
     root() {
-      return pathKeys.root.concat("/");
+      return "/";
     },
     tandaTest() {
-      return pathKeys.tanda.root().concat("test/");
+      return "/test";
     },
     tandaLogin() {
-      return pathKeys.tanda.root().concat("login/");
+      return "/login";
     },
     tandaResult() {
-      return pathKeys.tanda.root().concat("result/");
+      return "/result";
     },
   },
 
   mentors: {
     root() {
-      return pathKeys.root.concat("mentors/");
+      return "/mentors";
     },
     byId(mentorId: string) {
-      return pathKeys.mentors.root().concat(`${mentorId}`);
+      return `/mentors/${mentorId}`;
     },
   },
 };

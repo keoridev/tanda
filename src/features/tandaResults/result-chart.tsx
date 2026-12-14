@@ -147,6 +147,7 @@ export const ResultChart = ({ results }: ResultChartProps) => {
 
   const {
     data,
+    radarData,
     isEmpty,
     totalScore,
     averageScore,
@@ -288,7 +289,7 @@ export const ResultChart = ({ results }: ResultChartProps) => {
           ) : (
             <Reveal from="bottom" delay={0.3}>
               <div className="bg-white rounded-2xl p-6 shadow-lg">
-                <RadarChart data={data} />
+                <RadarChart data={radarData} />
               </div>
             </Reveal>
           )}
