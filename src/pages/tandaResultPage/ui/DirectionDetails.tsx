@@ -1,4 +1,15 @@
-import { ExternalLink } from "lucide-react";
+import {
+  BookOpen,
+  Briefcase,
+  CheckCircle2,
+  ExternalLink,
+  GraduationCap,
+  Layers,
+  Route,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FacultyMatchResult } from "~entities/tanda-config";
 import {
@@ -10,15 +21,22 @@ import { ForecastChart } from "./charts";
 
 const Card = ({
   title,
+  icon,
   children,
   className = "",
 }: {
   title: string;
+  icon?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) => (
-  <section className={`rounded-2xl border border-gray-200 bg-white p-5 ${className}`}>
-    <h3 className="mb-3 font-semibold text-gray-900">{title}</h3>
+  <section
+    className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs ${className}`}
+  >
+    <h3 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-slate-900">
+      {icon && <span className="text-brand-600">{icon}</span>}
+      <span>{title}</span>
+    </h3>
     {children}
   </section>
 );
@@ -31,264 +49,338 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
   const meta = getDirectionMeta(faculty.id);
   const lastForecast = info.forecast?.data[info.forecast.data.length - 1];
 
-  // важные для направления навыки: что у ученика уже есть и что подтянуть
   const important = contributions.filter((c) => c.weightSharePercent >= 10);
   const easy = important.filter((c) => c.userSkillPercent >= 50);
   const hard = important.filter((c) => c.userSkillPercent < 50);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <Card title="Чем здесь занимаются" className="lg:col-span-2">
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_280px]">
-          <div className="space-y-3 text-gray-700">
-            <p>{faculty.description}</p>
-            <p className="rounded-xl bg-brand-50 p-3 text-brand-900">
-              {faculty.reason}
-            </p>
-            <div>
-              <p className="mb-2 text-sm text-gray-500">Кем можно работать</p>
-              <div className="flex flex-wrap gap-2">
-                {faculty.professions.map((p) => (
-                  <span
-                    key={p}
-                    className="rounded-full bg-brand-600 px-3 py-1 text-sm text-white"
-                  >
-                    {p}
-                  </span>
-                ))}
-              </div>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      className="space-y-5"
+    >
+      {/* 1. О направлении */}
+      <Card
+        title="О направлении"
+        icon={<GraduationCap className="h-4 w-4" />}
+      >
+        <div className="grid items-center gap-6 md:grid-cols-[1fr_220px]">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="font-display text-xl font-bold text-slate-900">
+                {faculty.name}
+              </h4>
+              <span className="rounded-full bg-brand-50 px-3 py-0.5 font-mono text-xs font-bold text-brand-700">
+                {match.matchPercent}% совпадение
+              </span>
             </div>
-            <p className="text-sm text-gray-500">Срок обучения: {faculty.duration}</p>
+
+            <p className="text-sm leading-relaxed text-slate-700">
+              {faculty.description}
+            </p>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/60 p-3.5 text-sm text-slate-800">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+              <p>{faculty.reason}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {faculty.professions.map((p) => (
+                <span
+                  key={p}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800"
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Срок обучения:{" "}
+              <span className="font-medium text-slate-700">
+                {faculty.duration}
+              </span>
+            </p>
           </div>
+
           <img
             src={faculty.image}
             alt=""
             loading="lazy"
-            className="mx-auto aspect-square w-full max-w-[280px] rounded-2xl bg-brand-50 object-contain p-3"
+            className="mx-auto aspect-square w-full max-w-[200px] rounded-2xl border border-slate-100 bg-slate-50 object-contain p-3"
           />
         </div>
       </Card>
 
-      <Card title="Что будет даваться легко, а что сложнее">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="mb-2 text-sm font-medium text-brand-700">Легко</p>
-            {easy.length ? (
-              <ul className="space-y-2">
-                {easy.map((c) => (
-                  <li key={c.skillId} className="text-sm text-gray-700">
-                    {c.skillName}
-                    <div className="mt-1 h-1.5 rounded-full bg-gray-100">
-                      <div
-                        className="h-full rounded-full bg-brand-500"
-                        style={{ width: `${c.userSkillPercent}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-gray-500">Пока нет ярких сильных сторон.</p>
-            )}
+      {/* 2. Баланс 2 колонок: Навыки + Зарплата/Прогноз */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card
+          title="Что дастся легко, а что подтянуть"
+          icon={<Layers className="h-4 w-4" />}
+        >
+          <div className="space-y-5">
+            <div>
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
+                Ваша сильная база
+              </p>
+              {easy.length ? (
+                <ul className="space-y-2.5">
+                  {easy.map((c) => (
+                    <li key={c.skillId} className="text-sm">
+                      <div className="flex justify-between gap-2 text-slate-800">
+                        <span className="font-medium">{c.skillName}</span>
+                        <span className="font-mono text-xs font-semibold text-brand-700">
+                          {c.userSkillPercent}%
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-brand-600"
+                          style={{ width: `${c.userSkillPercent}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  Опорные навыки ещё предстоит развить во время учёбы.
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 pt-4">
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-amber-700">
+                Зона роста
+              </p>
+              {hard.length ? (
+                <ul className="space-y-2.5">
+                  {hard.map((c) => (
+                    <li key={c.skillId} className="text-sm">
+                      <div className="flex justify-between gap-2 text-slate-800">
+                        <span className="font-medium">{c.skillName}</span>
+                        <span className="font-mono text-xs font-semibold text-amber-700">
+                          {c.userSkillPercent}%
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-amber-500"
+                          style={{ width: `${Math.max(6, c.userSkillPercent)}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-600">
+                  Все ключевые навыки для этого направления у вас уже развиты.
+                </p>
+              )}
+            </div>
           </div>
-          <div>
-            <p className="mb-2 text-sm font-medium text-sun-600">Придётся подтянуть</p>
-            {hard.length ? (
-              <ul className="space-y-2">
-                {hard.map((c) => (
-                  <li key={c.skillId} className="text-sm text-gray-700">
-                    {c.skillName}
-                    <div className="mt-1 h-1.5 rounded-full bg-gray-100">
-                      <div
-                        className="h-full rounded-full bg-sun-400"
-                        style={{ width: `${Math.max(4, c.userSkillPercent)}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-gray-500">Всё нужное у вас уже есть.</p>
+        </Card>
+
+        <Card
+          title="Зарплата и перспективы"
+          icon={<Wallet className="h-4 w-4" />}
+        >
+          {info.salary ? (
+            <div className="space-y-4">
+              {[
+                ["Начинающий", info.salary.salaryBeginner, "bg-brand-400"],
+                ["Опытный", info.salary.salaryPro, "bg-brand-600"],
+              ].map(([label, value, color]) => (
+                <div key={label as string}>
+                  <div className="mb-1 flex justify-between text-sm">
+                    <span className="text-slate-600">{label}</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {som(value as number)}
+                    </span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${color}`}
+                      style={{
+                        width: `${((value as number) / maxSalary) * 100}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+              {info.forecast && lastForecast && (
+                <div className="border-t border-slate-100 pt-4">
+                  <p className="mb-2 text-xs text-slate-600">
+                    Прогноз роста спроса к {lastForecast.year} году:{" "}
+                    <strong className="font-mono text-brand-700">
+                      +{lastForecast.growth}%
+                    </strong>
+                  </p>
+                  <ForecastChart data={info.forecast.data} />
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm leading-relaxed text-slate-600">
+              Подробнее о доходах и карьерном росте выпускников этого направления
+              расскажет куратор приёмной комиссии.
+            </p>
+          )}
+        </Card>
+      </div>
+
+      {/* 3. Объединённый блок: Стек, места работы, преподаватели и материалы */}
+      <Card
+        title="Практика, инструменты и преподаватели"
+        icon={<Briefcase className="h-4 w-4" />}
+      >
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4">
+            {meta.places.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Где работают выпускники
+                </p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {meta.places.map((p) => (
+                    <li
+                      key={p}
+                      className="rounded-lg bg-slate-900 px-3 py-1 text-xs font-medium text-white"
+                    >
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Инструменты
+              </p>
+              {info.tech ? (
+                <ul className="flex flex-wrap gap-2">
+                  {[...info.tech.stack]
+                    .sort((a, b) => b.importance - a.importance)
+                    .map((t) => (
+                      <li
+                        key={t.id}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                      >
+                        <span className="text-sm">{t.icon}</span>
+                        <span>{t.name}</span>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <ul className="flex flex-wrap gap-1.5">
+                  {meta.tools.map((t) => (
+                    <li
+                      key={t}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {info.mentors.length > 0 && (
+              <div>
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <Users className="h-3.5 w-3.5" />
+                  Преподаватели
+                </p>
+                <ul className="space-y-2">
+                  {info.mentors.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        to={`/mentors/${m.id}`}
+                        className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5 transition-colors hover:border-brand-500 hover:bg-brand-50/40"
+                      >
+                        <img
+                          src={m.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-11 w-11 shrink-0 rounded-full object-cover"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-slate-900">
+                            {m.name}
+                          </span>
+                          <span className="block truncate text-xs text-slate-500">
+                            {m.teacher} · Опыт {m.experience}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {info.articles.length > 0 && (
+              <div>
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Полезные материалы
+                </p>
+                <ul className="space-y-1.5">
+                  {info.articles.slice(0, 4).map((a) => (
+                    <li key={a.url}>
+                      <a
+                        href={a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-brand-500 hover:text-brand-700"
+                      >
+                        <span className="truncate">{a.name}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         </div>
-        <p className="mt-4 text-xs text-gray-500">
-          Учитываются навыки, важные для этого направления. Полоса показывает
-          ваш уровень по сравнению с вашим самым сильным навыком.
-        </p>
       </Card>
 
-      {info.salary ? (
-        <Card title={`Сколько зарабатывают: ${info.salary.title}`}>
-          {[
-            ["Начинающий", info.salary.salaryBeginner, "bg-brand-200"],
-            ["Опытный", info.salary.salaryPro, "bg-brand-600"],
-          ].map(([label, value, color]) => (
-            <div key={label as string} className="mb-4">
-              <div className="mb-1 flex justify-between text-sm">
-                <span className="text-gray-600">{label}</span>
-                <span className="font-semibold text-gray-900">
-                  {som(value as number)}
-                </span>
-              </div>
-              <div className="h-3 rounded-full bg-gray-100">
-                <div
-                  className={`h-full rounded-full ${color}`}
-                  style={{ width: `${((value as number) / maxSalary) * 100}%` }}
-                />
-              </div>
-            </div>
-          ))}
-          <p className="text-sm text-gray-600">{info.salary.description}</p>
-          <p className="mt-2 text-xs text-gray-400">
-            Примерные данные по рынку, в месяц.
-          </p>
-        </Card>
-      ) : (
-        <Card title="О работе и зарплатах">
-          <p className="text-gray-600">
-            Подробнее о профессиях и заработке по этому направлению расскажет
-            преподаватель на мастер-классе или в приёмной комиссии.
-          </p>
-        </Card>
-      )}
-
-      <Card title="Где работают и чем пользуются">
-        <p className="mb-2 text-sm text-gray-500">Где работают</p>
-        <ul className="mb-4 flex flex-wrap gap-2">
-          {meta.places.map((p) => (
-            <li
-              key={p}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-white"
-              style={{ backgroundColor: meta.color }}
-            >
-              {p}
-            </li>
-          ))}
-        </ul>
-        <p className="mb-2 text-sm text-gray-500">Чем пользуются</p>
-        {info.tech ? (
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-            {[...info.tech.stack]
-              .sort((a, b) => b.importance - a.importance)
-              .map((t) => (
-                <li
-                  key={t.id}
-                  className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 p-3 text-center"
-                >
-                  <span className="text-2xl">{t.icon}</span>
-                  <span className="text-xs text-gray-700">{t.name}</span>
-                </li>
-              ))}
-          </ul>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {meta.tools.map((t) => (
-              <li key={t} className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-800">
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      {info.forecast && lastForecast && (
-        <Card title="Будет ли работа">
-          <p className="mb-2 text-sm text-gray-600">
-            Спрос на «{info.forecast.name}» к {lastForecast.year} году вырастет
-            примерно на{" "}
-            <span className="font-semibold text-brand-700">
-              {lastForecast.growth}%
-            </span>{" "}
-            по сравнению с {info.forecast.data[0].year} годом.
-          </p>
-          <ForecastChart data={info.forecast.data} />
-          <p className="mt-2 text-xs text-gray-400">
-            Оценка. Источники:{" "}
-            {info.forecast.sources.map((s) => s.name).join(", ")}
-          </p>
-        </Card>
-      )}
-
+      {/* 4. Дорожная карта (если есть) */}
       {info.path && (
-        <Card title="Что изучать по шагам" className="lg:col-span-2">
-          <ol className="relative space-y-5 border-l-2 border-brand-100 pl-6">
+        <Card
+          title="План обучения по шагам"
+          icon={<Route className="h-4 w-4" />}
+        >
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {info.path.steps.map((step, i) => (
-              <li key={step.id} className="relative">
-                <span className="absolute -left-[37px] flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                  {i + 1}
-                </span>
-                <p className="font-medium text-gray-900">
-                  {step.title}{" "}
-                  <span className="text-sm font-normal text-gray-500">
-                    · {step.duration}
+              <li
+                key={step.id}
+                className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-600 font-mono text-xs font-bold text-white">
+                    {i + 1}
                   </span>
-                </p>
-                <p className="text-sm text-gray-600">{step.description}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {step.skills.map((s) => (
-                    <span
-                      key={s}
-                      className="rounded-md bg-brand-50 px-2 py-0.5 text-xs text-brand-900"
-                    >
-                      {s}
-                    </span>
-                  ))}
+                  <span className="font-mono text-xs text-slate-500">
+                    {step.duration}
+                  </span>
                 </div>
+                <p className="font-semibold text-sm text-slate-900">
+                  {step.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  {step.description}
+                </p>
               </li>
             ))}
           </ol>
         </Card>
       )}
-
-      {info.articles.length > 0 && (
-        <Card title="Почитать и посмотреть">
-          <ul className="space-y-2">
-            {info.articles.map((a) => (
-              <li key={a.url}>
-                <a
-                  href={a.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-800 hover:border-brand-600 hover:text-brand-700"
-                >
-                  {a.name}
-                  <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {info.mentors.length > 0 && (
-        <Card title="Кто преподаёт">
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {info.mentors.map((m) => (
-              <li key={m.id}>
-                <Link
-                  to={`/mentors/${m.id}`}
-                  className="flex items-center gap-3 rounded-xl border border-gray-200 p-3 hover:border-brand-600"
-                >
-                  <img
-                    src={m.image}
-                    alt=""
-                    loading="lazy"
-                    className="h-14 w-14 shrink-0 rounded-full object-cover"
-                  />
-                  <span className="min-w-0">
-                    <span className="block font-medium text-gray-900">{m.name}</span>
-                    <span className="block text-xs text-gray-500">{m.teacher}</span>
-                    <span className="block text-xs text-gray-400">
-                      Опыт: {m.experience}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-    </div>
+    </motion.div>
   );
 };

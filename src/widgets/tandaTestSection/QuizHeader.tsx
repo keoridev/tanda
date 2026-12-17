@@ -26,10 +26,10 @@ export const QuizHeader = ({
           Вопрос {currentQuestionIndex + 1} из {totalQuestions}
         </span>
       </div>
-      <div className="h-1 bg-gray-100 rounded-full">
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
         <div
-          className="h-full bg-brand-600 rounded-full transition-all duration-300"
-          style={{ width: `${progress}%` }}
+          className="h-full rounded-full bg-brand-600 transition-all duration-300"
+          style={{ width: `${Math.max(4, progress)}%` }}
         />
       </div>
     </div>

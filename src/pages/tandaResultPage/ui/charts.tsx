@@ -4,6 +4,7 @@ import {
   CartesianGrid,
   PolarAngleAxis,
   PolarGrid,
+  PolarRadiusAxis,
   Radar,
   RadarChart,
   ResponsiveContainer,
@@ -12,7 +13,8 @@ import {
   YAxis,
 } from "recharts";
 
-const BRAND = "#0c7d70";
+const BRAND = "#1E40AF";
+const BRAND_LIGHT = "#3B82F6";
 
 export const SkillRadar = ({
   data,
@@ -22,20 +24,40 @@ export const SkillRadar = ({
   <div className="h-72 w-full sm:h-80">
     <ResponsiveContainer>
       <RadarChart data={data} outerRadius="68%">
-        <PolarGrid stroke="#d6ede9" />
+        <defs>
+          <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />
+            <stop offset="100%" stopColor={BRAND} stopOpacity={0.28} />
+          </radialGradient>
+        </defs>
+        <PolarGrid stroke="#E2E8F0" strokeDasharray="3 3" />
+        <PolarRadiusAxis
+          angle={90}
+          domain={[0, 100]}
+          tick={false}
+          axisLine={false}
+        />
         <PolarAngleAxis
           dataKey="name"
-          tick={{ fill: "#374151", fontSize: 12 }}
+          tick={{ fill: "#334155", fontSize: 12, fontWeight: 500 }}
         />
         <Radar
           dataKey="percent"
           stroke={BRAND}
           strokeWidth={2}
-          fill={BRAND}
-          fillOpacity={0.25}
-          dot={{ r: 3, fill: BRAND }}
+          fill="url(#skillRadarFill)"
+          dot={{ r: 3.5, fill: BRAND, stroke: "#FFFFFF", strokeWidth: 2 }}
+          activeDot={{ r: 5.5, fill: "#D97706", stroke: "#FFFFFF", strokeWidth: 2 }}
         />
-        <Tooltip formatter={(v) => [`${v}%`, "Ваш уровень"]} />
+        <Tooltip
+          contentStyle={{
+            borderRadius: "10px",
+            border: "1px solid #E2E8F0",
+            boxShadow: "0 8px 20px -4px rgb(15 23 42 / 0.08)",
+            fontSize: "13px",
+          }}
+          formatter={(v) => [`${v}%`, "Уровень"]}
+        />
       </RadarChart>
     </ResponsiveContainer>
   </div>
@@ -48,19 +70,25 @@ export const ForecastChart = ({
 }) => {
   const firstForecast = data.find((d) => d.type === "forecast")?.year;
   return (
-    <div className="h-56 w-full">
+    <div className="h-48 w-full">
       <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 10, right: 10, left: -20 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: -22 }}>
           <defs>
             <linearGradient id="forecastFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={BRAND} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
+              <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.25} />
+              <stop offset="100%" stopColor={BRAND_LIGHT} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#eef2f1" vertical={false} />
-          <XAxis dataKey="year" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} unit="%" />
+          <CartesianGrid stroke="#F1F5F9" vertical={false} />
+          <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#64748B" }} />
+          <YAxis tick={{ fontSize: 12, fill: "#64748B" }} unit="%" />
           <Tooltip
+            contentStyle={{
+              borderRadius: "10px",
+              border: "1px solid #E2E8F0",
+              boxShadow: "0 8px 20px -4px rgb(15 23 42 / 0.08)",
+              fontSize: "13px",
+            }}
             formatter={(v) => [`+${v}%`, "Рост спроса"]}
             labelFormatter={(y) =>
               `${y}${firstForecast && Number(y) >= firstForecast ? " (прогноз)" : ""}`

@@ -132,32 +132,36 @@ export const QuizPage = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-6 space-y-8">
-      <QuizHeader
-        currentQuestionIndex={currentQuestionIndex}
-        answeredQuestions={answeredCount}
-        totalQuestions={totalQuestions}
-      />
-      <QuestionCard
-        key={currentQuestion.id}
-        question={currentQuestion.text}
-        hint={currentQuestion.hint}
-      >
-        <OptionsList
-          options={currentQuestion.options}
-          selectedOption={selectedOption}
-          isSubmitting={isSubmitting}
-          onOptionSelect={handleOptionSelect}
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
+        <QuizHeader
+          currentQuestionIndex={currentQuestionIndex}
+          answeredQuestions={answeredCount}
+          totalQuestions={totalQuestions}
         />
-      </QuestionCard>
-      <QuizNavigation
-        currentQuestionIndex={currentQuestionIndex}
-        totalQuestions={totalQuestions}
-        selectedOption={selectedOption}
-        isSubmitting={isSubmitting}
-        onPrevious={handlePreviousQuestion}
-        onNext={handleNextQuestion}
-      />
+        <QuestionCard
+          key={currentQuestion.id}
+          question={currentQuestion.text}
+          hint={currentQuestion.hint}
+        >
+          <OptionsList
+            options={currentQuestion.options}
+            selectedOption={selectedOption}
+            isSubmitting={isSubmitting}
+            onOptionSelect={handleOptionSelect}
+          />
+        </QuestionCard>
+        <div className="border-t border-slate-100 pt-5">
+          <QuizNavigation
+            currentQuestionIndex={currentQuestionIndex}
+            totalQuestions={totalQuestions}
+            selectedOption={selectedOption}
+            isSubmitting={isSubmitting}
+            onPrevious={handlePreviousQuestion}
+            onNext={handleNextQuestion}
+          />
+        </div>
+      </div>
     </div>
   );
 };
