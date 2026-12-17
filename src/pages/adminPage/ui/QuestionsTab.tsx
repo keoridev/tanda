@@ -243,7 +243,7 @@ export const QuestionsTab: React.FC = () => {
           );
         })}
         {filtered.length === 0 && (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-slate-500">
             Ничего не найдено.
           </p>
         )}

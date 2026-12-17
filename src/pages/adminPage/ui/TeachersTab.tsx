@@ -172,9 +172,9 @@ export const TeachersTab: React.FC = () => {
       )}
 
       {teachers === null ? (
-        <p className="text-sm text-slate-400">Загрузка...</p>
+        <p className="text-sm text-slate-500">Загрузка...</p>
       ) : teachers.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400">
+        <p className="py-8 text-center text-sm text-slate-500">
           Добавьте первого преподавателя: он появится в списке у учеников.
         </p>
       ) : (
