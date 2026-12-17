@@ -26,7 +26,7 @@ export const DaysChart = ({ applications }: { applications: Application[] }) => 
 
   if (!data.length) {
     return (
-      <p className="py-10 text-center text-sm text-slate-400">
+      <p className="py-10 text-center text-sm text-slate-500">
         Здесь появится график, когда придут первые ученики.
       </p>
     );
@@ -58,7 +58,7 @@ export const BarList = ({
 }) => {
   const visible = rows.filter((r) => r.value > 0);
   if (!visible.length) {
-    return <p className="py-6 text-center text-sm text-slate-400">{empty}</p>;
+    return <p className="py-6 text-center text-sm text-slate-500">{empty}</p>;
   }
   const max = Math.max(...visible.map((r) => r.value));
   return (
@@ -68,7 +68,7 @@ export const BarList = ({
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate text-slate-800">
               {r.label}
-              {r.hint && <span className="text-xs text-slate-400"> · {r.hint}</span>}
+              {r.hint && <span className="text-xs text-slate-500"> · {r.hint}</span>}
             </span>
             <span className="shrink-0 font-semibold tabular-nums text-slate-900">
               {r.value}

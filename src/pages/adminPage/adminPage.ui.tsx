@@ -244,7 +244,7 @@ export const AdminPage: React.FC = () => {
             Вы редактируете: <b>{orgInfo?.name}</b>, {orgInfo?.kind.toLowerCase()}
           </p>
         </div>
-        {!isRemote && (
+        {!isRemote && (activeTab === "report" || activeTab === "teachers") && (
           <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Общая база не подключена: преподаватели и ученики видны только на
             этом компьютере. Как подключить: файл SUPABASE.md.

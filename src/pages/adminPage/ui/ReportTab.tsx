@@ -260,7 +260,7 @@ export const ReportTab: React.FC = () => {
             <tr key={r.teacher.id} className="border-b border-slate-100">
               <td className="py-2 pr-3">
                 <span className="text-slate-900">{r.teacher.name}</span>
-                <span className="block text-xs text-slate-400">
+                <span className="block text-xs text-slate-500">
                   {[direction(r.teacher.directionId)?.code, ...r.schools]
                     .filter(Boolean)
                     .join(" · ")}
@@ -315,7 +315,7 @@ export const ReportTab: React.FC = () => {
           </button>
         </div>
         {applications.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">Пока никого.</p>
+          <p className="py-6 text-center text-sm text-slate-500">Пока никого.</p>
         ) : (
           <ul className="border-t border-slate-100">
             {applications.slice(0, 100).map((a) => (
