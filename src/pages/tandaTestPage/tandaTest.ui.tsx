@@ -1,6 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { useQuizLogic } from "~features/tandaQuiz";
+import {
+  readStudentOrg,
+  saveStudentOrg,
+  useTandaConfigStore,
+} from "~entities/tanda-config";
+import { OrgPicker } from "./ui/OrgPicker";
 import { PreloaderTest } from "~shared/ui/preloader";
 import {
   QuizHeader,
@@ -9,12 +16,13 @@ import {
   QuizNavigation,
 } from "~widgets/tandaTestSection";
 
-export const QuizPage = () => {
+const QuizInner = () => {
   const navigate = useNavigate();
 
   const {
     currentQuestionIndex,
     currentQuestion,
+    direction,
     answeredCount,
     selectedOption,
     handleOptionSelect,
@@ -31,7 +39,7 @@ export const QuizPage = () => {
     showLeadForm,
   } = useQuizLogic();
 
-  // Удобное управление с клавиатуры (1..9, A..Z, стрелки, Enter)
+  // Управление с клавиатуры (1..9, A..Z, стрелки, Enter)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -84,12 +92,10 @@ export const QuizPage = () => {
     handlePreviousQuestion,
   ]);
 
-  // Новый вопрос всегда виден сверху (важно на телефоне)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [currentQuestionIndex]);
 
-  // Редирект после завершения
   useEffect(() => {
     if (isTestFinished) {
       const combined = { ...results, ...resultsById };
@@ -103,12 +109,12 @@ export const QuizPage = () => {
 
   if (error) {
     return (
-      <div className="max-w-2xl mx-auto px-5 py-20 text-center">
-        <p className="text-red-600 mb-4">{error}</p>
+      <div className="mx-auto max-w-md px-5 py-20 text-center">
+        <p className="mb-4 text-rose-600">{error}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="px-5 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-medium cursor-pointer"
+          className="h-12 w-full cursor-pointer rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white"
         >
           Попробовать снова
         </button>
@@ -122,9 +128,9 @@ export const QuizPage = () => {
 
   if (quizQuestions.length === 0 || !currentQuestion) {
     return (
-      <div className="max-w-2xl mx-auto px-5 py-20 text-center">
-        <p className="text-gray-500 mb-4">В тесте пока нет активных вопросов.</p>
-        <Link to="/admin" className="text-brand-600 underline">
+      <div className="mx-auto max-w-md px-5 py-20 text-center">
+        <p className="mb-4 text-slate-500">В тесте пока нет активных вопросов.</p>
+        <Link to="/admin" className="font-semibold text-brand-600 underline">
           Открыть админ-панель
         </Link>
       </div>
@@ -132,36 +138,72 @@ export const QuizPage = () => {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-        <QuizHeader
-          currentQuestionIndex={currentQuestionIndex}
-          answeredQuestions={answeredCount}
-          totalQuestions={totalQuestions}
-        />
-        <QuestionCard
-          key={currentQuestion.id}
-          question={currentQuestion.text}
-          hint={currentQuestion.hint}
-        >
-          <OptionsList
-            options={currentQuestion.options}
-            selectedOption={selectedOption}
-            isSubmitting={isSubmitting}
-            onOptionSelect={handleOptionSelect}
-          />
-        </QuestionCard>
-        <div className="border-t border-slate-100 pt-5">
-          <QuizNavigation
-            currentQuestionIndex={currentQuestionIndex}
-            totalQuestions={totalQuestions}
-            selectedOption={selectedOption}
-            isSubmitting={isSubmitting}
-            onPrevious={handlePreviousQuestion}
-            onNext={handleNextQuestion}
-          />
-        </div>
-      </div>
+    <div className="flex min-h-[100dvh] flex-col bg-surface">
+      <QuizHeader
+        currentQuestionIndex={currentQuestionIndex}
+        answeredQuestions={answeredCount}
+        totalQuestions={totalQuestions}
+      />
+
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-5 sm:px-6 sm:py-8">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={currentQuestion.id}
+            initial={{ opacity: 0, x: direction > 0 ? 28 : -28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction > 0 ? -28 : 28 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:p-8"
+          >
+            <QuestionCard
+              question={currentQuestion.text}
+              hint={currentQuestion.hint}
+            >
+              <OptionsList
+                options={currentQuestion.options}
+                selectedOption={selectedOption}
+                isSubmitting={isSubmitting}
+                onOptionSelect={handleOptionSelect}
+              />
+            </QuestionCard>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      <QuizNavigation
+        currentQuestionIndex={currentQuestionIndex}
+        totalQuestions={totalQuestions}
+        selectedOption={selectedOption}
+        isSubmitting={isSubmitting}
+        onPrevious={handlePreviousQuestion}
+        onNext={handleNextQuestion}
+      />
     </div>
   );
+};
+
+/** Ученик сначала выбирает систему (если не пришёл по ссылке преподавателя) */
+export const QuizPage = () => {
+  const setOrg = useTandaConfigStore((s) => s.setOrg);
+  const [org, setChosen] = useState(readStudentOrg);
+  const storeOrg = useTandaConfigStore((s) => s.org);
+
+  // админ мог переключить систему в этом же браузере
+  useEffect(() => {
+    if (org && storeOrg !== org) setOrg(org);
+  }, [org, storeOrg, setOrg]);
+
+  if (!org) {
+    return (
+      <OrgPicker
+        onPick={(id) => {
+          saveStudentOrg(id);
+          sessionStorage.removeItem("tanda_quiz_progress");
+          setOrg(id);
+          setChosen(id);
+        }}
+      />
+    );
+  }
+  return storeOrg === org ? <QuizInner key={org} /> : null;
 };

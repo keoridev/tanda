@@ -4,27 +4,27 @@
  */
 export const LogoMark = ({ className = "h-10 w-10" }: { className?: string }) => (
   <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-    <rect width="48" height="48" rx="14" fill="#0c7d70" />
+    <rect width="48" height="48" rx="12" fill="#15803D" />
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M13 13H35" stroke="#fff" strokeWidth="5" />
-      <path d="M14 27L22 35L35 21" stroke="#f5b544" strokeWidth="6" />
+      <path d="M13 14H35" stroke="#FFFFFF" strokeWidth="4.5" />
+      <path d="M14 28L22 35L35 21" stroke="#FFFFFF" strokeWidth="5" />
     </g>
   </svg>
 );
 
 export const Logo = ({ light = false }: { light?: boolean }) => (
   <span className="flex items-center gap-2.5">
-    <LogoMark className="h-11 w-11" />
+    <LogoMark className="h-10 w-10" />
     <span className="font-display leading-none">
       <span
-        className={`block text-2xl font-black tracking-wider ${light ? "text-white" : "text-gray-900"}`}
+        className={`block text-xl font-extrabold tracking-wide ${light ? "text-white" : "text-gray-900"}`}
       >
-        TAN<span className="text-sun-400">DA</span>
+        TAN<span className={light ? "text-brand-200" : "text-brand-600"}>DA</span>
       </span>
       <span
-        className={`mt-0.5 block text-xs font-medium ${light ? "text-brand-200" : "text-brand-600"}`}
+        className={`mt-1 block text-[11px] font-medium tracking-wide ${light ? "text-gray-300" : "text-gray-500"}`}
       >
-        выбери с comtehno
+        Профориентация · Комтехно
       </span>
     </span>
   </span>

@@ -3,6 +3,7 @@
  * Если заданы VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY — общая база Supabase
  * (см. SUPABASE.md). Иначе всё хранится только в этом браузере, для проверки.
  */
+import type { OrgId } from "~entities/tanda-config";
 import type { Application, NewApplication, Teacher } from "./types";
 
 const URL_BASE = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
@@ -159,6 +160,7 @@ interface TeacherRow {
   name: string;
   direction_id: string;
   active: boolean;
+  org: OrgId;
 }
 
 const toTeacher = (r: TeacherRow): Teacher => ({
@@ -166,31 +168,43 @@ const toTeacher = (r: TeacherRow): Teacher => ({
   name: r.name,
   directionId: r.direction_id,
   active: r.active,
+  org: r.org ?? "comtehno",
 });
 
 const TEACHERS_QUERY =
-  "teachers?select=id,name,direction_id,active&order=name,id";
+  "teachers?select=id,name,direction_id,active,org&order=name,id";
 
 /** Ученику видны только действующие преподаватели, админу — все */
-export const listTeachers = async (asAdmin = false): Promise<Teacher[]> => {
+export const listTeachers = async (
+  asAdmin = false,
+  org?: OrgId,
+): Promise<Teacher[]> => {
   if (!isRemote) {
-    const all = readLocal<Teacher>(LOCAL_TEACHERS);
+    const all = readLocal<Teacher>(LOCAL_TEACHERS).map((t) => ({
+      ...t,
+      org: t.org ?? ("comtehno" as OrgId),
+    }));
     return all
-      .filter((t) => asAdmin || t.active)
+      .filter((t) => (asAdmin || t.active) && (!org || t.org === org))
       .sort((a, b) => a.name.localeCompare(b.name, "ru"));
   }
+  const filter = `${asAdmin ? "" : "&active=is.true"}${org ? `&org=eq.${org}` : ""}`;
   const rows = await readAll<TeacherRow>(
-    asAdmin ? TEACHERS_QUERY : `${TEACHERS_QUERY}&active=is.true`,
+    `${TEACHERS_QUERY}${filter}`,
     asAdmin,
   );
   return rows.map(toTeacher);
 };
 
-export const addTeacher = async (name: string, directionId: string) => {
+export const addTeacher = async (
+  name: string,
+  directionId: string,
+  org: OrgId,
+) => {
   if (!isRemote) {
     writeLocal(LOCAL_TEACHERS, [
       ...readLocal<Teacher>(LOCAL_TEACHERS),
-      { id: crypto.randomUUID(), name, directionId, active: true },
+      { id: crypto.randomUUID(), name, directionId, active: true, org },
     ]);
     return;
   }
@@ -198,7 +212,7 @@ export const addTeacher = async (name: string, directionId: string) => {
     "teachers",
     {
       method: "POST",
-      body: JSON.stringify({ name, direction_id: directionId }),
+      body: JSON.stringify({ name, direction_id: directionId, org }),
     },
     true,
   );
@@ -242,6 +256,8 @@ interface ApplicationRow {
   teacher_id: string | null;
   direction_id: string;
   match_percent: number;
+  org: OrgId;
+  top_skills: string[] | null;
 }
 
 export const createApplication = async (data: NewApplication) => {
@@ -266,14 +282,24 @@ export const createApplication = async (data: NewApplication) => {
       teacher_id: data.teacherId,
       direction_id: data.directionId,
       match_percent: data.matchPercent,
+      org: data.org,
+      top_skills: data.topSkills,
     }),
   });
 };
 
-export const listApplications = async (): Promise<Application[]> => {
-  if (!isRemote) return readLocal<Application>(LOCAL_APPLICATIONS);
+export const listApplications = async (org?: OrgId): Promise<Application[]> => {
+  if (!isRemote) {
+    return readLocal<Application>(LOCAL_APPLICATIONS)
+      .map((a) => ({
+        ...a,
+        org: a.org ?? ("comtehno" as OrgId),
+        topSkills: a.topSkills ?? [],
+      }))
+      .filter((a) => !org || a.org === org);
+  }
   const rows = await readAll<ApplicationRow>(
-    "applications?select=*&order=created_at.desc,id",
+    `applications?select=*&order=created_at.desc,id${org ? `&org=eq.${org}` : ""}`,
     true,
   );
   return rows.map((r) => ({
@@ -285,6 +311,8 @@ export const listApplications = async (): Promise<Application[]> => {
     teacherId: r.teacher_id,
     directionId: r.direction_id,
     matchPercent: r.match_percent,
+    org: r.org ?? "comtehno",
+    topSkills: r.top_skills ?? [],
   }));
 };
 

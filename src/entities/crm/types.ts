@@ -1,8 +1,11 @@
+import type { OrgId } from "~entities/tanda-config";
+
 export interface Teacher {
   id: string;
   name: string;
   directionId: string;
   active: boolean;
+  org: OrgId;
 }
 
 export interface NewApplication {
@@ -14,6 +17,9 @@ export interface NewApplication {
   /** Направление, которое показал тест */
   directionId: string;
   matchPercent: number;
+  org: OrgId;
+  /** Сильные стороны ученика, по убыванию */
+  topSkills: string[];
 }
 
 export interface Application extends NewApplication {

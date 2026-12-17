@@ -15,6 +15,7 @@ import {
   SkillConfig,
   TandaConfigSnapshot,
 } from "./types";
+import type { OrgId } from "./orgs";
 import { fetchQuestions } from "~shared/lib/api/tandaApi";
 
 const OPTION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -28,7 +29,20 @@ const reindexOptionLetters = (options: QuizOptionConfig[]): QuizOptionConfig[] =
     value: OPTION_LETTERS[idx] || String(idx + 1),
   }));
 
+interface OrgConfig {
+  skills: SkillConfig[];
+  faculties: FacultyConfig[];
+  questions: QuizQuestionConfig[];
+}
+
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
 interface TandaConfigState {
+  /** Система, с которой сейчас работают (навыки, направления и вопросы ниже — её) */
+  org: OrgId;
+  /** Сохранённые данные другой системы */
+  configs: Partial<Record<OrgId, OrgConfig>>;
+  setOrg: (org: OrgId) => void;
   skills: SkillConfig[];
   faculties: FacultyConfig[];
   questions: QuizQuestionConfig[];
@@ -90,6 +104,27 @@ interface TandaConfigState {
 export const useTandaConfigStore = create<TandaConfigState>()(
   persist(
     (set, get) => ({
+      org: "comtehno" as OrgId,
+      configs: {},
+      setOrg: (org) => {
+        const s = get();
+        if (s.org === org) return;
+        const saved = s.configs[org];
+        set({
+          org,
+          configs: {
+            ...s.configs,
+            [s.org]: {
+              skills: s.skills,
+              faculties: s.faculties,
+              questions: s.questions,
+            },
+          },
+          skills: saved?.skills ?? clone(DEFAULT_SKILLS),
+          faculties: saved?.faculties ?? clone(DEFAULT_FACULTIES),
+          questions: saved?.questions ?? clone(DEFAULT_QUESTIONS),
+        });
+      },
       skills: DEFAULT_SKILLS,
       faculties: DEFAULT_FACULTIES,
       questions: DEFAULT_QUESTIONS,
@@ -497,15 +532,16 @@ export const useTandaConfigStore = create<TandaConfigState>()(
     }),
     {
       name: "tanda-admin-store-v1",
-      version: 3,
+      version: 4,
       // v2: вместо прежних шести факультетов — настоящие направления Комтехно
       migrate: (persisted, version) => {
         const state = persisted as TandaConfigState;
-        if (version >= 3) return state;
+        if (version >= 4) return state;
+        if (version === 3) return { ...state, org: "comtehno" as OrgId, configs: {} };
         if (version === 2) {
           // v3: рисунки направлений заменены фотографиями
           return {
-            ...state,
+            ...state, org: "comtehno" as OrgId, configs: {},
             faculties: state.faculties.map((f) => {
               const def = DEFAULT_FACULTIES.find((d) => d.id === f.id);
               return def && f.image.startsWith("/tanda/faculty/")
@@ -516,6 +552,8 @@ export const useTandaConfigStore = create<TandaConfigState>()(
         }
         return {
           ...state,
+          org: "comtehno" as OrgId,
+          configs: {},
           faculties: DEFAULT_FACULTIES,
           settings: {
             ...state.settings,

@@ -13,8 +13,8 @@ import {
   YAxis,
 } from "recharts";
 
-const BRAND = "#1E40AF";
-const BRAND_LIGHT = "#3B82F6";
+const BRAND = "#15803D";
+const BRAND_LIGHT = "#16A34A";
 
 export const SkillRadar = ({
   data,
@@ -23,7 +23,7 @@ export const SkillRadar = ({
 }) => (
   <div className="h-72 w-full sm:h-80">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="68%">
+      <RadarChart data={data} outerRadius="58%">
         <defs>
           <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />
@@ -39,7 +39,7 @@ export const SkillRadar = ({
         />
         <PolarAngleAxis
           dataKey="name"
-          tick={{ fill: "#334155", fontSize: 12, fontWeight: 500 }}
+          tick={{ fill: "#334155", fontSize: 11, fontWeight: 500 }}
         />
         <Radar
           dataKey="percent"
@@ -47,7 +47,7 @@ export const SkillRadar = ({
           strokeWidth={2}
           fill="url(#skillRadarFill)"
           dot={{ r: 3.5, fill: BRAND, stroke: "#FFFFFF", strokeWidth: 2 }}
-          activeDot={{ r: 5.5, fill: "#D97706", stroke: "#FFFFFF", strokeWidth: 2 }}
+          activeDot={{ r: 5.5, fill: "#166534", stroke: "#FFFFFF", strokeWidth: 2 }}
         />
         <Tooltip
           contentStyle={{

@@ -61,6 +61,7 @@ const download = (name: string, csv: string) => {
 
 export const ReportTab: React.FC = () => {
   const faculties = useTandaConfigStore((s) => s.faculties);
+  const org = useTandaConfigStore((s) => s.org);
   const [data, setData] = useState<{
     teachers: Teacher[];
     applications: Application[];
@@ -73,15 +74,16 @@ export const ReportTab: React.FC = () => {
     setError("");
     try {
       const [teachers, applications] = await Promise.all([
-        listTeachers(true),
-        listApplications(),
+        listTeachers(true, org),
+        listApplications(org),
       ]);
       setData({ teachers, applications });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось загрузить");
     }
-  }, []);
+  }, [org]);
   useEffect(() => {
+    setData(null);
     reload();
   }, [reload]);
 
@@ -133,7 +135,7 @@ export const ReportTab: React.FC = () => {
     download(
       "ученики.csv",
       toCsv([
-        ["Дата", "Имя", "Телефон", "Школа", "Преподаватель", "Тест показал"],
+        ["Дата", "Имя", "Телефон", "Школа", "Преподаватель", "Тест показал", "Совпадение, %", "Сильные стороны"],
         ...applications.map((a) => [
           localDay(a.createdAt),
           a.name,
@@ -141,6 +143,8 @@ export const ReportTab: React.FC = () => {
           a.school,
           teacherName(a.teacherId),
           direction(a.directionId)?.name ?? "",
+          a.matchPercent,
+          a.topSkills.join(", "),
         ]),
       ]),
     );
@@ -324,8 +328,18 @@ export const ReportTab: React.FC = () => {
                     {a.name} · {a.phone}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {localDay(a.createdAt)} · {a.school} ·{" "}
+                    {localDay(a.createdAt)} · {a.school} · учитель:{" "}
                     {teacherName(a.teacherId)}
+                  </p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="rounded-md bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">
+                      {direction(a.directionId)?.name ?? "направление удалено"} · {a.matchPercent}%
+                    </span>
+                    {a.topSkills.map((skill) => (
+                      <span key={skill} className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700">
+                        {skill}
+                      </span>
+                    ))}
                   </p>
                 </div>
                 <button

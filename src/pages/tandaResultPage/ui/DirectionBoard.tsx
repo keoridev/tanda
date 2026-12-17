@@ -1,7 +1,8 @@
+import { ChevronRight } from "lucide-react";
 import { FacultyMatchResult } from "~entities/tanda-config";
-import { getDirectionMeta } from "../directionInfo";
+import { DirectionVisual } from "~shared/ui/direction-visual";
 
-/** График: к каким направлениям тянет сильнее. Всё видно сразу, без кликов. */
+/** Отдельный блок с чётко выделенными кликабельными строками направлений */
 export const PullChart = ({
   matches,
   selectedId,
@@ -13,59 +14,58 @@ export const PullChart = ({
 }) => (
   <section
     id="chart"
-    className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-8"
+    className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
   >
-    <h2 className="font-display text-2xl font-bold text-slate-900">
+    <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
       Куда вас тянет
     </h2>
-    <p className="mt-1 mb-6 text-slate-600">
-      Процент совпадения с каждым направлением. Нажмите на строку, чтобы
-      узнать о нём подробнее.
+    <p className="mt-1 mb-5 text-sm text-gray-500">
+      Нажмите на любое направление, чтобы открыть подробности ниже.
     </p>
 
-    <ol className="space-y-2">
+    <ol className="space-y-2.5">
       {matches.map((m, i) => {
-        const meta = getDirectionMeta(m.faculty.id);
         const active = m.faculty.id === selectedId;
+        const isTop = i === 0;
         return (
           <li key={m.faculty.id}>
             <button
               type="button"
               onClick={() => onSelect(m.faculty.id)}
               aria-pressed={active}
-              className={`grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:grid-cols-[auto_minmax(0,260px)_1fr_auto] sm:gap-x-4 ${
+              className={`group grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 rounded-xl border-2 p-3 text-left transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:grid-cols-[auto_minmax(0,260px)_1fr_auto] sm:gap-x-4 ${
                 active
-                  ? "border-slate-900 bg-slate-50"
-                  : "border-transparent hover:bg-slate-50"
+                  ? "border-brand-600 bg-brand-50/60"
+                  : "border-gray-200 bg-gray-50/50 hover:border-brand-600 hover:bg-white"
               }`}
             >
-              <img
-                src={m.faculty.image}
-                alt=""
-                loading="lazy"
-                className="h-12 w-12 rounded-xl border border-slate-100 bg-white object-contain p-1"
+              <DirectionVisual
+                id={m.faculty.id}
+                code={m.faculty.code}
+                size="sm"
+                className="!h-11 !w-11 !justify-center !p-1.5 [&>span:last-child]:hidden [&>div]:justify-center [&>div>span:last-child]:hidden"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-snug text-slate-900">
+                <span className="block text-sm font-semibold leading-snug text-gray-900">
                   {m.faculty.name}
                 </span>
-                {i === 0 && (
-                  <span className="mt-0.5 block text-xs font-semibold text-amber-700">
+                {isTop && (
+                  <span className="mt-0.5 block text-xs font-semibold text-brand-700">
                     Лучшее совпадение
                   </span>
                 )}
               </span>
-              <span className="col-span-3 order-last h-3.5 overflow-hidden rounded-full bg-slate-100 sm:order-none sm:col-span-1">
+              <span className="col-span-3 order-last h-2.5 overflow-hidden rounded-full bg-gray-200 sm:order-none sm:col-span-1">
                 <span
-                  className="block h-full origin-left rounded-full motion-safe:animate-[grow_.9s_ease-out]"
-                  style={{
-                    width: `${m.matchPercent}%`,
-                    backgroundColor: meta.color,
-                  }}
+                  className={`block h-full origin-left rounded-full ${
+                    isTop || active ? "bg-brand-600" : "bg-gray-400"
+                  }`}
+                  style={{ width: `${m.matchPercent}%` }}
                 />
               </span>
-              <span className="font-display text-xl font-bold tabular-nums text-slate-900 sm:w-16 sm:text-right sm:text-2xl">
-                {m.matchPercent}%
+              <span className="inline-flex items-center gap-1 font-mono text-base font-bold tabular-nums text-gray-900 sm:text-lg">
+                <span>{m.matchPercent}%</span>
+                <ChevronRight className="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-700" />
               </span>
             </button>
           </li>

@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useTandaConfigStore } from "~entities/tanda-config";
+import { DirectionVisual } from "~shared/ui/direction-visual";
 
-/** Шаг: сначала картинка одной высоты у всех, потом номер и текст */
+/** Шаг: единый визуальный контейнер сверху, номер и текст снизу */
 const Step = ({
   number,
   title,
@@ -14,24 +16,30 @@ const Step = ({
   text: string;
   children: React.ReactNode;
 }) => (
-  <li className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+  <li className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
     <div
       aria-hidden="true"
-      className="flex h-48 flex-col justify-center bg-brand-50 p-5"
+      className="flex min-h-[196px] flex-1 flex-col justify-center border-b border-slate-100 bg-brand-50/55 p-5"
     >
       {children}
     </div>
-    <div className="flex gap-3 p-5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+    <div className="flex items-start gap-3.5 p-5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-600 font-display text-sm font-bold text-white">
         {number}
       </span>
       <div>
-        <p className="font-semibold text-gray-900">{title}</p>
-        <p className="mt-1 text-sm text-gray-600">{text}</p>
+        <p className="font-display font-bold text-slate-900">{title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">{text}</p>
       </div>
     </div>
   </li>
 );
+
+const SAMPLE_OPTIONS = [
+  { key: "A", text: "Сравню характеристики и цены в таблице" },
+  { key: "B", text: "Узнаю задачи, экран и удобство для человека", active: true },
+  { key: "C", text: "Посмотрю модели вживую и обсужу отзывы" },
+];
 
 export const HomeContent: React.FC = () => {
   const questions = useTandaConfigStore((s) => s.questions);
@@ -40,7 +48,6 @@ export const HomeContent: React.FC = () => {
   const directionsRef = useRef<HTMLElement>(null);
 
   const enabled = questions.filter((q) => q.enabled);
-  const sample = enabled[0];
   const active = faculties.filter((f) => f.enabled);
   const minutes = Math.max(2, Math.ceil(enabled.length * 0.16));
   const hasSavedResult = Boolean(localStorage.getItem("quizResults"));
@@ -51,111 +58,135 @@ export const HomeContent: React.FC = () => {
     [String(active.length), "направлений"],
   ];
 
+  const barColors = ["#059669", "#10B981", "#34D399", "#6EE7B7"];
+
   return (
-    <div className="mx-auto max-w-6xl space-y-20 px-5 pb-10">
-      <section className="grid items-center gap-8 rounded-3xl bg-ink px-6 py-10 sm:px-10 md:grid-cols-2 lg:py-14">
+    <div className="mx-auto max-w-6xl space-y-16 px-4 pb-12 sm:px-6 sm:space-y-20">
+      {/* Hero */}
+      <section className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 md:grid-cols-[1.1fr_0.9fr] md:items-center lg:p-12">
         <div>
-          <h1 className="font-display font-black leading-none text-white">
-            <span className="block text-7xl tracking-wide text-sun-400 sm:text-8xl">
-              TANDA
+          <h1 className="font-display font-extrabold leading-[1.05] tracking-tight text-slate-900">
+            <span className="block text-6xl sm:text-7xl">
+              TAN<span className="text-brand-600">DA</span>
             </span>
-            <span className="mt-3 block text-3xl sm:text-4xl">
-              своё будущее
+            <span className="mt-2 block text-2xl font-bold sm:text-3xl">
+              выбери своё направление
             </span>
           </h1>
-          <p className="mt-6 text-lg text-brand-100">
-            «Танда» по-кыргызски значит <b className="text-sun-400">«выбери»</b>.
-            Ответьте на вопросы о себе, и мы покажем,{" "}
-            <b className="text-white">какое направление вам ближе</b> и почему.
+
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-700">
+            «Танда» по-кыргызски значит <b className="mark">«выбери»</b>. Ответьте
+            на 18 простых вопросов о себе, и вы узнаете, какое направление вам
+            ближе и почему.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               to="/test"
-              className="rounded-lg bg-sun-400 px-8 py-3.5 font-semibold text-ink hover:brightness-105"
+              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:w-auto"
             >
               Начать тест
+              <ArrowRight className="h-4 w-4" />
             </Link>
             <button
               type="button"
               onClick={() =>
                 directionsRef.current?.scrollIntoView({ behavior: "smooth" })
               }
-              className="cursor-pointer rounded-lg bg-white/10 px-6 py-3.5 font-semibold text-white hover:bg-white/20"
+              className="inline-flex h-13 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 px-6 text-base font-semibold text-slate-800 transition-colors hover:bg-slate-50 sm:w-auto"
             >
               Все направления
             </button>
           </div>
+
           {hasSavedResult && (
             <Link
               to="/result"
-              className="mt-4 inline-block text-sm text-brand-200 underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline underline-offset-4"
             >
-              Посмотреть мой результат
+              Открыть мой результат
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+
+          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-slate-200 pt-6">
             {facts.map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse">
-                <dt className="text-sm text-brand-200">{label}</dt>
-                <dd className="text-2xl font-bold text-white">{value}</dd>
+                <dt className="text-sm text-slate-600">{label}</dt>
+                <dd className="font-display text-3xl font-bold text-slate-900">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
         </div>
+
         <img
           src="/tanda/HeaderImg.svg"
-          alt="Двое разбираются с задачей за ноутбуком"
-          width={516}
-          height={370}
-          className="h-auto w-full max-w-lg justify-self-center rounded-3xl bg-white p-4"
+          alt=""
+          className="mx-auto hidden max-h-96 w-full object-contain md:block"
         />
       </section>
 
+      {/* Как это работает */}
       <section>
-        <h2 className="mb-6 text-2xl font-bold text-gray-900">
-          Как это <span className="mark">работает</span>
+        <h2 className="mb-6 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+          Как это работает
         </h2>
         <ol className="grid gap-5 md:grid-cols-3">
           <Step
             number={1}
             title="Выбираете ответ"
-            text="Обычные ситуации, без формул и экзаменов."
+            text="Обычные жизненные ситуации, без формул и экзаменов."
           >
-            {sample && (
-              <div className="space-y-1.5 text-xs">
-                <p className="line-clamp-2 font-semibold text-gray-800">
-                  {sample.text}
-                </p>
-                {sample.options.slice(0, 3).map((o, i) => (
-                  <p
-                    key={o.id}
-                    className={`truncate rounded-md border bg-white px-2 py-1.5 ${
-                      i === 1
-                        ? "border-brand-600 font-medium text-gray-900"
-                        : "border-transparent text-gray-500"
+            <div className="space-y-2 text-xs">
+              <p className="font-semibold leading-snug text-slate-900">
+                Друг просит помочь выбрать ноутбук. Что сделаете?
+              </p>
+              {SAMPLE_OPTIONS.map((o) => (
+                <p
+                  key={o.key}
+                  className={`rounded-lg border px-2.5 py-2 leading-snug ${
+                    o.active
+                      ? "border-brand-600 bg-white font-medium text-slate-900 shadow-2xs"
+                      : "border-slate-200/70 bg-white/75 text-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`mr-1.5 font-display font-bold ${
+                      o.active ? "text-brand-600" : "text-slate-400"
                     }`}
                   >
-                    {o.value}. {o.text}
-                  </p>
-                ))}
-              </div>
-            )}
+                    {o.key}.
+                  </span>
+                  {o.text}
+                </p>
+              ))}
+            </div>
           </Step>
+
           <Step
             number={2}
             title="Видите сильные стороны"
-            text="Какие навыки у вас выражены сильнее (на картинке пример)."
+            text="Показываем баланс ваших навыков и на что они влияют."
           >
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {skills.slice(0, 4).map((skill, i) => (
                 <div key={skill.id}>
-                  <p className="mb-0.5 text-xs text-gray-700">{skill.name}</p>
-                  <div className="h-2 rounded-full bg-white">
+                  <div className="mb-1 flex justify-between text-xs">
+                    <span className="font-medium text-slate-800">
+                      {skill.name}
+                    </span>
+                    <span className="font-display text-slate-500">
+                      {[90, 74, 56, 38][i]}%
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-white ring-1 ring-slate-200/70">
                     <div
                       className="h-full rounded-full"
                       style={{
-                        width: `${[90, 70, 50, 35][i]}%`,
-                        backgroundColor: skill.color,
+                        width: `${[90, 74, 56, 38][i]}%`,
+                        backgroundColor: barColors[i % barColors.length],
                       }}
                     />
                   </div>
@@ -163,18 +194,19 @@ export const HomeContent: React.FC = () => {
               ))}
             </div>
           </Step>
+
           <Step
             number={3}
             title="Делаете выбор"
-            text="С профессиями и тем, чему там учат."
+            text="Сравниваете направления, профессии, зарплаты и программу."
           >
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {active.slice(0, 4).map((f) => (
-                <img
+                <DirectionVisual
                   key={f.id}
-                  src={f.image}
-                  alt=""
-                  className="h-[72px] w-full rounded-lg border border-white object-cover"
+                  id={f.id}
+                  code={f.code}
+                  size="sm"
                 />
               ))}
             </div>
@@ -182,47 +214,45 @@ export const HomeContent: React.FC = () => {
         </ol>
       </section>
 
-      <section ref={directionsRef} className="scroll-mt-4">
-        <h2 className="mb-1 text-2xl font-bold text-gray-900">
-          Куда можно <span className="mark">поступить</span>
-        </h2>
-        <p className="mb-6 text-gray-600">
-          Нажмите на направление, чтобы узнать о нём больше.
-        </p>
-        <ul className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Куда можно поступить */}
+      <section ref={directionsRef} className="scroll-mt-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+              Куда можно поступить
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Нажмите на любое направление, чтобы прочитать описание и срок обучения.
+            </p>
+          </div>
+        </div>
+
+        <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {active.map((f) => (
             <li
               key={f.id}
-              className="overflow-hidden rounded-2xl border border-gray-200 bg-white hover:border-brand-600"
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition-all duration-200 hover:border-brand-400 hover:shadow-md"
             >
               <details className="group">
-                <summary className="cursor-pointer list-none">
-                  <img
-                    src={f.image}
-                    alt=""
-                    width={240}
-                    height={150}
-                    loading="lazy"
-                    className="aspect-[8/5] w-full object-cover"
-                  />
+                <summary className="cursor-pointer list-none focus-visible:outline-none">
+                  <DirectionVisual id={f.id} code={f.code} size="md" />
                   <span className="block p-4">
-                    <span className="block font-semibold leading-snug text-gray-900">
+                    <span className="block font-display text-[15px] font-bold leading-snug text-slate-900">
                       {f.name}
                     </span>
-                    <span className="mt-2 block text-sm text-gray-500">
-                      {f.professions.join(", ")}
+                    <span className="mt-2 block text-xs leading-relaxed text-slate-500">
+                      {f.professions.join(" · ")}
                     </span>
-                    <span className="mt-3 block text-sm font-medium text-brand-600 group-open:hidden">
-                      Подробнее
-                    </span>
-                    <span className="mt-3 hidden text-sm font-medium text-brand-600 group-open:block">
-                      Свернуть
+                    <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
+                      <span className="group-open:hidden">Подробнее</span>
+                      <span className="hidden group-open:inline">Свернуть</span>
+                      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" />
                     </span>
                   </span>
                 </summary>
-                <div className="space-y-2 px-4 pb-4 text-sm text-gray-700">
+                <div className="space-y-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-xs leading-relaxed text-slate-700">
                   <p>{f.description}</p>
-                  <p className="text-gray-500">{f.duration}</p>
+                  <p className="font-medium text-slate-500">{f.duration}</p>
                 </div>
               </details>
             </li>
@@ -230,22 +260,35 @@ export const HomeContent: React.FC = () => {
         </ul>
       </section>
 
-      <section className="flex flex-col items-center gap-5 rounded-3xl bg-brand-600 px-6 py-12 text-center">
-        <h2 className="text-2xl font-bold text-white sm:text-3xl">
-          <span className="text-sun-400">Выбор</span> за вами
+      <section className="rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center sm:px-10">
+        <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+          Готовы узнать своё направление?
         </h2>
+        <p className="mx-auto mt-3 max-w-xl text-slate-600">
+          {enabled.length} вопросов, около {minutes} минут. В конце вы увидите, к каким направлениям вас тянет, в процентах.
+        </p>
         <Link
           to="/test"
-          className="rounded-lg bg-white px-8 py-3.5 font-semibold text-brand-600 hover:bg-gray-100"
+          className="mt-6 inline-flex h-13 items-center gap-2 rounded-xl bg-brand-600 px-8 text-base font-bold text-white transition-colors hover:bg-brand-700"
         >
           Начать тест
+          <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-5 text-sm text-gray-500">
-        <span><b className="text-gray-900">TANDA</b>: выбери своё направление вместе с Комтехно</span>
-        <Link to="/admin" className="hover:text-gray-900">
-          Для сотрудников
+      {/* Единый аккуратный футер */}
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6 text-sm text-slate-500">
+        <span>
+          <strong className="font-display font-bold text-slate-900">
+            TANDA
+          </strong>{" "}
+          · Профориентация Комтехно
+        </span>
+        <Link
+          to="/admin"
+          className="font-medium text-slate-500 transition-colors hover:text-brand-600"
+        >
+          Вход для сотрудников
         </Link>
       </footer>
     </div>

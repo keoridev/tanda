@@ -5,7 +5,7 @@ import "react-phone-input-2/lib/style.css";
 import { Lock, Phone, School, UserRound, Users } from "lucide-react";
 import {
   createApplication,
-  isRemote,
+
   listTeachers,
   readTeacherLink,
   rememberTeacher,
@@ -14,6 +14,7 @@ import {
 import { useSubmitTrainingApplication } from "~entities/tanda";
 import {
   calculateFacultyMatches,
+  normalizeSkillScoresMap,
   useTandaConfigStore,
 } from "~entities/tanda-config";
 import { Logo } from "~shared/ui/logo";
@@ -71,6 +72,18 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
   const linkTeacher = teachers?.find((t) => t.id === link?.teacherId);
   const placeKnown = Boolean(linkTeacher && link?.school) && !editPlace;
 
+  const org = useTandaConfigStore((s) => s.org);
+
+  /** Три самых сильных навыка ученика */
+  const topSkillNames = () => {
+    const { byName } = normalizeSkillScoresMap(skills, testResults ?? null);
+    return Object.entries(byName)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([name]) => name);
+  };
+
   const preview = testResults
     ? calculateFacultyMatches(faculties, skills, questions, testResults).slice(0, 4)
     : [];
@@ -78,7 +91,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
   const loadTeachers = useCallback(async () => {
     setLoadFailed(false);
     try {
-      const list = await listTeachers();
+      const list = await listTeachers(false, org);
       setTeachers(list);
       if (list.some((t) => t.id === link?.teacherId)) {
         setTeacherId((current) => current || link!.teacherId);
@@ -87,7 +100,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
       console.error(err);
       setLoadFailed(true);
     }
-  }, [link]);
+  }, [link, org]);
 
   useEffect(() => {
     loadTeachers();
@@ -130,6 +143,8 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
         teacherId: teacher?.id ?? null,
         directionId: best?.faculty.id ?? "",
         matchPercent: Math.round(best?.matchPercent ?? 0),
+        org,
+        topSkills: topSkillNames(),
       });
     } catch (err) {
       console.error(err);
@@ -156,17 +171,17 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-surface px-4 py-6 sm:py-10">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl bg-white md:grid-cols-2">
-        <div className="flex flex-col gap-6 bg-ink p-6 text-white sm:p-10">
+    <div className="min-h-[100dvh] bg-surface px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-10">
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs md:grid-cols-2">
+        <div className="flex flex-col gap-3 bg-ink px-5 py-4 text-white sm:gap-6 sm:p-10">
           <Link to="/" aria-label="TANDA, на главную">
             <Logo light />
           </Link>
           <div>
-            <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
               Ваш <span className="text-sun-400">выбор</span> уже виден
             </h1>
-            <p className="mt-3 text-brand-100">
+            <p className="mt-2 text-sm text-brand-100 sm:mt-3 sm:text-base">
               Напишите <b className="text-white">имя и телефон</b>, чтобы открыть его. Их получат сотрудники
               университета.
             </p>
@@ -175,7 +190,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             <div aria-hidden="true" className="mt-auto hidden rounded-2xl bg-white/5 p-5 md:block">
               <p className="mb-4 flex items-center gap-2 text-sm text-brand-200">
                 <Lock className="h-4 w-4" />
-                Названия откроются после отправки
+                Названия направлений откроются после отправки
               </p>
               <ul className="space-y-3">
                 {preview.map((m, i) => (
@@ -196,11 +211,6 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           )}
         </div>
         <div className="p-6 sm:p-10">
-      {!isRemote && (
-        <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Проверочный режим: общая база не подключена.
-        </p>
-      )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Field label="Имя и фамилия" icon={UserRound}>

@@ -1,8 +1,6 @@
 import {
-  BookOpen,
   Briefcase,
   CheckCircle2,
-  ExternalLink,
   GraduationCap,
   Layers,
   Route,
@@ -17,7 +15,7 @@ import {
   getDirectionMeta,
   maxSalary,
 } from "../directionInfo";
-import { ForecastChart } from "./charts";
+import { DirectionVisual } from "~shared/ui/direction-visual";
 
 const Card = ({
   title,
@@ -47,7 +45,6 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
   const { faculty, contributions } = match;
   const info = getDirectionInfo(faculty.id);
   const meta = getDirectionMeta(faculty.id);
-  const lastForecast = info.forecast?.data[info.forecast.data.length - 1];
 
   const important = contributions.filter((c) => c.weightSharePercent >= 10);
   const easy = important.filter((c) => c.userSkillPercent >= 50);
@@ -71,7 +68,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
               <h4 className="font-display text-xl font-bold text-slate-900">
                 {faculty.name}
               </h4>
-              <span className="rounded-full bg-brand-50 px-3 py-0.5 font-mono text-xs font-bold text-brand-700">
+              <span className="rounded-full bg-brand-50 px-3 py-0.5 font-display text-xs font-bold text-brand-700">
                 {match.matchPercent}% совпадение
               </span>
             </div>
@@ -79,6 +76,29 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             <p className="text-sm leading-relaxed text-slate-700">
               {faculty.description}
             </p>
+
+            {meta.does && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-slate-900">
+                  Чем занимаешься каждый день
+                </p>
+                <ul className="space-y-2">
+                  {meta.does.map(([t, d]) => (
+                    <li key={t} className="flex gap-2.5 text-sm text-slate-700">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                      <span>
+                        <b className="text-slate-900">{t}:</b> {d}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {meta.portfolio && (
+                  <p className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">
+                    <b className="text-slate-900">К выпуску соберёшь:</b> {meta.portfolio}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/60 p-3.5 text-sm text-slate-800">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
@@ -104,11 +124,11 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             </p>
           </div>
 
-          <img
-            src={faculty.image}
-            alt=""
-            loading="lazy"
-            className="mx-auto aspect-square w-full max-w-[200px] rounded-2xl border border-slate-100 bg-slate-50 object-contain p-3"
+          <DirectionVisual
+            id={faculty.id}
+            code={faculty.code}
+            size="lg"
+            className="mx-auto"
           />
         </div>
       </Card>
@@ -116,13 +136,13 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
       {/* 2. Баланс 2 колонок: Навыки + Зарплата/Прогноз */}
       <div className="grid gap-5 lg:grid-cols-2">
         <Card
-          title="Что дастся легко, а что подтянуть"
+          title="Что у вас уже получается"
           icon={<Layers className="h-4 w-4" />}
         >
           <div className="space-y-5">
             <div>
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
-                Ваша сильная база
+              <p className="mb-2.5 text-sm font-semibold text-brand-700">
+                Сильные стороны для этого направления
               </p>
               {easy.length ? (
                 <ul className="space-y-2.5">
@@ -130,7 +150,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                     <li key={c.skillId} className="text-sm">
                       <div className="flex justify-between gap-2 text-slate-800">
                         <span className="font-medium">{c.skillName}</span>
-                        <span className="font-mono text-xs font-semibold text-brand-700">
+                        <span className="font-display text-sm font-semibold text-brand-700">
                           {c.userSkillPercent}%
                         </span>
                       </div>
@@ -151,8 +171,8 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             </div>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-amber-700">
-                Зона роста
+              <p className="mb-2.5 text-sm font-semibold text-slate-500">
+                Стоит подтянуть
               </p>
               {hard.length ? (
                 <ul className="space-y-2.5">
@@ -160,13 +180,13 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                     <li key={c.skillId} className="text-sm">
                       <div className="flex justify-between gap-2 text-slate-800">
                         <span className="font-medium">{c.skillName}</span>
-                        <span className="font-mono text-xs font-semibold text-amber-700">
+                        <span className="font-display text-xs font-semibold text-slate-600">
                           {c.userSkillPercent}%
                         </span>
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="h-full rounded-full bg-amber-500"
+                          className="h-full rounded-full bg-slate-400"
                           style={{ width: `${Math.max(6, c.userSkillPercent)}%` }}
                         />
                       </div>
@@ -195,7 +215,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                 <div key={label as string}>
                   <div className="mb-1 flex justify-between text-sm">
                     <span className="text-slate-600">{label}</span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="font-display font-bold text-slate-900">
                       {som(value as number)}
                     </span>
                   </div>
@@ -209,17 +229,6 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                   </div>
                 </div>
               ))}
-              {info.forecast && lastForecast && (
-                <div className="border-t border-slate-100 pt-4">
-                  <p className="mb-2 text-xs text-slate-600">
-                    Прогноз роста спроса к {lastForecast.year} году:{" "}
-                    <strong className="font-mono text-brand-700">
-                      +{lastForecast.growth}%
-                    </strong>
-                  </p>
-                  <ForecastChart data={info.forecast.data} />
-                </div>
-              )}
             </div>
           ) : (
             <p className="text-sm leading-relaxed text-slate-600">
@@ -239,7 +248,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
           <div className="min-w-0 space-y-4">
             {meta.places.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="mb-2 text-sm font-semibold text-slate-500">
                   Где работают выпускники
                 </p>
                 <ul className="flex flex-wrap gap-1.5">
@@ -256,7 +265,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             )}
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <p className="mb-2 text-sm font-semibold text-slate-500">
                 Инструменты
               </p>
               {info.tech ? (
@@ -268,7 +277,6 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                         key={t.id}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800"
                       >
-                        <span className="text-sm">{t.icon}</span>
                         <span>{t.name}</span>
                       </li>
                     ))}
@@ -291,7 +299,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
           <div className="min-w-0 space-y-4">
             {info.mentors.length > 0 && (
               <div>
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-500">
                   <Users className="h-3.5 w-3.5" />
                   Преподаватели
                 </p>
@@ -323,29 +331,6 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
               </div>
             )}
 
-            {info.articles.length > 0 && (
-              <div>
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Полезные материалы
-                </p>
-                <ul className="space-y-1.5">
-                  {info.articles.slice(0, 4).map((a) => (
-                    <li key={a.url}>
-                      <a
-                        href={a.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-brand-500 hover:text-brand-700"
-                      >
-                        <span className="truncate">{a.name}</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </div>
       </Card>
@@ -363,10 +348,10 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                 className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-600 font-mono text-xs font-bold text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-600 font-display text-xs font-bold text-white">
                     {i + 1}
                   </span>
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-display text-xs text-slate-500">
                     {step.duration}
                   </span>
                 </div>

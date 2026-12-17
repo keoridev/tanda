@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTandaConfigStore } from "~entities/tanda-config";
+import { ORGS, useTandaConfigStore } from "~entities/tanda-config";
 import { hasSession, isRemote, signOut } from "~entities/crm";
 import { LoginScreen } from "./ui/LoginScreen";
 import { TeachersTab } from "./ui/TeachersTab";
@@ -38,6 +38,8 @@ type AdminTabId = (typeof TABS)[number]["id"];
 export const AdminPage: React.FC = () => {
   const navigate = useNavigate();
   const adminPin = useTandaConfigStore((s) => s.settings.adminPin);
+  const org = useTandaConfigStore((s) => s.org);
+  const setOrg = useTandaConfigStore((s) => s.setOrg);
 
   const [activeTab, setActiveTab] = useState<AdminTabId>("report");
   const { pin, unlocked, unlock, lock } = usePinGate(adminPin);
@@ -83,6 +85,25 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
           </div>
+          <div
+            role="group"
+            aria-label="Система"
+            className="mt-3 inline-flex rounded-xl bg-gray-100 p-1"
+          >
+            {ORGS.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={org === o.id}
+                onClick={() => setOrg(o.id)}
+                className={`cursor-pointer rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
+                  org === o.id ? "bg-white text-brand-700 shadow-2xs" : "text-gray-600"
+                }`}
+              >
+                {o.name} <span className="font-normal text-gray-500">· {o.kind}</span>
+              </button>
+            ))}
+          </div>
           <nav className="-mx-1 flex gap-1 overflow-x-auto pb-px">
             {TABS.map((tab) => (
               <button
@@ -111,6 +132,9 @@ export const AdminPage: React.FC = () => {
           <div>
             <h1 className="text-xl font-bold">{currentTab.label}</h1>
             <p className="mt-1 text-sm text-white/85">{currentTab.hint}</p>
+            <p className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-xs font-semibold">
+              Сейчас открыта система: {ORGS.find((o) => o.id === org)?.name} · {ORGS.find((o) => o.id === org)?.kind}
+            </p>
           </div>
         </div>
         {!isRemote && (

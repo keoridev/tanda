@@ -11,11 +11,15 @@ export const QuestionCard = ({
 }: QuestionCardProps) => {
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 leading-snug">
+      <h1 className="font-display text-[22px] font-bold leading-snug text-slate-900 sm:text-2xl">
         {question}
       </h1>
-      {hint && <p className="mt-2 text-sm text-gray-500">{hint}</p>}
-      <div className="mt-6">{children}</div>
+      {hint && (
+        <p className="mt-2.5 rounded-xl bg-brand-50/70 px-3.5 py-2.5 text-sm leading-relaxed text-slate-600">
+          {hint}
+        </p>
+      )}
+      <div className="mt-5 sm:mt-6">{children}</div>
     </div>
   );
 };

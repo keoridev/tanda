@@ -1,4 +1,6 @@
-/** Личная ссылка преподавателя: /?t=<id>&s=<школа> */
+import { isOrgId, saveStudentOrg, type OrgId } from "~entities/tanda-config";
+
+/** Личная ссылка преподавателя: /?t=<id>&s=<школа>&o=<comtehno|muit> */
 const KEY = "tanda_teacher_link";
 
 export interface TeacherLink {
@@ -9,6 +11,8 @@ export interface TeacherLink {
 /** Вызывается при открытии сайта, пока адрес ещё не сменился */
 export const captureTeacherLink = () => {
   const params = new URLSearchParams(window.location.search);
+  const org = params.get("o");
+  if (isOrgId(org)) saveStudentOrg(org);
   const teacherId = params.get("t");
   if (!teacherId) return;
   const link: TeacherLink = {
@@ -29,9 +33,10 @@ export const readTeacherLink = (): TeacherLink | null => {
   }
 };
 
-export const buildTeacherLink = (teacherId: string, school: string) => {
+export const buildTeacherLink = (teacherId: string, school: string, org: OrgId) => {
   const url = new URL(import.meta.env.BASE_URL, window.location.origin);
   url.searchParams.set("t", teacherId);
+  url.searchParams.set("o", org);
   if (school.trim()) url.searchParams.set("s", school.trim());
   return url.toString();
 };

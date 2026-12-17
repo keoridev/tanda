@@ -15,7 +15,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
   const [school, setSchool] = useState("");
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
-  const url = buildTeacherLink(teacher.id, school);
+  const url = buildTeacherLink(teacher.id, school, teacher.org);
   const isLocalhost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(
     window.location.hostname,
   );
@@ -86,6 +86,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
 
 export const TeachersTab: React.FC = () => {
   const faculties = useTandaConfigStore((s) => s.faculties);
+  const org = useTandaConfigStore((s) => s.org);
   const [teachers, setTeachers] = useState<Teacher[] | null>(null);
   const [name, setName] = useState("");
   const [directionId, setDirectionId] = useState("");
@@ -95,10 +96,10 @@ export const TeachersTab: React.FC = () => {
 
   const reload = useCallback(
     () =>
-      listTeachers(true)
+      listTeachers(true, org)
         .then(setTeachers)
         .catch((e) => setError(e.message)),
-    [],
+    [org],
   );
   useEffect(() => {
     reload();
@@ -124,7 +125,7 @@ export const TeachersTab: React.FC = () => {
       return;
     }
     run(async () => {
-      await addTeacher(name.trim(), directionId);
+      await addTeacher(name.trim(), directionId, org);
       setName("");
     });
   };

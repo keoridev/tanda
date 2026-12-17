@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Compass, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Compass, RotateCcw } from "lucide-react";
 import {
   calculateFacultyMatches,
   normalizeSkillScoresMap,
@@ -11,7 +10,6 @@ import { ScrollTop } from "~shared/lib/react-router/scroll-top";
 import { DirectionDetails } from "./ui/DirectionDetails";
 import { SkillRadar } from "./ui/charts";
 import { PullChart } from "./ui/DirectionBoard";
-import { getDirectionMeta } from "./directionInfo";
 
 const readSavedResults = (): Record<string, number> | null => {
   try {
@@ -30,6 +28,7 @@ export const TandaResult: React.FC = () => {
   const questions = useTandaConfigStore((s) => s.questions);
 
   const [selected, setSelected] = useState<string | null>(null);
+  const [skillView, setSkillView] = useState<"radar" | "lines">("radar");
   const detailsRef = useRef<HTMLElement>(null);
 
   const results: Record<string, number> | null = useMemo(() => {
@@ -75,19 +74,18 @@ export const TandaResult: React.FC = () => {
 
   if (!matches.length) {
     return (
-      <div className="mx-auto max-w-lg px-5 py-20 text-center">
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 shadow-2xs">
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           <Compass className="mx-auto mb-4 h-10 w-10 text-brand-600" />
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl font-bold text-gray-900">
             Результатов пока нет
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Пройдите тест, чтобы увидеть свой профиль навыков и подходящее
-            направление.
+          <p className="mt-2 text-sm text-gray-600">
+            Пройдите тест, чтобы увидеть свои навыки и подходящее направление.
           </p>
           <Link
             to="/test"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 sm:w-auto"
           >
             Пройти тест
             <ArrowRight className="h-4 w-4" />
@@ -101,6 +99,16 @@ export const TandaResult: React.FC = () => {
   const current = matches.find((m) => m.faculty.id === selected) ?? best;
   const maxPercent = Math.max(1, ...skillRows.map((s) => s.percent));
   const ring = 2 * Math.PI * 52;
+  const matched = [...best.contributions]
+    .filter((c) => c.userSkillPercent >= 50)
+    .sort((a, b) => b.weightSharePercent - a.weightSharePercent)
+    .slice(0, 3);
+  const whyList = matched.length
+    ? matched
+    : [...best.contributions]
+        .sort((a, b) => b.weightSharePercent - a.weightSharePercent)
+        .slice(0, 2);
+  const alternatives = matches.slice(1, 3);
 
   const openDirection = (id: string) => {
     setSelected(id);
@@ -110,25 +118,26 @@ export const TandaResult: React.FC = () => {
   };
 
   const nav = [
-    ["#top", "Итог"],
-    ["#chart", "Направления"],
+    ["#top", "Результат"],
     ["#skills", "Навыки"],
-    ["#details", "Что вы получите"],
+    ["#chart", "Все направления"],
+    ["#details", "Подробнее"],
   ];
 
   return (
-    <div id="top" className="mx-auto max-w-6xl space-y-6 px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-5 px-4 pb-16 pt-2 sm:space-y-6 sm:px-6">
       <ScrollTop />
 
+      {/* Панель быстрой навигации с явными кнопками */}
       <nav
         aria-label="Разделы результата"
-        className="sticky top-0 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-slate-200 bg-surface/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6"
+        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-2 overflow-x-auto border-b border-gray-200 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
       >
         {nav.map(([href, label]) => (
           <a
             key={href}
             href={href}
-            className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900"
+            className="inline-flex h-9 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-brand-600 hover:text-brand-700"
           >
             {label}
           </a>
@@ -136,171 +145,293 @@ export const TandaResult: React.FC = () => {
         <button
           type="button"
           onClick={handleRetake}
-          className="ml-auto flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-slate-500 hover:text-slate-900"
+          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-gray-400 hover:text-gray-900"
         >
-          <RotateCcw className="h-4 w-4" />
-          Пройти заново
+          <RotateCcw className="h-3.5 w-3.5" />
+          Заново
         </button>
       </nav>
 
-      <motion.header
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="grid items-center gap-8 rounded-3xl bg-slate-900 p-6 text-white sm:p-10 md:grid-cols-[1fr_300px]"
+      {/* БЛОК 1: Главный результат (отдельная чистая светлая карточка) */}
+      <section
+        id="top"
+        className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
       >
-        <div>
-          <p className="text-lg text-slate-300">Вам больше всего подходит</p>
-          <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-balance sm:text-5xl">
-            {best.faculty.name}
-          </h1>
-          <div className="mt-7 flex flex-wrap items-center gap-6">
-            <div className="relative h-32 w-32 shrink-0">
-              <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" strokeWidth="12" />
-                <circle
-                  cx="60" cy="60" r="52" fill="none" stroke="#f59e0b" strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(ring * best.matchPercent) / 100} ${ring}`}
-                />
-              </svg>
-              <span className="absolute inset-0 flex flex-col items-center justify-center font-display">
-                <span className="text-3xl font-bold">{best.matchPercent}%</span>
-                <span className="text-xs text-slate-400">совпадение</span>
-              </span>
-            </div>
-            <div className="min-w-48 flex-1">
-              <p className="mb-2 text-sm text-slate-400">Ваши сильные стороны</p>
+        <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-center">
+          <div>
+            <span className="inline-block rounded-lg bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
+              Вам больше всего подходит
+            </span>
+
+            <h1 className="mt-3 font-display text-2xl font-bold leading-tight text-gray-900 sm:text-4xl">
+              {best.faculty.name}
+            </h1>
+
+            <p className="mt-2.5 text-sm leading-relaxed text-gray-600 sm:text-base">
+              {best.faculty.description}
+            </p>
+
+            <div className="mt-5">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Почему именно это направление
+              </p>
               <ul className="space-y-2">
-                {skillRows.slice(0, 3).map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-4 rounded-xl bg-white/10 px-3 py-2 text-sm">
-                    <span>{s.name}</span>
-                    <b className="font-display tabular-nums">{s.percent}%</b>
+                {whyList.map((c) => (
+                  <li
+                    key={c.skillId}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm"
+                  >
+                    <span className="text-gray-700">
+                      Нужно: <strong className="text-gray-900">{c.skillName}</strong>
+                    </span>
+                    <span className="whitespace-nowrap rounded-md bg-white px-2 py-0.5 font-mono text-xs font-bold text-brand-700 ring-1 ring-gray-200">
+                      у вас {c.userSkillPercent}%
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => openDirection(best.faculty.id)}
-            className="mt-7 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-slate-900 hover:bg-amber-400"
-          >
-            Что я получу
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-        <div
-          className="rounded-3xl p-3"
-          style={{ backgroundColor: getDirectionMeta(best.faculty.id).color }}
-        >
-          <img
-            src={best.faculty.image}
-            alt=""
-            className="aspect-square w-full rounded-2xl bg-white object-contain p-4"
-          />
-        </div>
-      </motion.header>
 
+            <button
+              type="button"
+              onClick={() => openDirection(best.faculty.id)}
+              className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 active:scale-[0.985] sm:w-auto"
+            >
+              Что я получу
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Круг совпадения на светлом фоне */}
+          <div className="relative order-first mx-auto h-36 w-36 shrink-0 md:order-none md:h-44 md:w-44">
+            <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e5e7eb" strokeWidth="11" />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="#15803d"
+                strokeWidth="11"
+                strokeLinecap="round"
+                strokeDasharray={`${(ring * best.matchPercent) / 100} ${ring}`}
+              />
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="font-mono text-3xl font-bold text-gray-900 md:text-4xl">
+                {best.matchPercent}%
+              </span>
+              <span className="text-xs font-medium text-gray-500">совпадение</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* БЛОК 2: Запасные варианты (отдельный чётко выделенный блок с кнопками) */}
+      {alternatives.length > 0 && (
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-4">
+            <h2 className="font-display text-lg font-bold text-gray-900 sm:text-xl">
+              Запасные варианты
+            </h2>
+            <p className="mt-0.5 text-sm text-gray-500">
+              Нажмите на направление, чтобы посмотреть программу и зарплаты
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {alternatives.map((m) => (
+              <button
+                key={m.faculty.id}
+                type="button"
+                onClick={() => openDirection(m.faculty.id)}
+                className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-gray-200 bg-gray-50/70 p-4 text-left transition-all hover:border-brand-600 hover:bg-white active:scale-[0.985]"
+              >
+                <div className="min-w-0">
+                  <span className="block font-semibold leading-snug text-gray-900">
+                    {m.faculty.name}
+                  </span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                    Смотреть подробнее
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-lg bg-white px-3 py-1.5 font-mono text-lg font-bold text-gray-900 ring-1 ring-gray-200">
+                  {m.matchPercent}%
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* БЛОК 3: Ваши навыки (отдельная карточка с чёткими внутренними блоками) */}
+      <section
+        id="skills"
+        className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
+      >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
+              Ваши навыки
+            </h2>
+            <p className="text-sm text-gray-500">
+              Ваш профиль по итогам теста, в процентах
+            </p>
+          </div>
+          <div
+            className="inline-flex rounded-xl border border-gray-200 bg-gray-100 p-1"
+            role="group"
+            aria-label="Вид навыков"
+          >
+            {(["radar", "lines"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={skillView === v}
+                onClick={() => setSkillView(v)}
+                className={`h-9 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors ${
+                  skillView === v
+                    ? "bg-brand-600 text-white shadow-2xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                {v === "radar" ? "Радар" : "Линии"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+            {skillView === "radar" ? (
+              <SkillRadar
+                data={skillRows.map((s) => ({
+                  name: s.name,
+                  percent: Math.round((s.percent / maxPercent) * 100),
+                }))}
+              />
+            ) : (
+              <ul className="space-y-3 py-2">
+                {skillRows.map((skill, idx) => (
+                  <li key={skill.id}>
+                    <div className="mb-1 flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-semibold text-gray-900">
+                        {skill.name}
+                      </span>
+                      <span className="font-mono text-sm font-bold tabular-nums text-gray-900">
+                        {skill.percent}%
+                      </span>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-gray-200">
+                      <div
+                        className={`h-full rounded-full ${idx < 3 ? "bg-brand-600" : "bg-gray-400"}`}
+                        style={{
+                          width: `${Math.round((skill.percent / maxPercent) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Ваши главные навыки
+            </p>
+            <ul className="space-y-3">
+              {skillRows.slice(0, 3).map((skill) => (
+                <li
+                  key={skill.id}
+                  className="rounded-xl border border-gray-200 bg-gray-50 p-4"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <b className="text-gray-900">{skill.name}</b>
+                    <b className="rounded-md bg-white px-2.5 py-0.5 font-mono text-sm font-bold text-brand-700 ring-1 ring-gray-200">
+                      {skill.percent}%
+                    </b>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                    {skill.description}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* БЛОК 4: Все направления */}
       <PullChart
         matches={matches}
         selectedId={current.faculty.id}
         onSelect={openDirection}
       />
 
-      <section id="skills" className="grid scroll-mt-20 gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Ваши навыки
-          </h2>
-          <p className="text-sm text-slate-600">
-            Чем дальше точка от центра, тем сильнее навык.
-          </p>
-          <SkillRadar
-            data={skillRows.map((s) => ({
-              name: s.name,
-              percent: Math.round((s.percent / maxPercent) * 100),
-            }))}
-          />
-        </div>
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
-            Что это значит
-          </h2>
-          <ul className="space-y-4">
-            {skillRows.map((skill, idx) => (
-              <li key={skill.id}>
-                <div className="mb-1 flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-slate-900">{skill.name}</span>
-                  <span className="font-display text-lg font-bold tabular-nums text-slate-900">
-                    {skill.percent}%
-                  </span>
-                </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full ${idx < 3 ? "bg-brand-600" : "bg-slate-300"}`}
-                    style={{ width: `${Math.round((skill.percent / maxPercent) * 100)}%` }}
-                  />
-                </div>
-                {idx < 3 && (
-                  <p className="mt-1 text-sm text-slate-600">{skill.description}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="details" ref={detailsRef} className="scroll-mt-20">
-        <div
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-6 py-5 text-white"
-          style={{ backgroundColor: getDirectionMeta(current.faculty.id).color }}
-        >
-          <div>
-            <p className="text-sm text-white/80">Что вы получите</p>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              {current.faculty.name}
-            </h2>
+      {/* БЛОК 5: Подробно о выбранном направлении */}
+      <section id="details" ref={detailsRef} className="scroll-mt-32 space-y-4">
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                Подробнее о направлении
+              </p>
+              <h2 className="mt-1 font-display text-xl font-bold text-gray-900 sm:text-2xl">
+                {current.faculty.name}
+              </h2>
+            </div>
+            <span className="rounded-xl bg-brand-50 px-4 py-2 font-mono text-xl font-bold text-brand-700 ring-1 ring-brand-200">
+              {current.matchPercent}%
+            </span>
           </div>
-          <span className="rounded-2xl bg-white px-4 py-2 font-display text-2xl font-bold text-slate-900">
-            {current.matchPercent}%
-          </span>
-        </div>
 
-        <div className="mb-4 flex flex-wrap gap-2">
-          {matches.map((m) => {
-            const on = m.faculty.id === current.faculty.id;
-            return (
-              <button
-                key={m.faculty.id}
-                type="button"
-                onClick={() => setSelected(m.faculty.id)}
-                aria-pressed={on}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium ${
-                  on
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
-                }`}
-              >
-                <span className="max-w-[200px] truncate" title={m.faculty.name}>
-                  {m.faculty.name}
-                </span>
-                <b className="font-display">{m.matchPercent}%</b>
-              </button>
-            );
-          })}
+          <p className="mt-4 mb-2 text-xs font-medium text-gray-500">
+            Выберите другое направление для сравнения:
+          </p>
+          <div className="-mx-5 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {matches.map((m) => {
+              const on = m.faculty.id === current.faculty.id;
+              return (
+                <button
+                  key={m.faculty.id}
+                  type="button"
+                  onClick={() => setSelected(m.faculty.id)}
+                  aria-pressed={on}
+                  className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl border-2 px-3.5 text-sm font-semibold transition-colors active:scale-95 ${
+                    on
+                      ? "border-brand-600 bg-brand-600 text-white shadow-2xs"
+                      : "border-gray-200 bg-gray-50 text-gray-700 hover:border-brand-600 hover:bg-white"
+                  }`}
+                >
+                  <span className="whitespace-nowrap">{m.faculty.name}</span>
+                  <span className="font-mono text-xs">{m.matchPercent}%</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <DirectionDetails key={current.faculty.id} match={current} />
       </section>
 
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 rounded-xl px-2 py-3 text-sm text-slate-600 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        На главную
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <button
+          type="button"
+          onClick={handleRetake}
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          <RotateCcw className="h-4 w-4" />
+          Пройти тест заново
+        </button>
+        <Link
+          to="/"
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-5 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          На главную
+        </Link>
+      </div>
     </div>
   );
 };

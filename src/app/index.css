@@ -5,29 +5,29 @@
 @import "tailwindcss";
 
 @tailwind utilities;
-/* Единая палитра сайта (ui-ux-pro-max: Minimalism & Swiss Style — Cobalt + Slate + Off-White) */
+/* Простая чистая светлая палитра с натуральным зелёным акцентом */
 @theme {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #2563eb;
-  --color-brand-600: #1e40af;
-  --color-brand-700: #1d4ed8;
-  --color-brand-900: #0f172a;
-  --color-sun-50: #fffbeb;
-  --color-sun-400: #f59e0b;
-  --color-sun-600: #d97706;
-  --color-ink: #0f172a;
-  --color-surface: #f8fafc;
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-400: #22c55e;
+  --color-brand-500: #16a34a;
+  --color-brand-600: #15803d;
+  --color-brand-700: #166534;
+  --color-brand-900: #14532d;
+  --color-sun-50: #f0fdf4;
+  --color-sun-400: #22c55e;
+  --color-sun-600: #15803d;
+  --color-ink: #111827;
+  --color-surface: #f1f3f5;
   --font-sans: "Fira Sans", "Inter", system-ui, sans-serif;
   --font-display: "Geologica", "Fira Sans", sans-serif;
   --font-mono: "Fira Code", monospace;
 }
 
-/* Аккуратное подчёркивание акцента */
+/* Аккуратное зелёное подчёркивание акцента */
 @utility mark {
-  background: linear-gradient(transparent 78%, rgb(37 99 235 / 0.2) 78%);
+  background: linear-gradient(transparent 78%, rgb(22 163 74 / 0.22) 78%);
   padding: 0 0.08em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -154,6 +154,7 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
