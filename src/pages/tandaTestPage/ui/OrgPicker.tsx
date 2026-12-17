@@ -18,7 +18,7 @@ export const OrgPicker = ({ onPick }: { onPick: (id: OrgId) => void }) => (
     <h1 className="font-display text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
       Куда вы хотите поступить?
     </h1>
-    <p className="mt-3 text-lg text-slate-600">
+    <p className="mt-3 text-lg text-slate-700">
       Выберите одно, и мы зададим вопросы именно для него.
     </p>
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -29,21 +29,22 @@ export const OrgPicker = ({ onPick }: { onPick: (id: OrgId) => void }) => (
             key={o.id}
             type="button"
             onClick={() => onPick(o.id)}
-            className="group flex min-h-56 cursor-pointer flex-col items-start justify-between gap-8 rounded-xl border border-slate-300 bg-white p-6 text-left transition-[border-color,box-shadow] hover:border-ink hover:shadow-[6px_6px_0_0_var(--color-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="group flex min-h-40 cursor-pointer items-center gap-5 rounded-xl border border-slate-300 bg-white p-5 text-left transition-[border-color,box-shadow] hover:border-ink hover:shadow-[6px_6px_0_0_var(--color-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:min-h-56 sm:flex-col sm:items-start sm:justify-between sm:gap-8 sm:p-6"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-ink text-white">
-              <Icon className="h-6 w-6" />
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
+              <Icon className="h-7 w-7" />
             </span>
-            <span>
+            <span className="min-w-0 flex-1 sm:flex-none">
               <span className="block font-display text-2xl font-bold text-slate-900">
                 {o.kind} {o.name}
               </span>
-              <span className="mt-1 block text-sm text-slate-600">{o.hint}</span>
+              <span className="mt-1 block text-slate-600">{o.hint}</span>
+              <span className="mt-4 hidden items-center gap-2 font-semibold text-brand-700 sm:flex">
+                Начать тест
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
             </span>
-            <span className="flex items-center gap-2 text-sm font-semibold text-brand-700">
-              Начать тест
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </span>
+            <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-700 sm:hidden" />
           </button>
         );
       })}

@@ -36,7 +36,7 @@ export const QuizNavigation = ({
           type="button"
           onClick={onNext}
           disabled={!selectedOption || isSubmitting}
-          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-400"
+          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
         >
           <span>{isLast ? "Показать результат" : "Далее"}</span>
           {isLast ? (

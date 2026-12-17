@@ -1,6 +1,5 @@
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 
 interface QuizHeaderProps {
   currentQuestionIndex: number;
@@ -13,11 +12,6 @@ export const QuizHeader = ({
   answeredQuestions,
   totalQuestions,
 }: QuizHeaderProps) => {
-  const progress =
-    totalQuestions > 0
-      ? Math.max(4, Math.round((answeredQuestions / totalQuestions) * 100))
-      : 0;
-
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto max-w-2xl px-4 py-3 sm:px-6">
@@ -36,18 +30,29 @@ export const QuizHeader = ({
             </span>
           </div>
 
-          <span className="w-10 text-right font-display text-xs font-semibold text-slate-500 tabular-nums">
-            {Math.round((answeredQuestions / Math.max(1, totalQuestions)) * 100)}%
-          </span>
+          <span className="w-10" aria-hidden="true" />
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-          <motion.div
-            className="h-full rounded-full bg-brand-600"
-            initial={false}
-            animate={{ width: `${progress}%` }}
-            transition={{ type: "spring", stiffness: 220, damping: 28 }}
-          />
+        <div
+          role="progressbar"
+          aria-label="Прогресс теста"
+          aria-valuemin={0}
+          aria-valuemax={totalQuestions}
+          aria-valuenow={answeredQuestions}
+          className="flex gap-1"
+        >
+          {Array.from({ length: totalQuestions }, (_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+                i < answeredQuestions
+                  ? "bg-brand-600"
+                  : i === currentQuestionIndex
+                    ? "bg-slate-400"
+                    : "bg-slate-200"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </header>
