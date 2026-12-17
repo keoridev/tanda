@@ -94,7 +94,7 @@ export const MatrixSimulatorTab: React.FC = () => {
                             }
                             className={`w-14 rounded-md border border-transparent py-1 text-center hover:border-slate-200 focus:border-brand-600 focus:outline-none ${
                               weight > 0 && weight === top
-                                ? "bg-teal-50 font-bold text-brand-600"
+                                ? "bg-brand-50 font-bold text-brand-700"
                                 : "text-slate-600"
                             }`}
                           />
@@ -128,7 +128,7 @@ export const MatrixSimulatorTab: React.FC = () => {
           ))}
         </div>
         <div className="grid gap-8 sm:grid-cols-2">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             {skills.map((skill) => {
               const value = simScores[skill.id] ?? 0;
               return (
@@ -158,7 +158,7 @@ export const MatrixSimulatorTab: React.FC = () => {
               );
             })}
           </div>
-          <ol className="space-y-2">
+          <ol className="min-w-0 space-y-2">
             {matches.map((m, i) => (
               <li
                 key={m.faculty.id}
