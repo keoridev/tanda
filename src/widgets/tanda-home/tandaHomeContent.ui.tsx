@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { useTandaConfigStore } from "~entities/tanda-config";
 
 /**
@@ -35,6 +35,20 @@ export const HomeContent: React.FC = () => {
   const skills = useTandaConfigStore((s) => s.skills);
   const directionsRef = useRef<HTMLElement>(null);
   const [picked, setPicked] = useState(1);
+  const [touched, setTouched] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  // Единственное самостоятельное движение на странице: полоски вырастают,
+  // затем пример сам листает ответы, пока ученик не нажмёт сам.
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 150);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (touched || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setPicked((p) => (p + 1) % SAMPLE.options.length), 3200);
+    return () => clearInterval(id);
+  }, [touched]);
 
   const enabled = questions.filter((q) => q.enabled);
   const active = faculties.filter((f) => f.enabled);
@@ -97,7 +111,10 @@ export const HomeContent: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={picked === i}
-                onClick={() => setPicked(i)}
+                onClick={() => {
+                  setTouched(true);
+                  setPicked(i);
+                }}
                 className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 text-left text-[15px] leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                   picked === i
                     ? "border-brand-600 bg-brand-50 text-slate-900"
@@ -120,7 +137,7 @@ export const HomeContent: React.FC = () => {
           </div>
 
           <div className="mt-6 border-t border-slate-200 pt-5">
-            <p className="mb-3 text-sm text-slate-600">
+            <p className="mb-3 text-sm text-slate-600" aria-live="polite">
               Так ответ меняет ваши навыки:
             </p>
             <div className="space-y-3">
@@ -134,8 +151,8 @@ export const HomeContent: React.FC = () => {
                   </div>
                   <div className="h-2 rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-brand-600 transition-[width] duration-500 ease-out motion-reduce:transition-none"
-                      style={{ width: `${boost[i]}%` }}
+                      className="h-full rounded-full bg-brand-600 transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                      style={{ width: ready ? `${boost[i]}%` : "0%" }}
                     />
                   </div>
                 </div>
@@ -173,7 +190,7 @@ export const HomeContent: React.FC = () => {
           {active.map((f) => (
             <li key={f.id} className="border-t border-slate-300">
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-start gap-4 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-start gap-4 px-2 py-5 transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
                   <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-lg bg-ink font-display text-xs font-bold text-white">
                     {f.code}
                   </span>
@@ -190,7 +207,7 @@ export const HomeContent: React.FC = () => {
                     className="mt-1 h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180"
                   />
                 </summary>
-                <div className="space-y-2 pb-5 pl-[4.5rem] pr-9 text-sm leading-relaxed text-slate-700">
+                <div className="space-y-2 pb-5 pl-[4.5rem] pr-11 text-sm leading-relaxed text-slate-700">
                   <p>{f.description}</p>
                   <p className="font-semibold text-slate-900">{f.duration}</p>
                 </div>
@@ -201,20 +218,37 @@ export const HomeContent: React.FC = () => {
       </section>
 
       {/* Единственный тёмный блок на странице */}
-      <section className="mt-20 rounded-2xl bg-ink px-6 py-12 text-white sm:px-12 sm:py-16">
-        <h2 className="max-w-xl font-display text-3xl font-bold leading-tight sm:text-4xl">
-          Узнайте своё направление за {minutes} {minutesWord(minutes)}
-        </h2>
-        <p className="mt-3 max-w-lg text-brand-100">
-          В конце вы увидите, к каким направлениям вас тянет, в процентах.
-        </p>
-        <Link
-          to="/test"
-          className="mt-8 inline-flex h-13 items-center gap-2 rounded-lg bg-sun-400 px-8 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-        >
-          Начать тест
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+      <section className="mt-20 grid gap-10 rounded-2xl bg-ink px-6 py-12 text-white sm:px-12 sm:py-16 md:grid-cols-[1.1fr_0.9fr] md:items-center">
+        <div>
+          <h2 className="max-w-xl font-display text-3xl font-bold leading-tight sm:text-4xl">
+            Узнайте своё направление за {minutes} {minutesWord(minutes)}
+          </h2>
+          <p className="mt-3 max-w-lg text-brand-100">
+            Имя и телефон понадобятся только в конце, чтобы открыть результат.
+          </p>
+          <Link
+            to="/test"
+            className="mt-8 inline-flex h-13 items-center gap-2 rounded-lg bg-sun-400 px-8 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+          >
+            Начать тест
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div>
+          <p className="font-display font-semibold">В конце вы получите</p>
+          <ul className="mt-3 divide-y divide-white/15 border-y border-white/15 text-brand-100">
+            {[
+              `Процент совпадения с каждым из ${active.length} направлений`,
+              "Радар ваших сильных сторон",
+              "Профессии, зарплаты и программу обучения",
+            ].map((t) => (
+              <li key={t} className="flex gap-3 py-3">
+                <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-sun-400" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-slate-300 pt-6 text-sm text-slate-600">
