@@ -15,7 +15,7 @@ export const QuestionCard = ({
         {question}
       </h1>
       {hint && (
-        <p className="mt-2.5 rounded-xl bg-brand-50/70 px-3.5 py-2.5 text-sm leading-relaxed text-slate-600">
+        <p className="mt-2.5 border-l-2 border-sun-400 pl-3.5 px-3.5 py-2.5 text-sm leading-relaxed text-slate-600">
           {hint}
         </p>
       )}

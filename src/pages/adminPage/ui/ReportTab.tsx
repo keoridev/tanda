@@ -30,7 +30,7 @@ const Table: React.FC<{ head: string[]; children: React.ReactNode }> = ({
   <div className="overflow-x-auto">
     <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-gray-200 text-xs text-gray-500">
+        <tr className="border-b border-slate-200 text-xs text-slate-500">
           {head.map((h, i) => (
             <th
               key={h}
@@ -89,7 +89,7 @@ export const ReportTab: React.FC = () => {
 
   if (!data) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-slate-500">
         {error || "Загрузка..."}{" "}
         {error && (
           <button type="button" onClick={reload} className="underline">
@@ -151,11 +151,11 @@ export const ReportTab: React.FC = () => {
 
   const totals: [string, number, LucideIcon, string][] = [
     ["Преподавателей проводили", report.totals.teachers, Users, "bg-brand-50"],
-    ["Мастер-классов", report.totals.classes, School, "bg-sun-50"],
+    ["Мастер-классов", report.totals.classes, School, "bg-brand-50"],
     ["Учеников привели", report.totals.students, GraduationCap, "bg-brand-50"],
-    ["Школ", report.totals.schools, MapPin, "bg-sun-50"],
+    ["Школ", report.totals.schools, MapPin, "bg-brand-50"],
   ];
-  const card = "rounded-2xl border border-gray-200 bg-white p-5";
+  const card = "rounded-xl border border-slate-200 bg-white p-5";
 
   return (
     <div className="space-y-8">
@@ -190,18 +190,18 @@ export const ReportTab: React.FC = () => {
       <section>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {totals.map(([label, value, Icon, bg]) => (
-            <div key={label} className={`flex items-center gap-3 rounded-2xl p-4 ${bg}`}>
+            <div key={label} className={`flex items-center gap-3 rounded-xl p-4 ${bg}`}>
               <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">
                 <Icon className="h-5 w-5 text-brand-600" />
               </span>
               <div className="flex flex-col-reverse">
-                <dt className="text-xs text-gray-600">{label}</dt>
-                <dd className="text-2xl font-bold text-gray-900">{value}</dd>
+                <dt className="text-xs text-slate-600">{label}</dt>
+                <dd className="text-2xl font-bold text-slate-900">{value}</dd>
               </div>
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-slate-500">
           Мастер-класс = преподаватель + школа + день. Один телефон считается
           одним учеником. Без мастер-класса пришло:{" "}
           {report.totals.selfStudents}.
@@ -210,12 +210,12 @@ export const ReportTab: React.FC = () => {
 
       <section className="grid gap-5 lg:grid-cols-2">
         <div className={`${card} lg:col-span-2`}>
-          <h2 className="font-semibold text-gray-900">Ученики по дням</h2>
-          <p className="mb-3 text-xs text-gray-500">Последние 30 дней, когда были заявки.</p>
+          <h2 className="font-semibold text-slate-900">Ученики по дням</h2>
+          <p className="mb-3 text-xs text-slate-500">Последние 30 дней, когда были заявки.</p>
           <DaysChart applications={applications} />
         </div>
         <div className={card}>
-          <h2 className="mb-4 font-semibold text-gray-900">Кто привёл больше всех</h2>
+          <h2 className="mb-4 font-semibold text-slate-900">Кто привёл больше всех</h2>
           <BarList
             empty="Пока никто не привёл учеников."
             rows={report.teachers.slice(0, 8).map((r) => ({
@@ -226,12 +226,12 @@ export const ReportTab: React.FC = () => {
           />
         </div>
         <div className={card}>
-          <h2 className="mb-4 font-semibold text-gray-900">Из каких школ</h2>
+          <h2 className="mb-4 font-semibold text-slate-900">Из каких школ</h2>
           <BarList empty="Школ пока нет." tone="sun" rows={topSchools(applications)} />
         </div>
         <div className={`${card} lg:col-span-2`}>
-          <h2 className="font-semibold text-gray-900">Что тест советует ученикам</h2>
-          <p className="mb-4 text-xs text-gray-500">
+          <h2 className="font-semibold text-slate-900">Что тест советует ученикам</h2>
+          <p className="mb-4 text-xs text-slate-500">
             Куда ученикам подходит больше всего по результатам теста. Помогает понять, на какие направления есть интерес.
           </p>
           <BarList
@@ -248,7 +248,7 @@ export const ReportTab: React.FC = () => {
 
       <section className={card}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-gray-900">
+          <h2 className="font-semibold text-slate-900">
             По преподавателям
           </h2>
           <button type="button" onClick={exportTeachers} className={secondaryBtn}>
@@ -257,10 +257,10 @@ export const ReportTab: React.FC = () => {
         </div>
         <Table head={["Преподаватель", "Мастер-классов", "Учеников"]}>
           {report.teachers.map((r) => (
-            <tr key={r.teacher.id} className="border-b border-gray-100">
+            <tr key={r.teacher.id} className="border-b border-slate-100">
               <td className="py-2 pr-3">
-                <span className="text-gray-900">{r.teacher.name}</span>
-                <span className="block text-xs text-gray-400">
+                <span className="text-slate-900">{r.teacher.name}</span>
+                <span className="block text-xs text-slate-400">
                   {[direction(r.teacher.directionId)?.code, ...r.schools]
                     .filter(Boolean)
                     .join(" · ")}
@@ -274,7 +274,7 @@ export const ReportTab: React.FC = () => {
       </section>
 
       <section className={card}>
-        <h2 className="mb-2 font-semibold text-gray-900">
+        <h2 className="mb-2 font-semibold text-slate-900">
           По направлениям
         </h2>
         <Table
@@ -289,8 +289,8 @@ export const ReportTab: React.FC = () => {
           {faculties.map((f) => {
             const row = report.directions.find((d) => d.directionId === f.id);
             return (
-              <tr key={f.id} className="border-b border-gray-100">
-                <td className="py-2 pr-3 text-gray-900" title={f.name}>
+              <tr key={f.id} className="border-b border-slate-100">
+                <td className="py-2 pr-3 text-slate-900" title={f.name}>
                   {f.name}
                 </td>
                 <td className={num}>{row?.teachers ?? 0}</td>
@@ -307,7 +307,7 @@ export const ReportTab: React.FC = () => {
 
       <section className={card}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-gray-900">
+          <h2 className="font-semibold text-slate-900">
             Ученики ({applications.length})
           </h2>
           <button type="button" onClick={exportStudents} className={secondaryBtn}>
@@ -315,19 +315,19 @@ export const ReportTab: React.FC = () => {
           </button>
         </div>
         {applications.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-400">Пока никого.</p>
+          <p className="py-6 text-center text-sm text-slate-400">Пока никого.</p>
         ) : (
-          <ul className="border-t border-gray-100">
+          <ul className="border-t border-slate-100">
             {applications.slice(0, 100).map((a) => (
               <li
                 key={a.id}
-                className="flex items-start justify-between gap-3 border-b border-gray-100 py-2"
+                className="flex items-start justify-between gap-3 border-b border-slate-100 py-2"
               >
                 <div className="min-w-0 text-sm">
-                  <p className="text-gray-900">
+                  <p className="text-slate-900">
                     {a.name} · {a.phone}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-slate-500">
                     {localDay(a.createdAt)} · {a.school} · учитель:{" "}
                     {teacherName(a.teacherId)}
                   </p>
@@ -336,7 +336,7 @@ export const ReportTab: React.FC = () => {
                       {direction(a.directionId)?.name ?? "направление удалено"} · {a.matchPercent}%
                     </span>
                     {a.topSkills.map((skill) => (
-                      <span key={skill} className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700">
+                      <span key={skill} className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
                         {skill}
                       </span>
                     ))}
@@ -354,7 +354,7 @@ export const ReportTab: React.FC = () => {
           </ul>
         )}
         {applications.length > 100 && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-slate-500">
             Показаны последние 100. Все записи есть в файле для Excel.
           </p>
         )}

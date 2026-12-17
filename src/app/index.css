@@ -1,33 +1,31 @@
-@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
 @import "tailwindcss";
 
 @tailwind utilities;
 /* Простая чистая светлая палитра с натуральным зелёным акцентом */
 @theme {
-  --color-brand-50: #f0fdf4;
-  --color-brand-100: #dcfce7;
-  --color-brand-200: #bbf7d0;
-  --color-brand-400: #22c55e;
-  --color-brand-500: #16a34a;
-  --color-brand-600: #15803d;
-  --color-brand-700: #166534;
-  --color-brand-900: #14532d;
-  --color-sun-50: #f0fdf4;
-  --color-sun-400: #22c55e;
-  --color-sun-600: #15803d;
-  --color-ink: #111827;
-  --color-surface: #f1f3f5;
-  --font-sans: "Fira Sans", "Inter", system-ui, sans-serif;
+  --color-brand-50: #eef8f2;
+  --color-brand-100: #d6efe0;
+  --color-brand-200: #aee0c3;
+  --color-brand-400: #34b072;
+  --color-brand-500: #139a5f;
+  --color-brand-600: #0b7a4b;
+  --color-brand-700: #0a6240;
+  --color-brand-900: #0b3d2a;
+  /* Солнце: жёлтый из кыргызского флага, только для маркера и главной кнопки */
+  --color-sun-50: #fff8dc;
+  --color-sun-400: #f4c430;
+  --color-sun-600: #b88a00;
+  --color-ink: #0c3524;
+  --color-surface: #eef1ee;
+  --font-sans: "Fira Sans", system-ui, sans-serif;
   --font-display: "Geologica", "Fira Sans", sans-serif;
-  --font-mono: "Fira Code", monospace;
+  --font-mono: "Geologica", "Fira Sans", sans-serif;
 }
 
 /* Аккуратное зелёное подчёркивание акцента */
 @utility mark {
-  background: linear-gradient(transparent 78%, rgb(22 163 74 / 0.22) 78%);
+  background: linear-gradient(transparent 62%, rgb(244 196 48 / 0.65) 62%);
   padding: 0 0.08em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

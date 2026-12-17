@@ -5,7 +5,7 @@ export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({
   children,
 }) => (
   <label className="block">
-    <span className="mb-1 block text-xs text-gray-500">{label}</span>
+    <span className="mb-1 block text-xs text-slate-500">{label}</span>
     {children}
   </label>
 );
@@ -28,18 +28,18 @@ export const Row: React.FC<RowProps> = ({
   muted,
   children,
 }) => (
-  <div className="border-b border-gray-100">
+  <div className="border-b border-slate-100">
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:bg-gray-50 ${muted ? "opacity-50" : ""}`}
+      className={`flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:bg-slate-50 ${muted ? "opacity-50" : ""}`}
     >
-      <span className="min-w-0 flex-1 truncate text-sm text-gray-900">
+      <span className="min-w-0 flex-1 truncate text-sm text-slate-900">
         {title}
       </span>
-      {meta && <span className="shrink-0 text-xs text-gray-400">{meta}</span>}
-      <span className="w-4 shrink-0 text-center text-gray-400">
+      {meta && <span className="shrink-0 text-xs text-slate-400">{meta}</span>}
+      <span className="w-4 shrink-0 text-center text-slate-400">
         {open ? "−" : "+"}
       </span>
     </button>

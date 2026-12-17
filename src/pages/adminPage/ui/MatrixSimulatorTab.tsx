@@ -40,15 +40,15 @@ export const MatrixSimulatorTab: React.FC = () => {
   return (
     <div className="space-y-10">
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Веса факультетов</h2>
-        <p className="mb-3 text-xs text-gray-500">
-          От 0 до 100. Жирным выделен главный навык факультета.
+        <h2 className="text-sm font-semibold text-slate-900">Веса направлений</h2>
+        <p className="mb-3 text-xs text-slate-500">
+          От 0 до 100. Жирным выделен главный навык направления.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-gray-200 text-xs text-gray-500">
-                <th className="py-2 pr-3 text-left font-normal">Факультет</th>
+              <tr className="border-b border-slate-200 text-xs text-slate-500">
+                <th className="py-2 pr-3 text-left font-normal">Направление</th>
                 {skills.map((s) => (
                   <th key={s.id} className="px-1 py-2 text-center font-normal">
                     {s.name}
@@ -63,9 +63,9 @@ export const MatrixSimulatorTab: React.FC = () => {
                   ...skills.map((s) => fac.skillWeights[s.id] || 0),
                 );
                 return (
-                  <tr key={fac.id} className="border-b border-gray-100">
+                  <tr key={fac.id} className="border-b border-slate-100">
                     <th
-                      className="py-2 pr-3 text-left font-normal text-gray-900"
+                      className="py-2 pr-3 text-left font-normal text-slate-900"
                       title={fac.name}
                     >
                       {fac.code || fac.name}
@@ -92,10 +92,10 @@ export const MatrixSimulatorTab: React.FC = () => {
                                 Number(e.target.value || 0),
                               )
                             }
-                            className={`w-14 rounded-md border border-transparent py-1 text-center hover:border-gray-200 focus:border-brand-600 focus:outline-none ${
+                            className={`w-14 rounded-md border border-transparent py-1 text-center hover:border-slate-200 focus:border-brand-600 focus:outline-none ${
                               weight > 0 && weight === top
                                 ? "bg-teal-50 font-bold text-brand-600"
-                                : "text-gray-600"
+                                : "text-slate-600"
                             }`}
                           />
                         </td>
@@ -110,9 +110,9 @@ export const MatrixSimulatorTab: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Проверка расчёта</h2>
-        <p className="mb-3 text-xs text-gray-500">
-          Задайте баллы пробному студенту и посмотрите, какой факультет выйдет
+        <h2 className="text-sm font-semibold text-slate-900">Проверка расчёта</h2>
+        <p className="mb-3 text-xs text-slate-500">
+          Задайте баллы пробному студенту и посмотрите, какое направление выйдет
           первым. Нажмите на навык, чтобы сделать его ведущим.
         </p>
         <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
@@ -134,7 +134,7 @@ export const MatrixSimulatorTab: React.FC = () => {
               return (
                 <label
                   key={skill.id}
-                  className="flex items-center gap-3 text-sm text-gray-700"
+                  className="flex items-center gap-3 text-sm text-slate-700"
                 >
                   <span className="w-32 shrink-0 truncate">{skill.name}</span>
                   <input
@@ -163,7 +163,7 @@ export const MatrixSimulatorTab: React.FC = () => {
               <li
                 key={m.faculty.id}
                 className={`flex justify-between gap-3 text-sm ${
-                  i === 0 ? "font-semibold text-brand-600" : "text-gray-700"
+                  i === 0 ? "font-semibold text-brand-600" : "text-slate-700"
                 }`}
               >
                 <span className="min-w-0 truncate">

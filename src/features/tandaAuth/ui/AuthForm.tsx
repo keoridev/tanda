@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { Lock, Phone, School, UserRound, Users } from "lucide-react";
+import { ChevronDown, Lock, Phone, School, UserRound, Users } from "lucide-react";
 import {
   createApplication,
 
@@ -27,7 +27,7 @@ interface AuthFormProps {
 const NO_TEACHER = "none";
 
 const inputCls =
-  "h-[52px] w-full rounded-xl border-2 border-transparent bg-surface px-3 text-base text-gray-900 focus:border-brand-600 focus:bg-white focus:outline-none";
+  "h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25";
 
 const Field = ({
   label,
@@ -172,7 +172,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
 
   return (
     <div className="min-h-[100dvh] bg-surface px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-10">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs md:grid-cols-2">
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-xl border border-slate-300 bg-white md:grid-cols-2">
         <div className="flex flex-col gap-3 bg-ink px-5 py-4 text-white sm:gap-6 sm:p-10">
           <Link to="/" aria-label="TANDA, на главную">
             <Logo light />
@@ -186,6 +186,13 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
               университета.
             </p>
           </div>
+          {preview.length === 0 && (
+            <ul className="mt-auto hidden space-y-3 border-t border-white/15 pt-6 text-brand-100 md:block">
+              <li>Процент совпадения с каждым направлением</li>
+              <li>Ваши сильные стороны</li>
+              <li>Профессии, зарплаты и программа обучения</li>
+            </ul>
+          )}
           {preview.length > 0 && (
             <div aria-hidden="true" className="mt-auto hidden rounded-2xl bg-white/5 p-5 md:block">
               <p className="mb-4 flex items-center gap-2 text-sm text-brand-200">
@@ -237,15 +244,17 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             }}
             inputStyle={{
               width: "100%",
-              height: "52px",
-              borderRadius: 12,
-              border: "none",
-              background: "#f1f5f4",
+              height: "48px",
+              borderRadius: 8,
+              border: "1px solid #cbd5e1",
+              background: "#fff",
+              fontSize: 16,
             }}
             buttonStyle={{
-              border: "none",
-              borderRadius: "12px 0 0 12px",
-              background: "#e3ecea",
+              border: "1px solid #cbd5e1",
+              borderRight: "none",
+              borderRadius: "8px 0 0 8px",
+              background: "#f1f5f4",
             }}
             countryCodeEditable={false}
             onEnterKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) =>
@@ -278,11 +287,12 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           />
         </Field>
         <Field label="Кто проводил мастер-класс" icon={Users}>
+          <div className="relative">
           <select
             value={teacherId}
             onChange={(e) => setTeacherId(e.target.value)}
             disabled={!teachers}
-            className={inputCls}
+            className={`${inputCls} cursor-pointer appearance-none pr-10`}
           >
             <option value="">
               {teachers ? "Выберите из списка" : "Загрузка..."}
@@ -294,6 +304,8 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             ))}
             <option value={NO_TEACHER}>Не было мастер-класса</option>
           </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          </div>
         </Field>
         {loadFailed && (
           <p className="text-sm text-rose-600">
@@ -325,7 +337,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           <button
             type="button"
             onClick={() => setShowEmail(true)}
-            className="cursor-pointer text-sm text-gray-500 underline"
+            className="cursor-pointer text-sm text-slate-600 underline"
           >
             Добавить email (необязательно)
           </button>
@@ -339,7 +351,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
         <button
           type="submit"
           disabled={sending}
-          className="w-full cursor-pointer rounded-xl bg-brand-600 py-4 font-display text-lg font-bold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="w-full cursor-pointer rounded-lg bg-brand-600 py-3.5 font-display text-lg font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60"
         >
           {sending ? "Отправляю..." : "Показать результат"}
         </button>

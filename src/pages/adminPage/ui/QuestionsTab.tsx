@@ -64,18 +64,18 @@ export const QuestionsTab: React.FC = () => {
       </div>
 
       <details>
-        <summary className="cursor-pointer text-xs text-gray-500">
+        <summary className="cursor-pointer text-xs text-slate-500">
           Включено {questions.filter((q) => q.enabled).length} из{" "}
           {questions.length}. Максимум баллов по навыкам
         </summary>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-sm text-slate-600">
           {skills
             .map((s) => `${s.name}: ${maxPerSkill[s.id] || 0}`)
             .join(" · ")}
         </p>
       </details>
 
-      <div className="border-t border-gray-100">
+      <div className="border-t border-slate-100">
         {filtered.map((question) => {
           const index = questions.findIndex((q) => q.id === question.id);
           const open = expandedId === question.id;
@@ -122,9 +122,9 @@ export const QuestionsTab: React.FC = () => {
               </div>
 
               {question.options.map((opt) => (
-                <div key={opt.id} className="rounded-lg bg-gray-50 p-3">
+                <div key={opt.id} className="rounded-lg bg-slate-50 p-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 shrink-0 text-sm font-semibold text-gray-500">
+                    <span className="w-5 shrink-0 text-sm font-semibold text-slate-500">
                       {opt.value}
                     </span>
                     <input
@@ -154,7 +154,7 @@ export const QuestionsTab: React.FC = () => {
                       return (
                         <label key={skill.id} className="block min-w-0">
                           <span
-                            className="block truncate text-[11px] text-gray-500"
+                            className="block truncate text-[11px] text-slate-500"
                             title={skill.name}
                           >
                             {skill.name}
@@ -172,10 +172,10 @@ export const QuestionsTab: React.FC = () => {
                                 Number(e.target.value || 0),
                               )
                             }
-                            className={`w-full rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm focus:border-brand-600 focus:outline-none ${
+                            className={`w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm focus:border-brand-600 focus:outline-none ${
                               val === 0
-                                ? "text-gray-300"
-                                : "font-semibold text-gray-900"
+                                ? "text-slate-300"
+                                : "font-semibold text-slate-900"
                             }`}
                           />
                         </label>
@@ -243,7 +243,7 @@ export const QuestionsTab: React.FC = () => {
           );
         })}
         {filtered.length === 0 && (
-          <p className="py-8 text-center text-sm text-gray-400">
+          <p className="py-8 text-center text-sm text-slate-400">
             Ничего не найдено.
           </p>
         )}

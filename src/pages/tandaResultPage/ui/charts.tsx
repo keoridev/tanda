@@ -13,8 +13,33 @@ import {
   YAxis,
 } from "recharts";
 
-const BRAND = "#15803D";
-const BRAND_LIGHT = "#16A34A";
+const BRAND = "#0B7A4B";
+const BRAND_LIGHT = "#139A5F";
+
+/** Подпись оси: длинные названия переносятся на две строки, чтобы не обрезаться */
+const AngleTick = ({
+  x,
+  y,
+  cx,
+  payload,
+}: {
+  x?: number;
+  y?: number;
+  cx?: number;
+  payload?: { value: string };
+}) => {
+  const words = (payload?.value ?? "").split(" ");
+  const anchor = (x ?? 0) > (cx ?? 0) + 4 ? "start" : (x ?? 0) < (cx ?? 0) - 4 ? "end" : "middle";
+  return (
+    <text x={x} y={y} textAnchor={anchor} fill="#334155" fontSize={11} fontWeight={500}>
+      {words.map((w, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? (words.length > 1 ? -6 : 4) : 14}>
+          {w}
+        </tspan>
+      ))}
+    </text>
+  );
+};
 
 export const SkillRadar = ({
   data,
@@ -23,7 +48,7 @@ export const SkillRadar = ({
 }) => (
   <div className="h-72 w-full sm:h-80">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="58%">
+      <RadarChart data={data} outerRadius="70%" margin={{ top: 14, right: 56, bottom: 14, left: 56 }}>
         <defs>
           <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />
@@ -39,7 +64,7 @@ export const SkillRadar = ({
         />
         <PolarAngleAxis
           dataKey="name"
-          tick={{ fill: "#334155", fontSize: 11, fontWeight: 500 }}
+          tick={<AngleTick />}
         />
         <Radar
           dataKey="percent"

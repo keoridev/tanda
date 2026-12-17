@@ -21,6 +21,7 @@ import { FacultiesTab } from "./ui/FacultiesTab";
 import { MatrixSimulatorTab } from "./ui/MatrixSimulatorTab";
 import { SkillsTab } from "./ui/SkillsTab";
 import { SettingsTab } from "./ui/SettingsTab";
+import { LogoMark } from "~shared/ui/logo";
 import { linkBtn } from "./ui/styles";
 
 const TABS = [
@@ -65,13 +66,13 @@ export const AdminPage: React.FC = () => {
   const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
+    <div className="min-h-screen bg-surface pb-16">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-            <span className="flex items-center gap-2 font-semibold text-gray-900">
-              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">T</span>
-              TANDA · админка
+            <span className="flex items-center gap-2 font-semibold text-slate-900">
+              <LogoMark className="h-8 w-8" />
+              TANDA, админка
             </span>
             <div className="flex gap-4">
               <button type="button" onClick={() => navigate("/test")} className={linkBtn}>
@@ -88,7 +89,7 @@ export const AdminPage: React.FC = () => {
           <div
             role="group"
             aria-label="Система"
-            className="mt-3 inline-flex rounded-xl bg-gray-100 p-1"
+            className="mt-3 inline-flex rounded-xl bg-slate-100 p-1"
           >
             {ORGS.map((o) => (
               <button
@@ -97,10 +98,10 @@ export const AdminPage: React.FC = () => {
                 aria-pressed={org === o.id}
                 onClick={() => setOrg(o.id)}
                 className={`cursor-pointer rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
-                  org === o.id ? "bg-white text-brand-700 shadow-2xs" : "text-gray-600"
+                  org === o.id ? "bg-white text-brand-700 shadow-2xs" : "text-slate-600"
                 }`}
               >
-                {o.name} <span className="font-normal text-gray-500">· {o.kind}</span>
+                {o.name} <span className="font-normal text-slate-500">{o.kind}</span>
               </button>
             ))}
           </div>
@@ -113,7 +114,7 @@ export const AdminPage: React.FC = () => {
                 className={`flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-2 py-3 text-sm ${
                   activeTab === tab.id
                     ? "border-brand-600 font-semibold text-brand-700"
-                    : "border-transparent text-gray-500 hover:text-gray-900"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
               >
                 <tab.icon aria-hidden="true" className="h-4 w-4" />
@@ -125,17 +126,9 @@ export const AdminPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="mb-6 flex items-start gap-4 rounded-2xl bg-brand-600 p-5 text-white">
-          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">
-            <currentTab.icon className="h-6 w-6" />
-          </span>
-          <div>
-            <h1 className="text-xl font-bold">{currentTab.label}</h1>
-            <p className="mt-1 text-sm text-white/85">{currentTab.hint}</p>
-            <p className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-xs font-semibold">
-              Сейчас открыта система: {ORGS.find((o) => o.id === org)?.name} · {ORGS.find((o) => o.id === org)?.kind}
-            </p>
-          </div>
+        <div className="mb-6">
+          <h1 className="font-display text-2xl font-bold text-slate-900">{currentTab.label}</h1>
+          <p className="mt-1 max-w-3xl text-sm text-slate-600">{currentTab.hint}</p>
         </div>
         {!isRemote && (
           <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">

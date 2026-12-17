@@ -4,7 +4,7 @@
  */
 export const LogoMark = ({ className = "h-10 w-10" }: { className?: string }) => (
   <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-    <rect width="48" height="48" rx="12" fill="#15803D" />
+    <rect width="48" height="48" rx="12" fill="#0B7A4B" />
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path d="M13 14H35" stroke="#FFFFFF" strokeWidth="4.5" />
       <path d="M14 28L22 35L35 21" stroke="#FFFFFF" strokeWidth="5" />
@@ -17,14 +17,14 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
     <LogoMark className="h-10 w-10" />
     <span className="font-display leading-none">
       <span
-        className={`block text-xl font-extrabold tracking-wide ${light ? "text-white" : "text-gray-900"}`}
+        className={`block text-xl font-extrabold tracking-wide ${light ? "text-white" : "text-slate-900"}`}
       >
         TAN<span className={light ? "text-brand-200" : "text-brand-600"}>DA</span>
       </span>
       <span
         className={`mt-1 block text-[11px] font-medium tracking-wide ${light ? "text-gray-300" : "text-gray-500"}`}
       >
-        Профориентация · Комтехно
+        Профориентация Комтехно
       </span>
     </span>
   </span>

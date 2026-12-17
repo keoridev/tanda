@@ -75,7 +75,7 @@ export const TandaResult: React.FC = () => {
   if (!matches.length) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="rounded-xl border border-slate-300 bg-white p-8">
           <Compass className="mx-auto mb-4 h-10 w-10 text-brand-600" />
           <h1 className="font-display text-2xl font-bold text-gray-900">
             Результатов пока нет
@@ -98,8 +98,7 @@ export const TandaResult: React.FC = () => {
   const best = matches[0];
   const current = matches.find((m) => m.faculty.id === selected) ?? best;
   const maxPercent = Math.max(1, ...skillRows.map((s) => s.percent));
-  const ring = 2 * Math.PI * 52;
-  const matched = [...best.contributions]
+    const matched = [...best.contributions]
     .filter((c) => c.userSkillPercent >= 50)
     .sort((a, b) => b.weightSharePercent - a.weightSharePercent)
     .slice(0, 3);
@@ -125,7 +124,7 @@ export const TandaResult: React.FC = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 pb-16 pt-2 sm:space-y-6 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-10 px-4 pb-16 pt-2 sm:space-y-14 sm:px-6">
       <ScrollTop />
 
       {/* Панель быстрой навигации с явными кнопками */}
@@ -137,7 +136,7 @@ export const TandaResult: React.FC = () => {
           <a
             key={href}
             href={href}
-            className="inline-flex h-9 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-brand-600 hover:text-brand-700"
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-brand-600 hover:text-brand-700"
           >
             {label}
           </a>
@@ -145,91 +144,71 @@ export const TandaResult: React.FC = () => {
         <button
           type="button"
           onClick={handleRetake}
-          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-gray-400 hover:text-gray-900"
+          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-gray-400 hover:text-gray-900"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Заново
         </button>
       </nav>
 
-      {/* БЛОК 1: Главный результат (отдельная чистая светлая карточка) */}
+      {/* Главный результат: единственный тёмный блок страницы */}
       <section
         id="top"
-        className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
+        className="scroll-mt-32 rounded-2xl bg-ink px-5 py-8 text-white sm:px-10 sm:py-12"
       >
-        <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-center">
+        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <span className="inline-block rounded-lg bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
-              Вам больше всего подходит
-            </span>
-
-            <h1 className="mt-3 font-display text-2xl font-bold leading-tight text-gray-900 sm:text-4xl">
+            <p className="text-brand-200">Вам больше всего подходит</p>
+            <h1 className="mt-2 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">
               {best.faculty.name}
             </h1>
-
-            <p className="mt-2.5 text-sm leading-relaxed text-gray-600 sm:text-base">
+            <p className="mt-4 max-w-xl leading-relaxed text-brand-100">
               {best.faculty.description}
             </p>
 
-            <div className="mt-5">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Почему именно это направление
-              </p>
-              <ul className="space-y-2">
-                {whyList.map((c) => (
-                  <li
-                    key={c.skillId}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm"
-                  >
-                    <span className="text-gray-700">
-                      Нужно: <strong className="text-gray-900">{c.skillName}</strong>
-                    </span>
-                    <span className="whitespace-nowrap rounded-md bg-white px-2 py-0.5 font-mono text-xs font-bold text-brand-700 ring-1 ring-gray-200">
-                      у вас {c.userSkillPercent}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className="mt-7 font-display font-semibold">Почему это направление</p>
+            <ul className="mt-3 max-w-xl divide-y divide-white/15 border-y border-white/15">
+              {whyList.map((c) => (
+                <li
+                  key={c.skillId}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <span className="text-brand-100">
+                    Нужно: <strong className="text-white">{c.skillName}</strong>
+                  </span>
+                  <span className="whitespace-nowrap font-display font-semibold tabular-nums text-sun-400">
+                    у вас {c.userSkillPercent}%
+                  </span>
+                </li>
+              ))}
+            </ul>
 
             <button
               type="button"
               onClick={() => openDirection(best.faculty.id)}
-              className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 active:scale-[0.985] sm:w-auto"
+              className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-sun-400 px-6 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] sm:w-auto"
             >
               Что я получу
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Круг совпадения на светлом фоне */}
-          <div className="relative order-first mx-auto h-36 w-36 shrink-0 md:order-none md:h-44 md:w-44">
-            <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-              <circle cx="60" cy="60" r="52" fill="none" stroke="#e5e7eb" strokeWidth="11" />
-              <circle
-                cx="60"
-                cy="60"
-                r="52"
-                fill="none"
-                stroke="#15803d"
-                strokeWidth="11"
-                strokeLinecap="round"
-                strokeDasharray={`${(ring * best.matchPercent) / 100} ${ring}`}
-              />
-            </svg>
-            <span className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono text-3xl font-bold text-gray-900 md:text-4xl">
-                {best.matchPercent}%
-              </span>
-              <span className="text-xs font-medium text-gray-500">совпадение</span>
-            </span>
+          <div className="md:text-right">
+            <p
+              aria-label={`Совпадение ${best.matchPercent}%`}
+              className="font-display text-7xl font-extrabold leading-none tabular-nums text-sun-400 sm:text-8xl"
+            >
+              {best.matchPercent}
+              <span className="text-4xl sm:text-5xl">%</span>
+            </p>
+            <p className="mt-1 text-brand-100">совпадение с вашими ответами</p>
           </div>
         </div>
       </section>
 
       {/* БЛОК 2: Запасные варианты (отдельный чётко выделенный блок с кнопками) */}
       {alternatives.length > 0 && (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="border-t border-slate-300 pt-8">
           <div className="mb-4">
             <h2 className="font-display text-lg font-bold text-gray-900 sm:text-xl">
               Запасные варианты
@@ -244,7 +223,7 @@ export const TandaResult: React.FC = () => {
                 key={m.faculty.id}
                 type="button"
                 onClick={() => openDirection(m.faculty.id)}
-                className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-gray-200 bg-gray-50/70 p-4 text-left transition-all hover:border-brand-600 hover:bg-white active:scale-[0.985]"
+                className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white p-4 text-left transition-colors hover:border-brand-600"
               >
                 <div className="min-w-0">
                   <span className="block font-semibold leading-snug text-gray-900">
@@ -255,7 +234,7 @@ export const TandaResult: React.FC = () => {
                     <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
-                <span className="shrink-0 rounded-lg bg-white px-3 py-1.5 font-mono text-lg font-bold text-gray-900 ring-1 ring-gray-200">
+                <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-slate-900">
                   {m.matchPercent}%
                 </span>
               </button>
@@ -267,7 +246,7 @@ export const TandaResult: React.FC = () => {
       {/* БЛОК 3: Ваши навыки (отдельная карточка с чёткими внутренними блоками) */}
       <section
         id="skills"
-        className="scroll-mt-32 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
+        className="scroll-mt-32 border-t border-slate-300 pt-8"
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -302,7 +281,7 @@ export const TandaResult: React.FC = () => {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-4">
+          <div>
             {skillView === "radar" ? (
               <SkillRadar
                 data={skillRows.map((s) => ({
@@ -337,18 +316,18 @@ export const TandaResult: React.FC = () => {
           </div>
 
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <p className="mb-3 font-display font-semibold text-slate-900">
               Ваши главные навыки
             </p>
             <ul className="space-y-3">
               {skillRows.slice(0, 3).map((skill) => (
                 <li
                   key={skill.id}
-                  className="rounded-xl border border-gray-200 bg-gray-50 p-4"
+                  className="border-l-2 border-brand-600 pl-4"
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <b className="text-gray-900">{skill.name}</b>
-                    <b className="rounded-md bg-white px-2.5 py-0.5 font-mono text-sm font-bold text-brand-700 ring-1 ring-gray-200">
+                    <b className="font-display text-sm font-bold tabular-nums text-brand-700">
                       {skill.percent}%
                     </b>
                   </div>
@@ -371,17 +350,14 @@ export const TandaResult: React.FC = () => {
 
       {/* БЛОК 5: Подробно о выбранном направлении */}
       <section id="details" ref={detailsRef} className="scroll-mt-32 space-y-4">
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+        <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-                Подробнее о направлении
-              </p>
-              <h2 className="mt-1 font-display text-xl font-bold text-gray-900 sm:text-2xl">
+              <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
                 {current.faculty.name}
               </h2>
             </div>
-            <span className="rounded-xl bg-brand-50 px-4 py-2 font-mono text-xl font-bold text-brand-700 ring-1 ring-brand-200">
+            <span className="font-display text-3xl font-bold tabular-nums text-brand-700">
               {current.matchPercent}%
             </span>
           </div>
@@ -398,10 +374,10 @@ export const TandaResult: React.FC = () => {
                   type="button"
                   onClick={() => setSelected(m.faculty.id)}
                   aria-pressed={on}
-                  className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl border-2 px-3.5 text-sm font-semibold transition-colors active:scale-95 ${
+                  className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors ${
                     on
                       ? "border-brand-600 bg-brand-600 text-white shadow-2xs"
-                      : "border-gray-200 bg-gray-50 text-gray-700 hover:border-brand-600 hover:bg-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-brand-600"
                   }`}
                 >
                   <span className="whitespace-nowrap">{m.faculty.name}</span>
@@ -415,18 +391,18 @@ export const TandaResult: React.FC = () => {
         <DirectionDetails key={current.faculty.id} match={current} />
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300 pt-6">
         <button
           type="button"
           onClick={handleRetake}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
         >
           <RotateCcw className="h-4 w-4" />
           Пройти тест заново
         </button>
         <Link
           to="/"
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-5 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-100"
         >
           <ArrowLeft className="h-4 w-4" />
           На главную

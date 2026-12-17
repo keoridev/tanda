@@ -153,7 +153,7 @@ const QuizInner = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction > 0 ? -28 : 28 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:p-8"
+            className="rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
           >
             <QuestionCard
               question={currentQuestion.text}

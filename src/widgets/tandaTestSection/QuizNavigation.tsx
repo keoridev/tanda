@@ -26,7 +26,7 @@ export const QuizNavigation = ({
           type="button"
           onClick={onPrevious}
           disabled={currentQuestionIndex === 0}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95 disabled:cursor-default disabled:opacity-35"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95 disabled:cursor-default disabled:opacity-35"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           <span>Назад</span>
@@ -36,7 +36,7 @@ export const QuizNavigation = ({
           type="button"
           onClick={onNext}
           disabled={!selectedOption || isSubmitting}
-          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-base font-bold text-white shadow-xs transition-all hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-400"
+          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-400"
         >
           <span>{isLast ? "Показать результат" : "Далее"}</span>
           {isLast ? (

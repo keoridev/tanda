@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Logo } from "~shared/ui/logo";
 
 export const PinScreen = ({
   pin,
@@ -21,10 +22,11 @@ export const PinScreen = ({
   };
 
   return (
-    <div className="max-w-xs mx-auto px-5 py-24">
-      <h1 className="text-xl font-semibold text-gray-900 mb-1">Админ-панель</h1>
+    <div className="max-w-xs mx-auto px-5 py-16">
+      <Link to="/" aria-label="TANDA, на главную" className="mb-8 block"><Logo /></Link>
+      <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">Вход в админку</h1>
       {!pin ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-slate-500">
           PIN не задан, поэтому вход закрыт. Добавьте строку{" "}
           <code>VITE_ADMIN_PIN=...</code> в файл <code>.env.local</code> и
           перезапустите сайт.
@@ -38,7 +40,7 @@ export const PinScreen = ({
           }}
           className="space-y-4"
         >
-          <label htmlFor="admin-pin" className="block text-sm text-gray-500">
+          <label htmlFor="admin-pin" className="block text-sm text-slate-500">
             Введите PIN
           </label>
           <div className="flex gap-2">
@@ -50,12 +52,12 @@ export const PinScreen = ({
               autoFocus
               value={value}
               onChange={(e) => handleChange(e.target.value)}
-              className="min-w-0 flex-1 px-4 py-3 rounded-lg border border-gray-300 font-mono text-lg focus:outline-none focus:border-brand-600"
+              className="min-w-0 flex-1 px-4 py-3 rounded-lg border border-slate-300 font-display text-lg focus:outline-none focus:border-brand-600"
             />
             <button
               type="button"
               onClick={() => setVisible((v) => !v)}
-              className="px-3 text-sm text-gray-500 cursor-pointer"
+              className="px-3 text-sm text-slate-500 cursor-pointer"
             >
               {visible ? "Скрыть" : "Показать"}
             </button>
@@ -65,7 +67,7 @@ export const PinScreen = ({
               Неверный PIN
             </p>
           )}
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-slate-600">
             <input
               type="checkbox"
               checked={remember}
@@ -75,13 +77,13 @@ export const PinScreen = ({
           </label>
           <button
             type="submit"
-            className="w-full py-3 rounded-lg bg-brand-600 text-white font-medium cursor-pointer"
+            className="w-full py-3 rounded-lg bg-brand-600 text-white font-semibold cursor-pointer hover:bg-brand-700"
           >
             Войти
           </button>
         </form>
       )}
-      <Link to="/" className="inline-block mt-6 text-sm text-gray-500 underline">
+      <Link to="/" className="inline-block mt-6 text-sm text-slate-500 underline">
         На главную
       </Link>
     </div>

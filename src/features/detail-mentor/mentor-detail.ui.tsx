@@ -117,14 +117,14 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
   const CustomAccordionDetails = StyledAccordionDetails;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Breadcrumb */}
         <div className="mb-6">
           <nav className="text-sm font-medium text-slate-500 flex items-center gap-2">
             <button
               onClick={() => window.history.back()}
-              className=" hover:text-emerald-600 border solid rounded-2xl border-emerald-500 p-2    font-bold"
+              className=" text-slate-700 hover:text-brand-700 border border-slate-300 rounded-lg p-2"
             >
               <FiArrowLeft size={24} />
             </button>{" "}
@@ -133,21 +133,18 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
 
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+        <div className="bg-white rounded-xl border border-slate-300 overflow-hidden mb-12">
           <div className="md:flex">
             {/* Left Column - Photo & Contact */}
-            <div className="md:w-1/3 bg-slate-100 p-8 flex flex-col items-center">
+            <div className="md:w-1/3 bg-brand-50 p-8 flex flex-col items-center">
               <div className="relative mb-6">
                 <img
                   src={mentor.image}
                   alt={mentor.name}
-                  className="w-48 h-48 rounded-2xl object-cover border-4 border-white shadow-lg"
+                  className="w-48 h-48 rounded-xl object-cover"
                 />
-                <div className="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-3 rounded-full shadow-lg">
+                <div className="absolute -bottom-3 -right-3 bg-brand-600 text-white p-2.5 rounded-full">
                   <FiCheckCircle size={24} />
-                </div>
-                <div className="absolute -top-3 -left-3 bg-amber-400 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                  ТОП ментор
                 </div>
               </div>
 
@@ -204,10 +201,10 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
             {/* Right Column - Main Info */}
             <div className="md:w-2/3 p-8">
               {/* Статистика */}
-              <div className="grid grid-cols-3 gap-6 mb-8">
+              <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-8">
                 <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <FiBriefcase className="mr-2 text-emerald-600" />
+                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
+                    <FiBriefcase className="mr-2 text-brand-600" />
                     <span className="text-2xl font-bold text-slate-900">
                       {mentor.statistics.experience}
                     </span>
@@ -215,8 +212,8 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                   <p className="text-slate-600 text-sm">Опыт работы</p>
                 </div>
                 <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <FiUsers className="mr-2 text-blue-600" />
+                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
+                    <FiUsers className="mr-2 text-brand-600" />
                     <span className="text-2xl font-bold text-slate-900">
                       {mentor.statistics.students}
                     </span>
@@ -224,8 +221,8 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                   <p className="text-slate-600 text-sm">Выпускников</p>
                 </div>
                 <div className="text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <FiClock className="mr-2 text-purple-600" />
+                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
+                    <FiClock className="mr-2 text-brand-600" />
                     <span className="text-2xl font-bold text-slate-900">
                       {mentor.statistics.employment}
                     </span>
@@ -248,9 +245,9 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
               </div>
 
               {/* Преподаваемый курс */}
-              <div className="bg-slate-50 p-6 rounded-xl">
+              <div className="border-l-2 border-sun-400 pl-5 py-1">
                 <h3 className="text-lg font-semibold text-slate-900 mb-3 flex items-center">
-                  <FiBookOpen className="mr-3 text-emerald-600" />
+                  <FiBookOpen className="mr-3 text-brand-600" />
                   Преподаваемый курс:
                 </h3>
                 <p className="text-slate-700 font-medium text-lg">
@@ -265,15 +262,15 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
 
         {/* Образование и сертификации */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="grid md:grid-cols-2 gap-12 mb-12">
+          <div className="border-t border-slate-300 pt-8">
             <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-              <FiAward className="mr-3 text-emerald-600" />
+              <FiAward className="mr-3 text-brand-600" />
               Образование
             </h2>
             <div className="space-y-4">
               {mentor.education.map((edu, index) => (
-                <div key={index} className="border-l-4 border-emerald-200 pl-4">
+                <div key={index} className="border-l-2 border-brand-600 pl-4">
                   <h4 className="font-semibold text-slate-900">{edu.degree}</h4>
                   <p className="text-slate-600 text-sm">
                     {edu.institution} • {edu.period}
@@ -284,15 +281,15 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="border-t border-slate-300 pt-8">
             <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-              <FiCode className="mr-3 text-blue-600" />
+              <FiCode className="mr-3 text-brand-600" />
               Сертификации
             </h2>
             <div className="space-y-3">
               {mentor.certifications.map((cert, index) => (
                 <div key={index} className="flex items-center">
-                  <FiCheckCircle className="text-emerald-500 mr-3" size={16} />
+                  <FiCheckCircle className="text-brand-600 mr-3" size={16} />
                   <span className="text-slate-700">
                     {cert.name} ({cert.year})
                   </span>
@@ -303,35 +300,17 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
         {/* Навыки */}
         {/* Навыки */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+        <div className="border-t border-slate-300 pt-8 mb-12">
           <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-            <FiCode className="mr-3 text-purple-600" />
+            <FiCode className="mr-3 text-brand-600" />
             Профессиональные навыки
           </h2>
           <div className="flex flex-wrap gap-3">
             {mentor.skills.map((skill, index) => {
-              // Массив цветовых комбинаций (рамка + текст)
-              const colorCombinations = [
-                { border: "border-emerald-400", text: "text-emerald-700" },
-                { border: "border-blue-400", text: "text-blue-700" },
-                { border: "border-purple-400", text: "text-purple-700" },
-                { border: "border-amber-400", text: "text-amber-700" },
-                { border: "border-red-400", text: "text-red-700" },
-                { border: "border-indigo-400", text: "text-indigo-700" },
-                { border: "border-pink-400", text: "text-pink-700" },
-                { border: "border-cyan-400", text: "text-cyan-700" },
-                { border: "border-lime-400", text: "text-lime-700" },
-                { border: "border-violet-400", text: "text-violet-700" },
-              ];
-
-              // Выбираем комбинацию по индексу
-              const colors =
-                colorCombinations[index % colorCombinations.length];
-
               return (
                 <span
                   key={index}
-                  className={`bg-white ${colors.border} ${colors.text} border-2 px-3 py-1 rounded-full text-sm font-medium`}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-800"
                 >
                   {skill}
                 </span>
@@ -341,14 +320,13 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
 
         {/* Трёхгодичная программа курса */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-          <div className="bg-slate-100 p-6 border-b border-slate-200">
+        <div className="bg-white rounded-xl border border-slate-300 overflow-hidden mb-12">
+          <div className="bg-brand-50 p-6 border-b border-slate-300">
             <h2 className="text-2xl font-bold text-slate-900 mb-2">
               Программа обучения (3 года)
             </h2>
             <p className="text-slate-600">
-              Полная программа подготовки frontend-разработчиков от основ до
-              профессионального уровня
+              Полная программа подготовки от основ до профессионального уровня
             </p>
           </div>
 
@@ -357,11 +335,11 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
               {mentor.courseProgram.map((year, yearIndex) => (
                 <div
                   key={yearIndex}
-                  className={`bg-${year.color}-50 rounded-xl p-6 border border-${year.color}-200`}
+                  className="rounded-lg border border-slate-300 p-6"
                 >
                   <div className="flex items-center mb-4">
                     <div
-                      className={`bg-${year.color}-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold`}
+                      className="bg-ink text-white rounded-md w-8 h-8 flex items-center justify-center text-sm font-bold"
                     >
                       {year.year}
                     </div>
@@ -377,7 +355,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                     <CustomAccordion key={semIndex}>
                       <CustomAccordionSummary
                         expandIcon={<ChevronDown size={18} />}
-                        className={`hover:!bg-${year.color}-100`}
+                        className="hover:!bg-brand-50"
                       >
                         <span className="font-medium text-slate-800">
                           {semester.name}
@@ -387,7 +365,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                         <ul className="space-y-2 text-slate-600">
                           {semester.topics.map((topic, topicIndex) => (
                             <li key={topicIndex} className="flex items-start">
-                              <span className={`text-${year.color}-600 mr-2`}>
+                              <span className="text-brand-600 mr-2">
                                 •
                               </span>
                               {topic}
@@ -399,7 +377,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                   ))}
 
                   <div
-                    className={`mt-4 pt-4 border-t border-${year.color}-200`}
+                    className="mt-4 pt-4 border-t border-slate-300"
                   >
                     <h4 className="font-semibold text-slate-900 mb-2">
                       {year.year === 3
@@ -412,7 +390,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                           key={projectIndex}
                           className="flex items-start text-slate-600 text-sm"
                         >
-                          <span className={`text-${year.color}-600 mr-2`}>
+                          <span className="text-brand-600 mr-2">
                             •
                           </span>
                           {project}
@@ -427,16 +405,16 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
 
         {/* Результаты обучения */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-8">
+        <div className="border-t border-slate-300 pt-8 mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center">
-            <FiTarget className="mr-3 text-emerald-600" />
+            <FiTarget className="mr-3 text-brand-600" />
             Результаты обучения
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             {mentor.learningOutcomes.map((outcome, index) => (
               <div key={index} className="flex items-start">
-                <div className="bg-emerald-100 p-2 rounded-full mr-4 mt-1 flex-shrink-0">
-                  <FiCheckCircle className="text-emerald-600" size={16} />
+                <div className="bg-brand-50 p-2 rounded-full mr-4 mt-1 flex-shrink-0">
+                  <FiCheckCircle className="text-brand-600" size={16} />
                 </div>
                 <p className="text-slate-700">{outcome}</p>
               </div>
@@ -445,9 +423,9 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </div>
 
         {/* График работы */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="border-t border-slate-300 pt-8">
           <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-            <FiCalendar className="mr-3 text-blue-600" />
+            <FiCalendar className="mr-3 text-brand-600" />
             График работы и консультации
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
@@ -471,149 +449,41 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
             </div>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto my-6">
-          <div className="flex flex-col sm:flex-row justify-between gap-6 mt-8">
-            {/* Кнопка "Предыдущий" */}
-            {prevMentor && (
-              <button
-                onClick={() => navigate(pathKeys.mentors.byId(prevMentor.id))}
-                className="group flex items-center gap-4 px-6 py-4
-        bg-gradient-to-r from-slate-50 to-slate-100 
-        hover:from-emerald-50 hover:to-emerald-100
-        border border-slate-200 hover:border-emerald-200 
-        rounded-xl shadow-sm hover:shadow-lg 
-        transition-all duration-300 ease-out
-        w-full sm:w-auto sm:max-w-xs
-        transform hover:-translate-y-0.5
-        relative overflow-hidden"
-              >
-                {/* Animated background */}
-                <div
-                  className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 to-emerald-500/0 
-        group-hover:from-emerald-400/5 group-hover:to-emerald-500/5 
-        transition-all duration-500"
-                ></div>
-
-                {/* Icon container */}
-                <div
-                  className="relative flex-shrink-0 p-2.5 
-        bg-white group-hover:bg-emerald-50 
-        border border-slate-200 group-hover:border-emerald-200
-        rounded-lg shadow-sm group-hover:shadow-md
-        transition-all duration-300
-        group-hover:scale-110"
-                >
-                  <ArrowLeft
-                    size={18}
-                    className="text-slate-600 group-hover:text-emerald-600 
-            transition-colors duration-300
-            group-hover:-translate-x-0.5"
-                  />
-                </div>
-
-                {/* Content */}
-                <div className="relative text-left flex-1">
-                  <p
-                    className="text-xs font-medium text-slate-500 group-hover:text-emerald-600 
-          transition-colors duration-300 uppercase tracking-wide"
-                  >
-                    Предыдущий ментор
-                  </p>
-                  <p
-                    className="text-sm font-semibold text-slate-800 group-hover:text-slate-900
-          transition-colors duration-300 mt-1 line-clamp-1"
-                  >
-                    {prevMentor.name}
-                  </p>
-                  <p
-                    className="text-xs text-slate-400 group-hover:text-emerald-500
-          transition-colors duration-300 mt-0.5"
-                  >
-                    {prevMentor.profession}
-                  </p>
-                </div>
-
-                {/* Decorative element */}
-                <div
-                  className="absolute top-0 left-0 w-1 h-full 
-        bg-gradient-to-b from-emerald-400 to-emerald-600
-        scale-y-0 group-hover:scale-y-100 
-        transition-transform duration-300 origin-top"
-                ></div>
-              </button>
-            )}
-
-            {/* Кнопка "Следующий" */}
-            {nextMentor && (
-              <button
-                onClick={() => navigate(pathKeys.mentors.byId(nextMentor.id))}
-                className="group flex items-center gap-4 px-6 py-4
-        bg-gradient-to-l from-slate-50 to-slate-100 
-        hover:from-blue-50 hover:to-blue-100
-        border border-slate-200 hover:border-blue-200 
-        rounded-xl shadow-sm hover:shadow-lg 
-        transition-all duration-300 ease-out
-        w-full sm:w-auto sm:max-w-xs sm:ml-auto
-        transform hover:-translate-y-0.5
-        relative overflow-hidden"
-              >
-                {/* Animated background */}
-                <div
-                  className="absolute inset-0 bg-gradient-to-l from-blue-400/0 to-blue-500/0 
-        group-hover:from-blue-400/5 group-hover:to-blue-500/5 
-        transition-all duration-500"
-                ></div>
-
-                {/* Content */}
-                <div className="relative text-right flex-1">
-                  <p
-                    className="text-xs font-medium text-slate-500 group-hover:text-blue-600 
-          transition-colors duration-300 uppercase tracking-wide"
-                  >
-                    Следующий ментор
-                  </p>
-                  <p
-                    className="text-sm font-semibold text-slate-800 group-hover:text-slate-900
-          transition-colors duration-300 mt-1 line-clamp-1"
-                  >
-                    {nextMentor.name}
-                  </p>
-                  <p
-                    className="text-xs text-slate-400 group-hover:text-blue-500
-          transition-colors duration-300 mt-0.5"
-                  >
-                    {nextMentor.profession}
-                  </p>
-                </div>
-
-                {/* Icon container */}
-                <div
-                  className="relative flex-shrink-0 p-2.5 
-        bg-white group-hover:bg-blue-50 
-        border border-slate-200 group-hover:border-blue-200
-        rounded-lg shadow-sm group-hover:shadow-md
-        transition-all duration-300
-        group-hover:scale-110"
-                >
-                  <ArrowRight
-                    size={18}
-                    className="text-slate-600 group-hover:text-blue-600 
-            transition-colors duration-300
-            group-hover:translate-x-0.5"
-                  />
-                </div>
-
-                {/* Decorative element */}
-                <div
-                  className="absolute top-0 right-0 w-1 h-full 
-        bg-gradient-to-b from-blue-400 to-blue-600
-        scale-y-0 group-hover:scale-y-100 
-        transition-transform duration-300 origin-top"
-                ></div>
-              </button>
-            )}
-          </div>
-        </div>
+        <nav
+          aria-label="Другие преподаватели"
+          className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-300 pt-6 sm:flex-row"
+        >
+          {prevMentor ? (
+            <button
+              type="button"
+              onClick={() => navigate(pathKeys.mentors.byId(prevMentor.id))}
+              className="group flex cursor-pointer items-center gap-4 rounded-lg border border-slate-300 bg-white px-5 py-4 text-left transition-colors hover:border-brand-600 sm:max-w-xs"
+            >
+              <ArrowLeft size={18} className="shrink-0 text-slate-500 group-hover:text-brand-600" />
+              <span className="min-w-0">
+                <span className="block text-xs text-slate-500">Предыдущий преподаватель</span>
+                <span className="block truncate font-semibold text-slate-900">{prevMentor.name}</span>
+                <span className="block truncate text-xs text-slate-500">{prevMentor.profession}</span>
+              </span>
+            </button>
+          ) : (
+            <span />
+          )}
+          {nextMentor && (
+            <button
+              type="button"
+              onClick={() => navigate(pathKeys.mentors.byId(nextMentor.id))}
+              className="group flex cursor-pointer items-center justify-end gap-4 rounded-lg border border-slate-300 bg-white px-5 py-4 text-right transition-colors hover:border-brand-600 sm:max-w-xs"
+            >
+              <span className="min-w-0">
+                <span className="block text-xs text-slate-500">Следующий преподаватель</span>
+                <span className="block truncate font-semibold text-slate-900">{nextMentor.name}</span>
+                <span className="block truncate text-xs text-slate-500">{nextMentor.profession}</span>
+              </span>
+              <ArrowRight size={18} className="shrink-0 text-slate-500 group-hover:text-brand-600" />
+            </button>
+          )}
+        </nav>
       </div>
     </div>
   );
