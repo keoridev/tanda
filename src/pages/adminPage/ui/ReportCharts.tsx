@@ -26,7 +26,7 @@ export const DaysChart = ({ applications }: { applications: Application[] }) => 
 
   if (!data.length) {
     return (
-      <p className="py-10 text-center text-sm text-gray-400">
+      <p className="py-10 text-center text-sm text-slate-400">
         Здесь появится график, когда придут первые ученики.
       </p>
     );
@@ -58,7 +58,7 @@ export const BarList = ({
 }) => {
   const visible = rows.filter((r) => r.value > 0);
   if (!visible.length) {
-    return <p className="py-6 text-center text-sm text-gray-400">{empty}</p>;
+    return <p className="py-6 text-center text-sm text-slate-400">{empty}</p>;
   }
   const max = Math.max(...visible.map((r) => r.value));
   return (
@@ -66,15 +66,15 @@ export const BarList = ({
       {visible.map((r) => (
         <li key={r.label + (r.hint ?? "")}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate text-gray-800">
+            <span className="min-w-0 truncate text-slate-800">
               {r.label}
-              {r.hint && <span className="text-xs text-gray-400"> · {r.hint}</span>}
+              {r.hint && <span className="text-xs text-slate-400"> · {r.hint}</span>}
             </span>
-            <span className="shrink-0 font-semibold tabular-nums text-gray-900">
+            <span className="shrink-0 font-semibold tabular-nums text-slate-900">
               {r.value}
             </span>
           </div>
-          <div className="h-2 rounded-full bg-gray-100">
+          <div className="h-2 rounded-full bg-slate-100">
             <div
               className={`h-full rounded-full ${tone === "brand" ? "bg-brand-600" : "bg-sun-400"}`}
               style={{ width: `${(r.value / max) * 100}%` }}

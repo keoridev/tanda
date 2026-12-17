@@ -11,7 +11,7 @@ const Check: React.FC<{
   onChange: (value: boolean) => void;
 }> = ({ label, checked, disabled, onChange }) => (
   <label
-    className={`flex cursor-pointer items-center gap-3 text-sm text-gray-800 ${disabled ? "opacity-40" : ""}`}
+    className={`flex cursor-pointer items-center gap-3 text-sm text-slate-800 ${disabled ? "opacity-40" : ""}`}
   >
     <input
       type="checkbox"
@@ -91,7 +91,7 @@ export const SettingsTab: React.FC = () => {
   return (
     <div className="max-w-xl space-y-8">
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-gray-900">Тест</h2>
+        <h2 className="text-sm font-semibold text-slate-900">Тест</h2>
         <Check
           label="Переходить к следующему вопросу после ответа"
           checked={settings.autoAdvanceDefault}
@@ -103,7 +103,7 @@ export const SettingsTab: React.FC = () => {
 
       {!isRemote && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-gray-900">PIN админки</h2>
+          <h2 className="text-sm font-semibold text-slate-900">PIN админки</h2>
           <Field label="Свой PIN для этого браузера. Если пусто, действует PIN из .env.local">
             <input
               type="text"
@@ -118,8 +118,8 @@ export const SettingsTab: React.FC = () => {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-gray-900">Копия настроек</h2>
-        <p className="text-xs text-gray-500">
+        <h2 className="text-sm font-semibold text-slate-900">Копия настроек</h2>
+        <p className="text-xs text-slate-500">
           Вопросы, направления и веса сохраняются только в этом браузере. Для
           переноса скачайте файл. Преподаватели и ученики в него не входят.
         </p>
@@ -158,7 +158,7 @@ export const SettingsTab: React.FC = () => {
           onClick={() => {
             if (
               window.confirm(
-                "Сбросить все вопросы, навыки и факультеты к заводским настройкам?",
+                "Сбросить все вопросы, навыки и направления к заводским настройкам?",
               )
             ) {
               resetToDefaults();

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Logo } from "~shared/ui/logo";
 import { signIn } from "~entities/crm";
 import { Field } from "./kit";
 import { inputCls, primaryBtn } from "./styles";
@@ -28,7 +29,8 @@ export const LoginScreen: React.FC<{ onSignedIn: () => void }> = ({
 
   return (
     <div className="mx-auto max-w-sm px-5 py-16">
-      <h1 className="mb-6 text-xl font-semibold text-gray-900">Админ-панель</h1>
+      <Link to="/" aria-label="TANDA, на главную" className="mb-8 block"><Logo /></Link>
+      <h1 className="mb-6 font-display text-2xl font-bold text-slate-900">Вход в админку</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Field label="Почта">
           <input
@@ -50,7 +52,7 @@ export const LoginScreen: React.FC<{ onSignedIn: () => void }> = ({
             className={inputCls}
           />
         </Field>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
             checked={remember}
@@ -68,7 +70,7 @@ export const LoginScreen: React.FC<{ onSignedIn: () => void }> = ({
           {busy ? "Проверяю..." : "Войти"}
         </button>
       </form>
-      <Link to="/" className="mt-4 inline-block text-sm text-gray-500 underline">
+      <Link to="/" className="mt-4 inline-block text-sm text-slate-500 underline">
         На главную
       </Link>
     </div>

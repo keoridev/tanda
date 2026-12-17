@@ -35,7 +35,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
   }, [url]);
 
   return (
-    <div className="space-y-3 rounded-lg bg-gray-50 p-3">
+    <div className="space-y-3 rounded-lg bg-slate-50 p-3">
       <Field label="Школа, куда идёте (подставится ученику сама)">
         <input
           value={school}
@@ -45,7 +45,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
           className={inputCls}
         />
       </Field>
-      <p className="break-all text-xs text-gray-600">{url}</p>
+      <p className="break-all text-xs text-slate-600">{url}</p>
       {isLocalhost && (
         <p className="text-xs text-amber-700">
           Сейчас сайт открыт только на этом компьютере: такая ссылка заработает у
@@ -172,13 +172,13 @@ export const TeachersTab: React.FC = () => {
       )}
 
       {teachers === null ? (
-        <p className="text-sm text-gray-400">Загрузка...</p>
+        <p className="text-sm text-slate-400">Загрузка...</p>
       ) : teachers.length === 0 ? (
-        <p className="py-8 text-center text-sm text-gray-400">
+        <p className="py-8 text-center text-sm text-slate-400">
           Добавьте первого преподавателя: он появится в списке у учеников.
         </p>
       ) : (
-        <div className="border-t border-gray-100">
+        <div className="border-t border-slate-100">
           {teachers.map((t) => (
             <Row
               key={t.id}

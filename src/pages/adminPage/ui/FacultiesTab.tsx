@@ -48,11 +48,11 @@ export const FacultiesTab: React.FC = () => {
           onClick={() => toggle(addFaculty())}
           className={primaryBtn}
         >
-          Добавить факультет
+          Добавить направление
         </button>
       </div>
 
-      <div className="border-t border-gray-100">
+      <div className="border-t border-slate-100">
         {faculties.map((fac, idx) => {
           const open = expandedId === fac.id;
           const hasWeights = skills.some(
@@ -112,12 +112,12 @@ export const FacultiesTab: React.FC = () => {
               </div>
 
               <div>
-                <p className="mb-1 text-xs text-gray-500">Профессии</p>
+                <p className="mb-1 text-xs text-slate-500">Профессии</p>
                 <div className="mb-2 flex flex-wrap gap-2">
                   {fac.professions.map((prof) => (
                     <span
                       key={prof}
-                      className="inline-flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-1 text-sm text-gray-800"
+                      className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-sm text-slate-800"
                     >
                       {prof}
                       <button
@@ -154,9 +154,9 @@ export const FacultiesTab: React.FC = () => {
               </div>
 
               <div>
-                <p className="mb-1 text-xs text-gray-500">
-                  Веса навыков (0–100): чем больше, тем сильнее навык ведёт на
-                  этот факультет
+                <p className="mb-1 text-xs text-slate-500">
+                  Веса навыков (0–100): чем больше, тем сильнее навык ведёт к
+                  этому направлению
                 </p>
                 <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
                   {skills.map((skill) => {
@@ -164,7 +164,7 @@ export const FacultiesTab: React.FC = () => {
                     return (
                       <label
                         key={skill.id}
-                        className="flex items-center gap-3 text-sm text-gray-700"
+                        className="flex items-center gap-3 text-sm text-slate-700"
                       >
                         <span className="w-36 shrink-0 truncate">
                           {skill.name}
@@ -217,7 +217,7 @@ export const FacultiesTab: React.FC = () => {
               </div>
 
               <details>
-                <summary className="cursor-pointer text-xs text-gray-500">
+                <summary className="cursor-pointer text-xs text-slate-500">
                   Картинка и цвет
                 </summary>
                 <div className="mt-2 grid gap-3 sm:grid-cols-4">
@@ -295,7 +295,7 @@ export const FacultiesTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`Удалить факультет «${fac.name}»?`)) {
+                    if (window.confirm(`Удалить направление «${fac.name}»?`)) {
                       deleteFaculty(fac.id);
                     }
                   }}

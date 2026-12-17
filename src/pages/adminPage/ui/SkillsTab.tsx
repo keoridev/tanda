@@ -26,7 +26,7 @@ export const SkillsTab: React.FC = () => {
         </button>
       </div>
 
-      <div className="border-t border-gray-100">
+      <div className="border-t border-slate-100">
         {skills.map((skill) => {
           const open = expandedId === skill.id;
           return (
@@ -66,7 +66,7 @@ export const SkillsTab: React.FC = () => {
               </Field>
 
               <div>
-                <p className="mb-1 text-xs text-gray-500">Иконка и цвет</p>
+                <p className="mb-1 text-xs text-slate-500">Иконка и цвет</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {AVAILABLE_ICON_NAMES.map((iconName) => (
                     <button
@@ -78,7 +78,7 @@ export const SkillsTab: React.FC = () => {
                       className={`cursor-pointer rounded-md p-1.5 ${
                         skill.iconName === iconName
                           ? "bg-brand-600 text-white"
-                          : "text-gray-500 hover:bg-gray-100"
+                          : "text-slate-500 hover:bg-slate-100"
                       }`}
                     >
                       {renderSkillIcon(iconName, 16)}
@@ -103,7 +103,7 @@ export const SkillsTab: React.FC = () => {
                     onClick={() => {
                       if (
                         window.confirm(
-                          `Удалить навык «${skill.name}»? Его баллы в вопросах и веса в факультетах также будут удалены.`,
+                          `Удалить навык «${skill.name}»? Его баллы в вопросах и веса в направлениях также будут удалены.`,
                         )
                       ) {
                         deleteSkill(skill.id);
