@@ -1,8 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import { FacultyMatchResult } from "~entities/tanda-config";
-import { getDirectionInfo } from "../directionInfo";
+import { getDirectionMeta } from "../directionInfo";
 
-/** Чистый рейтинг всех направлений без обрезки названий и цветового шума */
+/** График: к каким направлениям тянет сильнее. Всё видно сразу, без кликов. */
 export const PullChart = ({
   matches,
   selectedId,
@@ -12,89 +11,66 @@ export const PullChart = ({
   selectedId?: string;
   onSelect: (id: string) => void;
 }) => (
-  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-7">
-    <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-      <div>
-        <h2 className="font-display text-xl font-bold text-slate-900">
-          Сравнение всех направлений
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Нажмите на любое направление, чтобы открыть программу, зарплаты и навыки.
-        </p>
-      </div>
-      <span className="font-mono text-xs font-medium text-slate-500">
-        Всего: {matches.length}
-      </span>
-    </div>
+  <section
+    id="chart"
+    className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-8"
+  >
+    <h2 className="font-display text-2xl font-bold text-slate-900">
+      Куда вас тянет
+    </h2>
+    <p className="mt-1 mb-6 text-slate-600">
+      Процент совпадения с каждым направлением. Нажмите на строку, чтобы
+      узнать о нём подробнее.
+    </p>
 
-    <ul className="divide-y divide-slate-100">
+    <ol className="space-y-2">
       {matches.map((m, i) => {
-        const isSelected = m.faculty.id === selectedId;
-        const isTop = i === 0;
-        const { salary } = getDirectionInfo(m.faculty.id);
-
+        const meta = getDirectionMeta(m.faculty.id);
+        const active = m.faculty.id === selectedId;
         return (
           <li key={m.faculty.id}>
             <button
               type="button"
               onClick={() => onSelect(m.faculty.id)}
-              className={`group flex w-full cursor-pointer flex-col gap-3 rounded-xl px-3 py-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-row sm:items-center sm:justify-between ${
-                isSelected ? "bg-brand-50/70" : "hover:bg-slate-50"
+              aria-pressed={active}
+              className={`grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:grid-cols-[auto_minmax(0,260px)_1fr_auto] sm:gap-x-4 ${
+                active
+                  ? "border-slate-900 bg-slate-50"
+                  : "border-transparent hover:bg-slate-50"
               }`}
             >
-              <div className="flex min-w-0 flex-1 items-start gap-3">
+              <img
+                src={m.faculty.image}
+                alt=""
+                loading="lazy"
+                className="h-12 w-12 rounded-xl border border-slate-100 bg-white object-contain p-1"
+              />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold leading-snug text-slate-900">
+                  {m.faculty.name}
+                </span>
+                {i === 0 && (
+                  <span className="mt-0.5 block text-xs font-semibold text-amber-700">
+                    Лучшее совпадение
+                  </span>
+                )}
+              </span>
+              <span className="col-span-3 order-last h-3.5 overflow-hidden rounded-full bg-slate-100 sm:order-none sm:col-span-1">
                 <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold ${
-                    isTop
-                      ? "bg-brand-600 text-white"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-slate-900 leading-snug">
-                      {m.faculty.name}
-                    </span>
-                    {isTop && (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200/70">
-                        Топ-1
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {m.faculty.professions.join(" · ")}
-                    {salary && (
-                      <>
-                        {" · "}
-                        <span className="font-mono text-slate-700">
-                          от {salary.salaryBeginner.toLocaleString("ru-RU")} сом
-                        </span>
-                      </>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 pl-9 sm:w-56 sm:shrink-0 sm:pl-0">
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      isTop || isSelected ? "bg-brand-600" : "bg-slate-400"
-                    }`}
-                    style={{ width: `${m.matchPercent}%` }}
-                  />
-                </div>
-                <span className="w-10 text-right font-mono text-sm font-bold tabular-nums text-slate-900">
-                  {m.matchPercent}%
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand-600" />
-              </div>
+                  className="block h-full origin-left rounded-full motion-safe:animate-[grow_.9s_ease-out]"
+                  style={{
+                    width: `${m.matchPercent}%`,
+                    backgroundColor: meta.color,
+                  }}
+                />
+              </span>
+              <span className="font-display text-xl font-bold tabular-nums text-slate-900 sm:w-16 sm:text-right sm:text-2xl">
+                {m.matchPercent}%
+              </span>
             </button>
           </li>
         );
       })}
-    </ul>
+    </ol>
   </section>
 );

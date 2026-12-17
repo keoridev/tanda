@@ -66,7 +66,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
         icon={<GraduationCap className="h-4 w-4" />}
       >
         <div className="grid items-center gap-6 md:grid-cols-[1fr_220px]">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="font-display text-xl font-bold text-slate-900">
                 {faculty.name}
@@ -187,7 +187,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
           icon={<Wallet className="h-4 w-4" />}
         >
           {info.salary ? (
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {[
                 ["Начинающий", info.salary.salaryBeginner, "bg-brand-400"],
                 ["Опытный", info.salary.salaryPro, "bg-brand-600"],
@@ -235,8 +235,8 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
         title="Практика, инструменты и преподаватели"
         icon={<Briefcase className="h-4 w-4" />}
       >
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="min-w-0 space-y-4">
             {meta.places.length > 0 && (
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -288,7 +288,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             {info.mentors.length > 0 && (
               <div>
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
