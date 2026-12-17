@@ -13,13 +13,13 @@ export const PullChart = ({
 }) => (
   <section
     id="chart"
-    className="scroll-mt-32 border-t border-slate-300 pt-8"
+    className="scroll-mt-32 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
   >
     <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
-      Куда вас тянет
+      Как подходят все направления
     </h2>
     <p className="mt-1 mb-5 text-sm text-gray-500">
-      Нажмите на любое направление, чтобы открыть подробности ниже.
+      Чем длиннее полоска, тем больше направление совпадает с вашими навыками. Нажмите на строку, чтобы открыть подробности.
     </p>
 
     <ol className="space-y-2.5">

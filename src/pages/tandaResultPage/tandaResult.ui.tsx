@@ -11,6 +11,40 @@ import { DirectionDetails } from "./ui/DirectionDetails";
 import { SkillRadar } from "./ui/charts";
 import { PullChart } from "./ui/DirectionBoard";
 
+/** Отдельный блок страницы: заголовок, одна строка «что это» и содержимое */
+const Block = ({
+  id,
+  title,
+  hint,
+  aside,
+  refEl,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint?: string;
+  aside?: React.ReactNode;
+  refEl?: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+}) => (
+  <section
+    id={id}
+    ref={refEl}
+    className="scroll-mt-32 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
+  >
+    <div className="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
+          {title}
+        </h2>
+        {hint && <p className="mt-1 text-sm text-slate-600">{hint}</p>}
+      </div>
+      {aside}
+    </div>
+    {children}
+  </section>
+);
+
 const readSavedResults = (): Record<string, number> | null => {
   try {
     return JSON.parse(localStorage.getItem("quizResults") || "null");
@@ -28,7 +62,6 @@ export const TandaResult: React.FC = () => {
   const questions = useTandaConfigStore((s) => s.questions);
 
   const [selected, setSelected] = useState<string | null>(null);
-  const [skillView, setSkillView] = useState<"radar" | "lines">("radar");
   const detailsRef = useRef<HTMLElement>(null);
 
   const results: Record<string, number> | null = useMemo(() => {
@@ -117,26 +150,25 @@ export const TandaResult: React.FC = () => {
   };
 
   const nav = [
-    ["#top", "Результат"],
     ["#skills", "Навыки"],
+    ["#top", "Вам подходит"],
     ["#chart", "Все направления"],
     ["#details", "Подробнее"],
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 pb-16 pt-2 sm:space-y-14 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-2 sm:px-6">
       <ScrollTop />
 
-      {/* Панель быстрой навигации с явными кнопками */}
       <nav
         aria-label="Разделы результата"
-        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-2 overflow-x-auto border-b border-gray-200 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
+        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-2 overflow-x-auto border-b border-slate-300 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
       >
         {nav.map(([href, label]) => (
           <a
             key={href}
             href={href}
-            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-brand-600 hover:text-brand-700"
+            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700"
           >
             {label}
           </a>
@@ -144,30 +176,80 @@ export const TandaResult: React.FC = () => {
         <button
           type="button"
           onClick={handleRetake}
-          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:border-gray-400 hover:text-gray-900"
+          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Заново
+          Пройти заново
         </button>
       </nav>
 
-      {/* Главный результат: единственный тёмный блок страницы */}
+      <header className="pt-4">
+        <h1 className="font-display text-3xl font-bold text-slate-900 sm:text-4xl">
+          Ваш результат
+        </h1>
+        <p className="mt-2 max-w-2xl text-slate-600">
+          Сначала ваши сильные стороны, потом направления, которые под них
+          подходят. Каждый блок ниже отвечает на один вопрос.
+        </p>
+      </header>
+
+      {/* Блок 1: радар навыков, первое что видит ученик */}
+      <Block
+        id="skills"
+        title="Какие у вас сильные стороны"
+        hint="Чем дальше точка от центра, тем лучше навык получился в тесте."
+      >
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <SkillRadar
+            data={skillRows.map((s) => ({
+              name: s.name,
+              percent: Math.round((s.percent / maxPercent) * 100),
+            }))}
+          />
+          <ul className="space-y-4">
+            {skillRows.map((skill, idx) => (
+              <li key={skill.id}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-slate-900">{skill.name}</span>
+                  <span className="font-display font-bold tabular-nums text-slate-900">
+                    {skill.percent}%
+                  </span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={`h-full rounded-full ${idx < 3 ? "bg-brand-600" : "bg-slate-400"}`}
+                    style={{ width: `${Math.round((skill.percent / maxPercent) * 100)}%` }}
+                  />
+                </div>
+                {idx < 3 && (
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                    {skill.description}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Block>
+
+      {/* Блок 2: лучшее направление */}
       <section
         id="top"
-        className="scroll-mt-32 rounded-2xl bg-ink px-5 py-8 text-white sm:px-10 sm:py-12"
+        className="scroll-mt-32 rounded-xl bg-ink px-5 py-8 text-white sm:px-8 sm:py-10"
       >
-        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+        <h2 className="font-display text-xl font-bold sm:text-2xl">
+          Какое направление вам подходит больше всего
+        </h2>
+        <div className="mt-6 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <p className="text-brand-200">Вам больше всего подходит</p>
-            <h1 className="mt-2 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">
+            <p className="font-display text-2xl font-bold leading-tight sm:text-4xl">
               {best.faculty.name}
-            </h1>
-            <p className="mt-4 max-w-xl leading-relaxed text-brand-100">
+            </p>
+            <p className="mt-3 max-w-xl leading-relaxed text-brand-100">
               {best.faculty.description}
             </p>
-
-            <p className="mt-7 font-display font-semibold">Почему это направление</p>
-            <ul className="mt-3 max-w-xl divide-y divide-white/15 border-y border-white/15">
+            <p className="mt-6 font-display font-semibold">Почему именно оно</p>
+            <ul className="mt-2 max-w-xl divide-y divide-white/15 border-y border-white/15">
               {whyList.map((c) => (
                 <li
                   key={c.skillId}
@@ -182,17 +264,15 @@ export const TandaResult: React.FC = () => {
                 </li>
               ))}
             </ul>
-
             <button
               type="button"
               onClick={() => openDirection(best.faculty.id)}
-              className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-sun-400 px-6 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] sm:w-auto"
+              className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-sun-400 px-6 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] sm:w-auto"
             >
               Что я получу
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-
           <div className="md:text-right">
             <p
               aria-label={`Совпадение ${best.matchPercent}%`}
@@ -201,197 +281,84 @@ export const TandaResult: React.FC = () => {
               {best.matchPercent}
               <span className="text-4xl sm:text-5xl">%</span>
             </p>
-            <p className="mt-1 text-brand-100">совпадение с вашими ответами</p>
-          </div>
-        </div>
-      </section>
-
-      {/* БЛОК 2: Запасные варианты (отдельный чётко выделенный блок с кнопками) */}
-      {alternatives.length > 0 && (
-        <section className="border-t border-slate-300 pt-8">
-          <div className="mb-4">
-            <h2 className="font-display text-lg font-bold text-gray-900 sm:text-xl">
-              Запасные варианты
-            </h2>
-            <p className="mt-0.5 text-sm text-gray-500">
-              Нажмите на направление, чтобы посмотреть программу и зарплаты
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {alternatives.map((m) => (
-              <button
-                key={m.faculty.id}
-                type="button"
-                onClick={() => openDirection(m.faculty.id)}
-                className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white p-4 text-left transition-colors hover:border-brand-600"
-              >
-                <div className="min-w-0">
-                  <span className="block font-semibold leading-snug text-gray-900">
-                    {m.faculty.name}
-                  </span>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
-                    Смотреть подробнее
-                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-                <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-slate-900">
-                  {m.matchPercent}%
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* БЛОК 3: Ваши навыки (отдельная карточка с чёткими внутренними блоками) */}
-      <section
-        id="skills"
-        className="scroll-mt-32 border-t border-slate-300 pt-8"
-      >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
-              Ваши навыки
-            </h2>
-            <p className="text-sm text-gray-500">
-              Ваш профиль по итогам теста, в процентах
-            </p>
-          </div>
-          <div
-            className="inline-flex rounded-xl border border-gray-200 bg-gray-100 p-1"
-            role="group"
-            aria-label="Вид навыков"
-          >
-            {(["radar", "lines"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={skillView === v}
-                onClick={() => setSkillView(v)}
-                className={`h-9 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors ${
-                  skillView === v
-                    ? "bg-brand-600 text-white shadow-2xs"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                {v === "radar" ? "Радар" : "Линии"}
-              </button>
-            ))}
+            <p className="mt-1 text-brand-100">совпадение с вашими навыками</p>
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div>
-            {skillView === "radar" ? (
-              <SkillRadar
-                data={skillRows.map((s) => ({
-                  name: s.name,
-                  percent: Math.round((s.percent / maxPercent) * 100),
-                }))}
-              />
-            ) : (
-              <ul className="space-y-3 py-2">
-                {skillRows.map((skill, idx) => (
-                  <li key={skill.id}>
-                    <div className="mb-1 flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-semibold text-gray-900">
-                        {skill.name}
-                      </span>
-                      <span className="font-mono text-sm font-bold tabular-nums text-gray-900">
-                        {skill.percent}%
-                      </span>
-                    </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-gray-200">
-                      <div
-                        className={`h-full rounded-full ${idx < 3 ? "bg-brand-600" : "bg-gray-400"}`}
-                        style={{
-                          width: `${Math.round((skill.percent / maxPercent) * 100)}%`,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div>
-            <p className="mb-3 font-display font-semibold text-slate-900">
-              Ваши главные навыки
-            </p>
-            <ul className="space-y-3">
-              {skillRows.slice(0, 3).map((skill) => (
-                <li
-                  key={skill.id}
-                  className="border-l-2 border-brand-600 pl-4"
+        {alternatives.length > 0 && (
+          <div className="mt-8 border-t border-white/15 pt-6">
+            <p className="font-display font-semibold">Запасные варианты</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {alternatives.map((m) => (
+                <button
+                  key={m.faculty.id}
+                  type="button"
+                  onClick={() => openDirection(m.faculty.id)}
+                  className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/25 p-4 text-left transition-colors hover:border-sun-400"
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <b className="text-gray-900">{skill.name}</b>
-                    <b className="font-display text-sm font-bold tabular-nums text-brand-700">
-                      {skill.percent}%
-                    </b>
-                  </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
-                    {skill.description}
-                  </p>
-                </li>
+                  <span className="min-w-0">
+                    <span className="block font-semibold leading-snug">{m.faculty.name}</span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-brand-100">
+                      Смотреть подробнее
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-sun-400">
+                    {m.matchPercent}%
+                  </span>
+                </button>
               ))}
-            </ul>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
-      {/* БЛОК 4: Все направления */}
+      {/* Блок 3: все направления */}
       <PullChart
         matches={matches}
         selectedId={current.faculty.id}
         onSelect={openDirection}
       />
 
-      {/* БЛОК 5: Подробно о выбранном направлении */}
-      <section id="details" ref={detailsRef} className="scroll-mt-32 space-y-4">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
-                {current.faculty.name}
-              </h2>
-            </div>
-            <span className="font-display text-3xl font-bold tabular-nums text-brand-700">
-              {current.matchPercent}%
-            </span>
-          </div>
-
-          <p className="mt-4 mb-2 text-xs font-medium text-gray-500">
-            Выберите другое направление для сравнения:
-          </p>
-          <div className="-mx-5 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {matches.map((m) => {
-              const on = m.faculty.id === current.faculty.id;
-              return (
-                <button
-                  key={m.faculty.id}
-                  type="button"
-                  onClick={() => setSelected(m.faculty.id)}
-                  aria-pressed={on}
-                  className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors ${
-                    on
-                      ? "border-brand-600 bg-brand-600 text-white shadow-2xs"
-                      : "border-slate-300 bg-white text-slate-700 hover:border-brand-600"
-                  }`}
-                >
-                  <span className="whitespace-nowrap">{m.faculty.name}</span>
-                  <span className="font-mono text-xs">{m.matchPercent}%</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Блок 4: подробно о выбранном направлении */}
+      <Block
+        id="details"
+        refEl={detailsRef}
+        title={`Подробнее: ${current.faculty.name}`}
+        hint="Выберите другое направление, чтобы сравнить."
+        aside={
+          <span className="font-display text-3xl font-bold tabular-nums text-brand-700">
+            {current.matchPercent}%
+          </span>
+        }
+      >
+        <div className="-mx-5 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {matches.map((m) => {
+            const on = m.faculty.id === current.faculty.id;
+            return (
+              <button
+                key={m.faculty.id}
+                type="button"
+                onClick={() => setSelected(m.faculty.id)}
+                aria-pressed={on}
+                className={`flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition-colors ${
+                  on
+                    ? "border-brand-600 bg-brand-600 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-brand-600"
+                }`}
+              >
+                <span className="whitespace-nowrap">{m.faculty.code}</span>
+                <span className="text-xs">{m.matchPercent}%</span>
+              </button>
+            );
+          })}
         </div>
+        <div className="mt-8">
+          <DirectionDetails key={current.faculty.id} match={current} />
+        </div>
+      </Block>
 
-        <DirectionDetails key={current.faculty.id} match={current} />
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300 pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <button
           type="button"
           onClick={handleRetake}
@@ -402,7 +369,7 @@ export const TandaResult: React.FC = () => {
         </button>
         <Link
           to="/"
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:border-slate-500"
         >
           <ArrowLeft className="h-4 w-4" />
           На главную

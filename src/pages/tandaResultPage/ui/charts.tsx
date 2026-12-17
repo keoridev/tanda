@@ -28,10 +28,15 @@ const AngleTick = ({
   cx?: number;
   payload?: { value: string };
 }) => {
-  const words = (payload?.value ?? "").split(" ");
+  const raw = payload?.value ?? "";
+  // длинное слово переносим с дефисом, чтобы подпись не обрезалась
+  const words =
+    !raw.includes(" ") && raw.length > 12
+      ? [`${raw.slice(0, 8)}-`, raw.slice(8)]
+      : raw.split(" ");
   const anchor = (x ?? 0) > (cx ?? 0) + 4 ? "start" : (x ?? 0) < (cx ?? 0) - 4 ? "end" : "middle";
   return (
-    <text x={x} y={y} textAnchor={anchor} fill="#334155" fontSize={11} fontWeight={500}>
+    <text x={x} y={y} textAnchor={anchor} fill="#334155" fontSize={11} fontWeight={600}>
       {words.map((w, i) => (
         <tspan key={i} x={x} dy={i === 0 ? (words.length > 1 ? -6 : 4) : 14}>
           {w}
@@ -46,9 +51,9 @@ export const SkillRadar = ({
 }: {
   data: { name: string; percent: number }[];
 }) => (
-  <div className="h-72 w-full sm:h-80">
+  <div className="h-80 w-full sm:h-[26rem]">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="70%" margin={{ top: 14, right: 56, bottom: 14, left: 56 }}>
+      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 64, bottom: 22, left: 64 }}>
         <defs>
           <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />
