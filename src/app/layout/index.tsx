@@ -16,7 +16,7 @@ export const GenericLayout = () => {
 export const InterLayout = () => {
   return (
     <div className="bg-surface min-h-screen">
-      <main className="w-full max-w-[1168px] mx-auto">
+      <main className="w-full">
         <Outlet />
       </main>
     </div>

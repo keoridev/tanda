@@ -30,14 +30,14 @@ export const OptionsList = ({
             onClick={() => onOptionSelect(option.value)}
             disabled={isSubmitting}
             aria-pressed={isSelected}
-            className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3.5 rounded-2xl border-2 p-4 text-left transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-5 ${
+            className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3.5 rounded-lg border-2 p-4 text-left transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-5 ${
               isSelected
-                ? "border-brand-600 bg-brand-50/90 shadow-xs"
-                : "border-slate-200 bg-white hover:border-brand-300 hover:bg-slate-50/80"
+                ? "border-brand-600 bg-brand-50"
+                : "border-slate-300 bg-white hover:border-slate-500"
             }`}
           >
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold transition-colors ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md font-display text-sm font-bold transition-colors ${
                 isSelected
                   ? "bg-brand-600 text-white"
                   : "bg-slate-100 text-slate-600"

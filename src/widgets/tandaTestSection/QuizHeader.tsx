@@ -25,13 +25,13 @@ export const QuizHeader = ({
           <Link
             to="/"
             aria-label="Выйти на главную"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-surface text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-95"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-surface text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 active:scale-95"
           >
             <X className="h-5 w-5" />
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-brand-50 px-3 py-1 font-display text-xs font-bold text-brand-700">
+            <span className="font-display text-sm font-semibold text-slate-900">
               Вопрос {currentQuestionIndex + 1} из {totalQuestions}
             </span>
           </div>
@@ -41,7 +41,7 @@ export const QuizHeader = ({
           </span>
         </div>
 
-        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <motion.div
             className="h-full rounded-full bg-brand-600"
             initial={false}

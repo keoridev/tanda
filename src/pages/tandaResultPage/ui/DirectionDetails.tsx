@@ -15,7 +15,6 @@ import {
   getDirectionMeta,
   maxSalary,
 } from "../directionInfo";
-import { DirectionVisual } from "~shared/ui/direction-visual";
 
 const Card = ({
   title,
@@ -29,7 +28,7 @@ const Card = ({
   className?: string;
 }) => (
   <section
-    className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs ${className}`}
+    className={`border-t border-slate-300 pt-6 ${className}`}
   >
     <h3 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-slate-900">
       {icon && <span className="text-brand-600">{icon}</span>}
@@ -55,14 +54,14 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      className="space-y-5"
+      className="space-y-10"
     >
       {/* 1. О направлении */}
       <Card
         title="О направлении"
         icon={<GraduationCap className="h-4 w-4" />}
       >
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_220px]">
+        <div>
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="font-display text-xl font-bold text-slate-900">
@@ -93,14 +92,14 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                   ))}
                 </ul>
                 {meta.portfolio && (
-                  <p className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">
+                  <p className="mt-3 border-l-2 border-sun-400 pl-3.5 text-sm text-slate-700">
                     <b className="text-slate-900">К выпуску соберёшь:</b> {meta.portfolio}
                   </p>
                 )}
               </div>
             )}
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50/60 p-3.5 text-sm text-slate-800">
+            <div className="flex items-start gap-2.5 rounded-lg bg-brand-50 p-3.5 text-sm text-slate-800">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
               <p>{faculty.reason}</p>
             </div>
@@ -124,17 +123,11 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             </p>
           </div>
 
-          <DirectionVisual
-            id={faculty.id}
-            code={faculty.code}
-            size="lg"
-            className="mx-auto"
-          />
         </div>
       </Card>
 
       {/* 2. Баланс 2 колонок: Навыки + Зарплата/Прогноз */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className={`grid gap-8 ${info.salary ? "lg:grid-cols-2" : ""}`}>
         <Card
           title="Что у вас уже получается"
           icon={<Layers className="h-4 w-4" />}
@@ -202,11 +195,12 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
           </div>
         </Card>
 
+        {info.salary && (
         <Card
           title="Зарплата и перспективы"
           icon={<Wallet className="h-4 w-4" />}
         >
-          {info.salary ? (
+          {info.salary && (
             <div className="min-w-0 space-y-4">
               {[
                 ["Начинающий", info.salary.salaryBeginner, "bg-brand-400"],
@@ -230,13 +224,9 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="text-sm leading-relaxed text-slate-600">
-              Подробнее о доходах и карьерном росте выпускников этого направления
-              расскажет куратор приёмной комиссии.
-            </p>
           )}
         </Card>
+        )}
       </div>
 
       {/* 3. Объединённый блок: Стек, места работы, преподаватели и материалы */}
@@ -255,7 +245,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                   {meta.places.map((p) => (
                     <li
                       key={p}
-                      className="rounded-lg bg-slate-900 px-3 py-1 text-xs font-medium text-white"
+                      className="rounded-md bg-ink px-3 py-1 text-xs font-medium text-white"
                     >
                       {p}
                     </li>
@@ -308,7 +298,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                     <li key={m.id}>
                       <Link
                         to={`/mentors/${m.id}`}
-                        className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5 transition-colors hover:border-brand-500 hover:bg-brand-50/40"
+                        className="flex items-center gap-3 rounded-lg border border-slate-300 bg-white p-2.5 transition-colors hover:border-brand-500 hover:bg-brand-50/40"
                       >
                         <img
                           src={m.image}
@@ -345,7 +335,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
             {info.path.steps.map((step, i) => (
               <li
                 key={step.id}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4"
+                className="rounded-lg border border-slate-300 bg-white p-4"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-600 font-display text-xs font-bold text-white">
