@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { Logo } from "~shared/ui/logo";
+import { ThemeToggle } from "~shared/ui/theme-toggle";
 import { ORGS, OrgId } from "~entities/tanda-config";
 
 const ICONS: Record<OrgId, typeof BookOpen> = {
@@ -11,9 +12,12 @@ const ICONS: Record<OrgId, typeof BookOpen> = {
 /** Первый экран теста: куда ученик хочет поступить. Две большие кнопки, ничего лишнего. */
 export const OrgPicker = ({ onPick }: { onPick: (id: OrgId) => void }) => (
   <div className="mx-auto flex min-h-[100dvh] max-w-4xl flex-col px-4 py-6 sm:px-6">
-    <Link to="/" aria-label="TANDA, на главную" className="self-start">
-      <Logo />
-    </Link>
+    <div className="flex items-center justify-between">
+      <Link to="/" aria-label="TANDA, на главную">
+        <Logo />
+      </Link>
+      <ThemeToggle />
+    </div>
     <div className="my-auto py-10">
     <h1 className="font-display text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
       Куда вы хотите поступить?

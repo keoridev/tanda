@@ -4,9 +4,9 @@
 @tailwind utilities;
 /* Простая чистая светлая палитра с натуральным зелёным акцентом */
 @theme {
-  --color-brand-50: #eef8f2;
-  --color-brand-100: #d6efe0;
-  --color-brand-200: #aee0c3;
+  --color-brand-50: #eaf6ee;
+  --color-brand-100: #d2ecdb;
+  --color-brand-200: #a9dbbb;
   --color-brand-400: #34b072;
   --color-brand-500: #139a5f;
   --color-brand-600: #0b7a4b;
@@ -15,12 +15,120 @@
   /* Солнце: жёлтый из кыргызского флага, только для маркера и главной кнопки */
   --color-sun-50: #fff8dc;
   --color-sun-400: #f4c430;
+  --color-sun-500: #e6b520;
   --color-sun-600: #b88a00;
   --color-ink: #0c3524;
-  --color-surface: #eef1ee;
+  /* Светлая тема целиком зелёная: и фон, и нейтральные серые чуть подкрашены зелёным */
+  --color-surface: #e6f0e9;
+  --color-slate-50: #f3f8f4;
+  --color-slate-100: #e4eee7;
+  --color-slate-200: #d0e0d5;
+  --color-slate-300: #b6cbbc;
+  --color-slate-400: #84a08f;
+  --color-slate-500: #52695c;
+  --color-slate-600: #3f5548;
+  --color-slate-700: #2e4237;
+  --color-slate-800: #1c3126;
+  --color-slate-900: #10241a;
+  --color-slate-950: #081a11;
+  --color-gray-50: #f3f8f4;
+  --color-gray-100: #e4eee7;
+  --color-gray-200: #d0e0d5;
+  --color-gray-300: #b6cbbc;
+  --color-gray-400: #84a08f;
+  --color-gray-500: #52695c;
+  --color-gray-600: #3f5548;
+  --color-gray-700: #2e4237;
+  --color-gray-800: #1c3126;
+  --color-gray-900: #10241a;
   --font-sans: "Fira Sans", system-ui, sans-serif;
   --font-display: "Geologica", "Fira Sans", sans-serif;
   --font-mono: "Geologica", "Fira Sans", sans-serif;
+}
+
+/* Тёмная тема: чёрно-белая, как в shadcn. Переопределяем те же переменные цвета,
+   поэтому все экраны переключаются без правки разметки. */
+.dark {
+  color-scheme: dark;
+  --color-surface: #0a0a0a;
+  --card-bg: #171717;
+  --color-ink: #262626;
+  --color-brand-50: #1f1f1f;
+  --color-brand-100: #d4d4d4;
+  --color-brand-200: #b8b8b8;
+  --color-brand-400: #a3a3a3;
+  --color-brand-500: #d4d4d4;
+  --color-brand-600: #fafafa;
+  --color-brand-700: #e5e5e5;
+  --color-brand-900: #fafafa;
+  --color-sun-50: #1f1f1f;
+  --color-sun-400: #fafafa;
+  --color-sun-500: #d4d4d4;
+  --color-sun-600: #a3a3a3;
+  --color-slate-50: #171717;
+  --color-slate-100: #1f1f1f;
+  --color-slate-200: #262626;
+  --color-slate-300: #333333;
+  --color-slate-400: #737373;
+  --color-slate-500: #a3a3a3;
+  --color-slate-600: #bdbdbd;
+  --color-slate-700: #d4d4d4;
+  --color-slate-800: #e5e5e5;
+  --color-slate-900: #fafafa;
+  --color-slate-950: #ffffff;
+  --color-gray-50: #171717;
+  --color-gray-100: #1f1f1f;
+  --color-gray-200: #262626;
+  --color-gray-300: #333333;
+  --color-gray-400: #737373;
+  --color-gray-500: #a3a3a3;
+  --color-gray-600: #bdbdbd;
+  --color-gray-700: #d4d4d4;
+  --color-gray-800: #e5e5e5;
+  --color-gray-900: #fafafa;
+  --color-amber-50: #1f1f1f;
+  --color-amber-800: #e5e5e5;
+  --color-rose-600: #f87171;
+}
+
+/* Карточки и поля: белые в светлой теме, графитовые в тёмной */
+.dark .bg-white {
+  background-color: var(--card-bg);
+}
+.dark [class*="bg-white/"] {
+  background-color: color-mix(in oklab, #0a0a0a 92%, transparent);
+}
+/* Главные кнопки в тёмной теме: белый фон и чёрный текст */
+.dark .bg-brand-600,
+.dark .bg-sun-400 {
+  color: #0a0a0a;
+}
+.dark .mark {
+  background: linear-gradient(transparent 62%, rgb(255 255 255 / 0.22) 62%);
+}
+
+/* Цвета графиков и логотипа через переменные */
+:root {
+  --chart-brand: #0b7a4b;
+  --chart-brand-light: #139a5f;
+  --chart-grid: #cdddd2;
+  --chart-tick: #1c3126;
+  --logo-bg: #0b7a4b;
+  --logo-fg: #ffffff;
+  --field-bg: #ffffff;
+  --field-bg-soft: #eaf3ed;
+  --field-border: #b6cbbc;
+}
+.dark {
+  --chart-brand: #fafafa;
+  --chart-brand-light: #d4d4d4;
+  --chart-grid: #333333;
+  --chart-tick: #e5e5e5;
+  --logo-bg: #fafafa;
+  --logo-fg: #0a0a0a;
+  --field-bg: #171717;
+  --field-bg-soft: #1f1f1f;
+  --field-border: #333333;
 }
 
 /* Аккуратное зелёное подчёркивание акцента */

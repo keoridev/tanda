@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Logo } from "~shared/ui/logo";
+import { ThemeToggle } from "~shared/ui/theme-toggle";
 
 export const HomeHeader = () => {
   return (
@@ -8,12 +9,15 @@ export const HomeHeader = () => {
         <Link to="/" aria-label="TANDA, на главную" className="shrink-0">
           <Logo />
         </Link>
+        <div className="flex items-center gap-2">
+        <ThemeToggle />
         <Link
           to="/test"
           className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
         >
           Пройти тест
         </Link>
+        </div>
       </div>
     </header>
   );

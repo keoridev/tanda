@@ -267,7 +267,7 @@ export const TandaResult: React.FC = () => {
             <button
               type="button"
               onClick={() => openDirection(best.faculty.id)}
-              className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-sun-400 px-6 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] sm:w-auto"
+              className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-sun-400 px-6 text-base font-bold text-ink transition-colors hover:bg-sun-500 sm:w-auto"
             >
               Что я получу
               <ArrowRight className="h-4 w-4" />

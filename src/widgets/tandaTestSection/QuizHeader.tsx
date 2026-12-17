@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ThemeToggle } from "~shared/ui/theme-toggle";
 
 interface QuizHeaderProps {
   currentQuestionIndex: number;
@@ -30,7 +31,7 @@ export const QuizHeader = ({
             </span>
           </div>
 
-          <span className="w-10" aria-hidden="true" />
+          <ThemeToggle />
         </div>
 
         <div

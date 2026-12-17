@@ -10,6 +10,15 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Geologica:wght@500;600;700;800&display=swap"
     />
+    <script>
+      // Тема выставляется до отрисовки, чтобы страница не мигала белым
+      try {
+        var t = localStorage.getItem("tanda_theme");
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
     <title>TANDA: выбери своё направление</title>
   </head>
   <body>

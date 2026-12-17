@@ -13,8 +13,8 @@ import {
   YAxis,
 } from "recharts";
 
-const BRAND = "#0B7A4B";
-const BRAND_LIGHT = "#139A5F";
+const BRAND = "var(--chart-brand)";
+const BRAND_LIGHT = "var(--chart-brand-light)";
 
 /** Подпись оси: длинные названия переносятся на две строки, чтобы не обрезаться */
 const AngleTick = ({
@@ -36,7 +36,7 @@ const AngleTick = ({
       : raw.split(" ");
   const anchor = (x ?? 0) > (cx ?? 0) + 4 ? "start" : (x ?? 0) < (cx ?? 0) - 4 ? "end" : "middle";
   return (
-    <text x={x} y={y} textAnchor={anchor} fill="#334155" fontSize={11} fontWeight={600}>
+    <text x={x} y={y} textAnchor={anchor} style={{ fill: "var(--chart-tick)" }} fontSize={11} fontWeight={600}>
       {words.map((w, i) => (
         <tspan key={i} x={x} dy={i === 0 ? (words.length > 1 ? -6 : 4) : 14}>
           {w}
@@ -60,7 +60,7 @@ export const SkillRadar = ({
             <stop offset="100%" stopColor={BRAND} stopOpacity={0.28} />
           </radialGradient>
         </defs>
-        <PolarGrid stroke="#E2E8F0" strokeDasharray="3 3" />
+        <PolarGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
         <PolarRadiusAxis
           angle={90}
           domain={[0, 100]}
@@ -76,8 +76,8 @@ export const SkillRadar = ({
           stroke={BRAND}
           strokeWidth={2}
           fill="url(#skillRadarFill)"
-          dot={{ r: 3.5, fill: BRAND, stroke: "#FFFFFF", strokeWidth: 2 }}
-          activeDot={{ r: 5.5, fill: "#166534", stroke: "#FFFFFF", strokeWidth: 2 }}
+          dot={{ r: 3.5, fill: BRAND, stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
+          activeDot={{ r: 5.5, fill: "#166534", stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
         />
         <Tooltip
           contentStyle={{

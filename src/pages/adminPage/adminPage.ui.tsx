@@ -27,6 +27,7 @@ import { MatrixSimulatorTab } from "./ui/MatrixSimulatorTab";
 import { SkillsTab } from "./ui/SkillsTab";
 import { SettingsTab } from "./ui/SettingsTab";
 import { LogoMark } from "~shared/ui/logo";
+import { ThemeToggle } from "~shared/ui/theme-toggle";
 const sideLink =
   "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-100";
 
@@ -122,14 +123,17 @@ export const AdminPage: React.FC = () => {
           <LogoMark className="h-9 w-9" />
           Админка
         </span>
-        <button
-          type="button"
-          onClick={() => setMenuOpen(false)}
-          aria-label="Закрыть меню"
-          className="cursor-pointer rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Закрыть меню"
+            className="cursor-pointer rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <div className="px-5 pb-4">
@@ -199,6 +203,7 @@ export const AdminPage: React.FC = () => {
         <button type="button" onClick={exit} className={sideLink}>
           <LogOut className="h-4 w-4" /> Выйти
         </button>
+
       </div>
     </div>
   );

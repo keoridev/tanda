@@ -18,6 +18,7 @@ import {
   useTandaConfigStore,
 } from "~entities/tanda-config";
 import { Logo } from "~shared/ui/logo";
+import { ThemeToggle } from "~shared/ui/theme-toggle";
 
 interface AuthFormProps {
   testResults?: Record<string, number> | null;
@@ -171,7 +172,8 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-surface px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-10">
+    <div className="relative min-h-[100dvh] bg-surface px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-10">
+      <ThemeToggle className="absolute right-3 top-3 z-10 sm:right-6 sm:top-5" />
       <div className="mx-auto grid max-w-4xl overflow-hidden rounded-xl border border-slate-300 bg-white md:grid-cols-2">
         <div className="flex flex-col gap-3 bg-ink px-5 py-4 text-white sm:gap-6 sm:p-10">
           <Link to="/" aria-label="TANDA, на главную">
@@ -246,15 +248,16 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
               width: "100%",
               height: "48px",
               borderRadius: 8,
-              border: "1px solid #cbd5e1",
-              background: "#fff",
+              border: "1px solid var(--field-border)",
+              background: "var(--field-bg)",
+              color: "inherit",
               fontSize: 16,
             }}
             buttonStyle={{
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--field-border)",
               borderRight: "none",
               borderRadius: "8px 0 0 8px",
-              background: "#f1f5f4",
+              background: "var(--field-bg-soft)",
             }}
             countryCodeEditable={false}
             onEnterKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) =>

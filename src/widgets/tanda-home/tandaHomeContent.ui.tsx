@@ -73,7 +73,7 @@ export const HomeContent: React.FC = () => {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               to="/test"
-              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-lg bg-sun-400 px-7 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:w-auto"
+              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-lg bg-sun-400 px-7 text-base font-bold text-ink transition-colors hover:bg-sun-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:w-auto"
             >
               Начать тест
               <ArrowRight className="h-4 w-4" />
@@ -228,7 +228,7 @@ export const HomeContent: React.FC = () => {
           </p>
           <Link
             to="/test"
-            className="mt-8 inline-flex h-13 items-center gap-2 rounded-lg bg-sun-400 px-8 text-base font-bold text-ink transition-colors hover:bg-[#e6b520] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+            className="mt-8 inline-flex h-13 items-center gap-2 rounded-lg bg-sun-400 px-8 text-base font-bold text-ink transition-colors hover:bg-sun-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
           >
             Начать тест
             <ArrowRight className="h-4 w-4" />
