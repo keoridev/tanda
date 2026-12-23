@@ -42,6 +42,9 @@ const Card = ({
   </details>
 );
 
+/** Отметка, что ученик ушёл к преподавателю из подробностей */
+export const BACK_KEY = "tanda_result_back";
+
 const som = (n: number) => `${n.toLocaleString("ru-RU")} сом`;
 
 export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
@@ -295,6 +298,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
                     <li key={m.id}>
                       <Link
                         to={`/mentors/${m.id}`}
+                        onClick={() => sessionStorage.setItem(BACK_KEY, "1")}
                         className="flex items-center gap-3 rounded-lg border border-slate-300 bg-white p-2.5 transition-colors hover:border-brand-500 hover:bg-brand-50/40"
                       >
                         <img

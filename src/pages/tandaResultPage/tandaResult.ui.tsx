@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Compass, RotateCcw } from "lucide-react";
 import {
   calculateFacultyMatches,
@@ -8,7 +8,7 @@ import {
   useTandaConfigStore,
 } from "~entities/tanda-config";
 import { ScrollTop } from "~shared/lib/react-router/scroll-top";
-import { DirectionDetails } from "./ui/DirectionDetails";
+import { BACK_KEY, DirectionDetails } from "./ui/DirectionDetails";
 import { SkillRadar } from "./ui/charts";
 import { PullChart } from "./ui/DirectionBoard";
 
@@ -31,7 +31,7 @@ const Block = ({
   <section
     id={id}
     ref={refEl}
-    className="scroll-mt-32 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
+    className="scroll-mt-32 sm:scroll-mt-36 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
   >
     <div className="mb-6 flex items-start justify-between gap-4">
       <div>
@@ -45,6 +45,38 @@ const Block = ({
     {children}
   </section>
 );
+
+const SECTIONS = [
+  { id: "skills", label: "Навыки" },
+  { id: "top", label: "Лучшее" },
+  { id: "chart", label: "Все", rest: " направления" },
+  { id: "details", label: "Подробнее" },
+];
+
+/** Раздел, который сейчас под меню */
+const useActiveSection = () => {
+  const [active, setActive] = useState(SECTIONS[0].id);
+  useEffect(() => {
+    const update = () => {
+      const atEnd =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
+      const passed = SECTIONS.filter(({ id }) => {
+        const el = document.getElementById(id);
+        return el && el.getBoundingClientRect().top <= 180;
+      });
+      const list = atEnd ? SECTIONS : passed;
+      setActive(list[list.length - 1]?.id ?? SECTIONS[0].id);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return active;
+};
+
+/** Разница в процентах, при которой направления подходят почти одинаково */
+const CLOSE_GAP = 2;
 
 const readSavedResults = (): Record<string, number> | null => {
   try {
@@ -72,7 +104,12 @@ export const TandaResult: React.FC = () => {
     if (resultOrg && wrongOrg) setOrg(resultOrg);
   }, [resultOrg, wrongOrg, setOrg]);
 
-  const [selected, setSelected] = useState<string | null>(null);
+  // выбранное направление в адресе: не теряется после «Назад» и обновления страницы
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("d");
+  const setSelected = (id: string) => setParams({ d: id }, { replace: true });
+  const activeSection = useActiveSection();
+  const chipsRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLElement>(null);
 
   const results: Record<string, number> | null = useMemo(() => {
@@ -104,6 +141,22 @@ export const TandaResult: React.FC = () => {
         : [],
     [faculties, skills, questions, results, skillRows],
   );
+
+  // выбранный код держим на виду в прокручиваемом ряду
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!row || !chip) return;
+    const shift = chip.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollBy({ left: shift - (row.clientWidth - chip.offsetWidth) / 2 });
+  }, [selected, matches]);
+
+  // вернулись со страницы преподавателя: туда же, откуда ушли
+  useEffect(() => {
+    if (!sessionStorage.getItem(BACK_KEY)) return;
+    sessionStorage.removeItem(BACK_KEY);
+    detailsRef.current?.scrollIntoView();
+  }, []);
 
   // старый результат остаётся, пока новый тест не пройден до конца
   const handleRetake = () => navigate("/test");
@@ -152,12 +205,9 @@ export const TandaResult: React.FC = () => {
     );
   };
 
-  const nav = [
-    ["#skills", "Навыки"],
-    ["#top", "Вам подходит"],
-    ["#chart", "Все направления"],
-    ["#details", "Подробнее"],
-  ];
+  const close = matches
+    .slice(1, 3)
+    .filter((m) => best.matchPercent - m.matchPercent <= CLOSE_GAP);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-2 sm:px-6">
@@ -165,21 +215,30 @@ export const TandaResult: React.FC = () => {
 
       <nav
         aria-label="Разделы результата"
-        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-2 overflow-x-auto border-b border-slate-300 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
+        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-1.5 border-b border-slate-300 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
       >
-        {nav.map(([href, label]) => (
-          <a
-            key={href}
-            href={href}
-            className="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700"
-          >
-            {label}
-          </a>
-        ))}
+        {SECTIONS.map(({ id, label, rest }) => {
+          const on = id === activeSection;
+          return (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={on ? "true" : undefined}
+              className={`inline-flex h-10 flex-1 items-center justify-center whitespace-pre rounded-lg border px-1 text-[13px] font-medium transition-colors sm:flex-none sm:px-3.5 sm:text-sm ${
+                on
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700"
+              }`}
+            >
+              {label}
+              {rest && <span className="hidden sm:inline">{rest}</span>}
+            </a>
+          );
+        })}
         <button
           type="button"
           onClick={handleRetake}
-          className="ml-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500"
+          className="ml-auto hidden h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500 sm:inline-flex"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Пройти заново
@@ -201,6 +260,24 @@ export const TandaResult: React.FC = () => {
             Почему?
           </a>
         </p>
+        {close.length > 0 && (
+          <div className="mt-2 text-sm text-slate-700">
+            Почти наравне:
+            <ul>
+              {close.map((m) => (
+                <li key={m.faculty.id}>
+                  <button
+                    type="button"
+                    onClick={() => openDirection(m.faculty.id)}
+                    className="cursor-pointer py-1 text-left font-medium text-brand-700 underline underline-offset-4"
+                  >
+                    {m.faculty.name}, {m.matchPercent}%
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </header>
 
       {/* Блок 1: радар навыков, первый блок после ответа */}
@@ -245,7 +322,7 @@ export const TandaResult: React.FC = () => {
       {/* Блок 2: лучшее направление */}
       <section
         id="top"
-        className="scroll-mt-32 rounded-xl bg-ink px-5 py-8 text-white sm:px-8 sm:py-10"
+        className="scroll-mt-32 sm:scroll-mt-36 rounded-xl bg-ink px-5 py-8 text-white sm:px-8 sm:py-10"
       >
         <h2 className="font-display text-xl font-bold sm:text-2xl">
           Какое направление вам подходит больше всего
@@ -315,7 +392,7 @@ export const TandaResult: React.FC = () => {
           </span>
         }
       >
-        <div className="-mx-5 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div ref={chipsRef} className="-mx-5 flex flex-nowrap gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {matches.map((m) => {
             const on = m.faculty.id === current.faculty.id;
             return (

@@ -14,12 +14,14 @@ export const PullChart = ({
   selectedId?: string;
   onSelect: (id: string) => void;
 }) => {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(
+    () => matches.findIndex((m) => m.faculty.id === selectedId) >= SHORT,
+  );
   const rows = all ? matches : matches.slice(0, SHORT);
   return (
   <section
     id="chart"
-    className="scroll-mt-32 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
+    className="scroll-mt-32 sm:scroll-mt-36 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
   >
     <h2 className="font-display text-xl font-bold text-gray-900 sm:text-2xl">
       Как подходят все направления
