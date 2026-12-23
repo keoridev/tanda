@@ -11,7 +11,7 @@ export const QuestionCard = ({
 }: QuestionCardProps) => {
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold leading-tight text-slate-900 sm:text-4xl">
+      <h1 className="font-display text-[1.75rem] font-bold leading-[1.15] text-slate-900 sm:text-5xl">
         {question}
       </h1>
       {hint && (

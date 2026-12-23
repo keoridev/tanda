@@ -101,9 +101,9 @@ const QuizInner = ({ onChangeOrg }: { onChangeOrg: () => void }) => {
     if (isTestFinished) {
       const combined = { ...results, ...resultsById };
       if (showLeadForm) {
-        navigate("/login", { state: { quizResults: combined } });
+        navigate("/login", { state: { quizResults: combined }, viewTransition: true });
       } else {
-        navigate("/result", { state: { quizResults: combined } });
+        navigate("/result", { state: { quizResults: combined }, viewTransition: true });
       }
     }
   }, [isTestFinished, showLeadForm, results, resultsById, navigate]);
@@ -146,7 +146,7 @@ const QuizInner = ({ onChangeOrg }: { onChangeOrg: () => void }) => {
         totalQuestions={totalQuestions}
       />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-5 sm:px-6 sm:py-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentQuestion.id}

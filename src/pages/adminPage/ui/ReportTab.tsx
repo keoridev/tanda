@@ -1,10 +1,3 @@
-import {
-  GraduationCap,
-  LucideIcon,
-  MapPin,
-  School,
-  Users,
-} from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Application,
@@ -19,6 +12,7 @@ import {
   topSchools,
 } from "~entities/crm";
 import { useTandaConfigStore } from "~entities/tanda-config";
+import { CountUp } from "~shared/ui/motion";
 import { Field } from "./kit";
 import { BarList, DaysChart } from "./ReportCharts";
 import { dangerBtn, inputCls, secondaryBtn } from "./styles";
@@ -149,13 +143,13 @@ export const ReportTab: React.FC = () => {
       ]),
     );
 
-  const totals: [string, number, LucideIcon, string][] = [
-    ["Преподавателей проводили", report.totals.teachers, Users, "bg-brand-50"],
-    ["Мастер-классов", report.totals.classes, School, "bg-brand-50"],
-    ["Учеников привели", report.totals.students, GraduationCap, "bg-brand-50"],
-    ["Школ", report.totals.schools, MapPin, "bg-brand-50"],
+  const totals: [string, number][] = [
+    ["Преподавателей проводили", report.totals.teachers],
+    ["Мастер-классов", report.totals.classes],
+    ["Учеников привели", report.totals.students],
+    ["Школ", report.totals.schools],
   ];
-  const card = "rounded-xl border border-slate-200 bg-white p-5";
+  const card = "bg-white p-4 sm:p-6";
 
   return (
     <div className="space-y-8">
@@ -188,20 +182,17 @@ export const ReportTab: React.FC = () => {
       )}
 
       <section>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {totals.map(([label, value, Icon, bg]) => (
-            <div key={label} className={`flex items-center gap-3 rounded-xl p-4 ${bg}`}>
-              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">
-                <Icon className="h-5 w-5 text-brand-600" />
-              </span>
-              <div className="flex flex-col-reverse">
-                <dt className="text-xs text-slate-600">{label}</dt>
-                <dd className="text-2xl font-bold text-slate-900">{value}</dd>
-              </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+          {totals.map(([label, value]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-slate-600">{label}</dt>
+              <dd className="font-display text-4xl font-bold text-slate-900 sm:text-5xl">
+                <CountUp value={value} />
+              </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-4 max-w-3xl text-sm text-slate-600">
           Мастер-класс = преподаватель + школа + день. Один телефон считается
           одним учеником. Без мастер-класса пришло:{" "}
           {report.totals.selfStudents}.
@@ -263,7 +254,7 @@ export const ReportTab: React.FC = () => {
                 <span className="block text-xs text-slate-500">
                   {[direction(r.teacher.directionId)?.code, ...r.schools]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </span>
               </td>
               <td className={num}>{r.classes}</td>
@@ -325,21 +316,17 @@ export const ReportTab: React.FC = () => {
               >
                 <div className="min-w-0 text-sm">
                   <p className="text-slate-900">
-                    {a.name} · {a.phone}
+                    {a.name}, {a.phone}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {localDay(a.createdAt)} · {a.school} · учитель:{" "}
+                    {localDay(a.createdAt)}, {a.school}, учитель:{" "}
                     {teacherName(a.teacherId)}
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="rounded-md bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">
-                      {direction(a.directionId)?.name ?? "направление удалено"} · {a.matchPercent}%
-                    </span>
-                    {a.topSkills.map((skill) => (
-                      <span key={skill} className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
-                        {skill}
-                      </span>
-                    ))}
+                  <p className="mt-1 text-slate-800">
+                    {direction(a.directionId)?.name ?? "направление удалено"}, {a.matchPercent}%
+                    {a.topSkills.length > 0 && (
+                      <span className="text-slate-600">. Сильное: {a.topSkills.join(", ")}</span>
+                    )}
                   </p>
                 </div>
                 <button

@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { BrowserRouter } from "./router";
 import {
   StyledEngineProvider,
@@ -19,7 +20,9 @@ function App() {
       <TanStackQueryClientProvider client={queryClient}>
         <StyledEngineProvider injectFirst>
           <ThemeProvider theme={theme}>
-            <BrowserRouter />
+            <MotionConfig reducedMotion="user">
+              <BrowserRouter />
+            </MotionConfig>
           </ThemeProvider>
         </StyledEngineProvider>
       </TanStackQueryClientProvider>

@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Meter } from "~shared/ui/motion";
 import { CHART_TOOLTIP } from "~shared/ui/chart-tooltip";
 import { Application, localDay } from "~entities/crm";
 
@@ -40,7 +41,7 @@ export const DaysChart = ({ applications }: { applications: Application[] }) => 
           <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--chart-tick)" }} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--chart-tick)" }} />
           <Tooltip formatter={(v) => [v, "Учеников"]} contentStyle={CHART_TOOLTIP} itemStyle={{ color: "var(--chart-tick)" }} cursor={{ fill: "var(--field-bg-soft)" }} />
-          <Bar dataKey="count" fill="var(--chart-brand)" radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Bar dataKey="count" fill="var(--chart-brand)" maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -64,23 +65,23 @@ export const BarList = ({
   const max = Math.max(...visible.map((r) => r.value));
   return (
     <ul className="space-y-3">
-      {visible.map((r) => (
+      {visible.map((r, i) => (
         <li key={r.label + (r.hint ?? "")}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate text-slate-800">
               {r.label}
-              {r.hint && <span className="text-xs text-slate-500"> · {r.hint}</span>}
+              {r.hint && <span className="text-xs text-slate-500">, {r.hint}</span>}
             </span>
             <span className="shrink-0 font-semibold tabular-nums text-slate-900">
               {r.value}
             </span>
           </div>
-          <div className="h-2 rounded-full bg-slate-100">
-            <div
-              className={`h-full rounded-full ${tone === "brand" ? "bg-brand-600" : "bg-sun-400"}`}
-              style={{ width: `${(r.value / max) * 100}%` }}
-            />
-          </div>
+          <Meter
+            value={(r.value / max) * 100}
+            delay={Math.min(i, 8) * 0.05}
+            fill={tone === "brand" ? "bg-brand-600" : "bg-sun-400"}
+            className="h-2.5"
+          />
         </li>
       ))}
     </ul>

@@ -100,7 +100,7 @@
   background-color: color-mix(in oklab, #0a0a0a 92%, transparent);
 }
 /* Главные кнопки в тёмной теме: белый фон и чёрный текст */
-.dark .bg-brand-600,
+.dark .bg-brand-600:not(:disabled),
 .dark .bg-sun-400 {
   color: #0a0a0a;
 }
@@ -265,34 +265,39 @@
   }
 }
 
-
-@keyframes blob {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(30px, -50px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
+/* Кружок бланка закрашивается от центра */
+@keyframes ink {
+  from {
+    transform: scale(0);
   }
 }
 
-.animate-blob {
-  animation: blob 7s infinite;
+/* Раскрывающиеся списки открываются плавно (где браузер это умеет) */
+:root {
+  interpolate-size: allow-keywords;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 0.32s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
 }
 
-.animation-delay-2000 {
-  animation-delay: 2s;
+/* Переход между страницами и сменой темы */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
 }
-
-.animation-delay-4000 {
-  animation-delay: 4s;
-}
-
-.perspective-1000 {
-  perspective: 1000px;
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

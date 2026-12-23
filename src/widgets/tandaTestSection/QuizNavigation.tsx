@@ -18,12 +18,12 @@ export const QuizNavigation = ({
   const isLast = currentQuestionIndex === totalQuestions - 1;
 
   return (
-    <div className="sticky bottom-0 z-20 border-t border-slate-200/90 bg-white/95 backdrop-blur-md pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 pt-3 sm:px-6">
+    <div className="sticky bottom-0 z-20 bg-surface pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-3 sm:px-6">
         <button
           type="button"
           onClick={onPrevious}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 font-semibold text-slate-700 transition-colors hover:bg-slate-200"
         >
           <span>{currentQuestionIndex === 0 ? "Сменить выбор" : "Назад"}</span>
         </button>
@@ -32,7 +32,7 @@ export const QuizNavigation = ({
           type="button"
           onClick={onNext}
           disabled={!selectedOption || isSubmitting}
-          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
+          className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
         >
           <span>{isLast ? "Показать результат" : "Далее"}</span>
         </button>

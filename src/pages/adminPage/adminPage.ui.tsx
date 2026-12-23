@@ -1,17 +1,5 @@
-import {
-  BarChart3,
-  CircleHelp,
-  ExternalLink,
-  GraduationCap,
-  LogOut,
-  Menu,
-  Play,
-  Puzzle,
-  Scale,
-  Settings,
-  Users,
-  X,
-} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ORGS, useTandaConfigStore } from "~entities/tanda-config";
@@ -26,6 +14,7 @@ import { FacultiesTab } from "./ui/FacultiesTab";
 import { MatrixSimulatorTab } from "./ui/MatrixSimulatorTab";
 import { SkillsTab } from "./ui/SkillsTab";
 import { SettingsTab } from "./ui/SettingsTab";
+import { EASE } from "~shared/ui/motion";
 import { LogoMark } from "~shared/ui/logo";
 import { ThemeToggle } from "~shared/ui/theme-toggle";
 const sideLink =
@@ -44,7 +33,6 @@ interface AdminTab {
   id: AdminTabId;
   label: string;
   short: string;
-  icon: React.ElementType;
   hint: string;
 }
 
@@ -53,23 +41,23 @@ const GROUPS: { title: string; tabs: AdminTab[] }[] = [
   {
     title: "Работа с учениками",
     tabs: [
-      { id: "report", label: "Отчёт", short: "Сколько учеников пришло", icon: BarChart3, hint: "Сколько мастер-классов провёл каждый преподаватель, сколько учеников и из каких школ. Выберите период и скачайте таблицу для Excel." },
-      { id: "teachers", label: "Преподаватели", short: "Список и QR-коды", icon: Users, hint: "Добавьте преподавателя, впишите школу перед выездом и покажите ученикам QR-код: преподаватель и школа подставятся в форму сами." },
+      { id: "report", label: "Отчёт", short: "Сколько учеников пришло", hint: "Сколько мастер-классов провёл каждый преподаватель, сколько учеников и из каких школ. Выберите период и скачайте таблицу для Excel." },
+      { id: "teachers", label: "Преподаватели", short: "Список и QR-коды", hint: "Добавьте преподавателя, впишите школу перед выездом и покажите ученикам QR-код: преподаватель и школа подставятся в форму сами." },
     ],
   },
   {
     title: "Что видит ученик",
     tabs: [
-      { id: "questions", label: "Вопросы", short: "Вопросы и ответы теста", icon: CircleHelp, hint: "Вопросы теста и варианты ответов. Каждый ответ добавляет баллы к навыкам." },
-      { id: "faculties", label: "Направления", short: "Описание и профессии", icon: GraduationCap, hint: "Описание, профессии, срок обучения и картинка каждого направления: это видят ученики." },
-      { id: "skills", label: "Навыки", short: "Названия и цвета", icon: Puzzle, hint: "Названия и цвета навыков, которые показываются ученику в результате." },
-      { id: "matrix", label: "Веса", short: "Как считается процент", icon: Scale, hint: "Какие навыки важны для каждого направления. От этого зависит процент совпадения." },
+      { id: "questions", label: "Вопросы", short: "Вопросы и ответы теста", hint: "Вопросы теста и варианты ответов. Каждый ответ добавляет баллы к навыкам." },
+      { id: "faculties", label: "Направления", short: "Описание и профессии", hint: "Описание, профессии, срок обучения и картинка каждого направления: это видят ученики." },
+      { id: "skills", label: "Навыки", short: "Названия и цвета", hint: "Названия и цвета навыков, которые показываются ученику в результате." },
+      { id: "matrix", label: "Веса", short: "Как считается процент", hint: "Какие навыки важны для каждого направления. От этого зависит процент совпадения." },
     ],
   },
   {
     title: "Система",
     tabs: [
-      { id: "settings", label: "Настройки", short: "Копия и сброс", icon: Settings, hint: "Резервная копия настроек и сброс к исходным." },
+      { id: "settings", label: "Настройки", short: "Копия и сброс", hint: "Резервная копия настроек и сброс к исходным." },
     ],
   },
 ];
@@ -176,10 +164,17 @@ export const AdminPage: React.FC = () => {
                         window.scrollTo({ top: 0 });
                       }}
                       className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
-                        on ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:bg-slate-100"
+                        on ? "text-slate-900" : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
-                      <tab.icon aria-hidden="true" className={`h-5 w-5 shrink-0 ${on ? "text-brand-600" : "text-slate-500"}`} />
+                      <span
+                        aria-hidden="true"
+                        className={`relative mt-0.5 h-4 w-4 shrink-0 self-start rounded-full border-2 ${on ? "border-slate-900" : "border-slate-400"}`}
+                      >
+                        <span
+                          className={`absolute -inset-[2.5px] rounded-full bg-slate-900 transition-transform duration-200 motion-reduce:transition-none ${on ? "scale-100" : "scale-0"}`}
+                        />
+                      </span>
                       <span className="min-w-0">
                         <span className={`block text-sm ${on ? "font-bold" : "font-semibold"}`}>{tab.label}</span>
                         <span className="block truncate text-xs text-slate-500">{tab.short}</span>
@@ -195,13 +190,13 @@ export const AdminPage: React.FC = () => {
 
       <div className="space-y-0.5 border-t border-slate-200 px-3 py-3">
         <button type="button" onClick={() => navigate("/test")} className={sideLink}>
-          <Play className="h-4 w-4" /> Пройти тест как ученик
+          Пройти тест как ученик
         </button>
         <button type="button" onClick={() => navigate("/")} className={sideLink}>
-          <ExternalLink className="h-4 w-4" /> Открыть сайт
+          Открыть сайт
         </button>
         <button type="button" onClick={exit} className={sideLink}>
-          <LogOut className="h-4 w-4" /> Выйти
+          Выйти
         </button>
 
       </div>
@@ -228,29 +223,42 @@ export const AdminPage: React.FC = () => {
         <span className="font-display font-bold text-slate-900">{currentTab.label}</span>
         <span className="ml-auto text-sm text-slate-600">{orgInfo?.name}</span>
       </header>
+      <AnimatePresence>
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <button
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             type="button"
             aria-label="Закрыть меню"
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 cursor-default bg-ink/50"
           />
-          <aside className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-white shadow-xl">{sidebar}</aside>
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-white"
+          >
+            {sidebar}
+          </motion.aside>
         </div>
       )}
+      </AnimatePresence>
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
         <div className="mx-auto max-w-5xl">
         <div className="mb-6">
           <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">{currentTab.label}</h1>
           <p className="mt-1 max-w-3xl text-slate-600">{currentTab.hint}</p>
-          <p className="mt-3 inline-block rounded-md bg-brand-50 px-3 py-1 text-sm text-brand-700">
+          <p className="mt-2 text-slate-600">
             Вы редактируете: <b>{orgInfo?.name}</b>, {orgInfo?.kind.toLowerCase()}
           </p>
         </div>
         {!isRemote && (activeTab === "report" || activeTab === "teachers") && (
-          <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="mb-6 bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Общая база не подключена: преподаватели и ученики видны только на
             этом компьютере. Как подключить: файл SUPABASE.md.
           </p>

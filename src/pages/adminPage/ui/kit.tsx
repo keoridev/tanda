@@ -1,5 +1,7 @@
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { EASE } from "~shared/ui/motion";
 
 export const Field: React.FC<{ label: string; children: React.ReactNode }> = ({
   label,
@@ -45,6 +47,18 @@ export const Row: React.FC<RowProps> = ({
         className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       />
     </button>
-    {open && <div className="space-y-4 pb-6 pt-1">{children}</div>}
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.28, ease: EASE }}
+          className="overflow-hidden"
+        >
+          <div className="space-y-4 px-0.5 pb-6 pt-1">{children}</div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   </div>
 );

@@ -66,7 +66,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
 
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-[1104px] mx-auto">
         {/* Breadcrumb */}
         <div className="mb-6">
           <nav className="text-sm font-medium text-slate-500 flex items-center gap-2">

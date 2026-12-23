@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
 const KEY = "tanda_theme";
@@ -35,11 +36,16 @@ export const ThemeToggle = ({ className = "" }: { className?: string }) => {
         } catch {
           /* не страшно: тема просто не запомнится */
         }
-        setTheme(next);
+        const change = () => {
+          apply(next);
+          flushSync(() => setTheme(next));
+        };
+        if (document.startViewTransition) document.startViewTransition(change);
+        else change();
       }}
       aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
       title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${className}`}
     >
       {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>

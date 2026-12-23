@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { useTandaConfigStore } from "~entities/tanda-config";
 import { Bubble } from "~shared/ui/bubble";
+import { EASE } from "~shared/ui/motion";
+import { AnswerSheet } from "./AnswerSheet";
 
 const minutesWord = (n: number) =>
   n % 10 === 1 && n % 100 !== 11
@@ -19,54 +22,60 @@ const FirstQuestion = () => {
   if (!question) return null;
 
   const scores = picked === null ? null : question.options[picked].scores;
-  const changes = scores
-    ? skills
-        .map((s) => ({ name: s.name, value: Number(scores[s.id] || 0) }))
-        .filter((s) => s.value !== 0)
-        .sort((a, b) => b.value - a.value)
-    : [];
+  const top = Math.max(
+    1,
+    ...question.options.flatMap((o) => skills.map((s) => Math.abs(Number(o.scores[s.id] || 0)))),
+  );
 
   return (
-    <div className="bg-white px-5 py-6 sm:px-8 sm:py-8">
-      <h2 className="font-display text-xl font-semibold leading-snug text-slate-900">
-        {question.text}
-      </h2>
-      <div role="radiogroup" aria-label={question.text} className="mt-4">
-        {question.options.map((o, i) => (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={picked === i}
-            onClick={() => setPicked(i)}
-            className="group flex w-full cursor-pointer items-center gap-4 py-2.5 text-left leading-snug text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-          >
-            <Bubble index={i} filled={picked === i} />
-            {o.text}
-          </button>
-        ))}
+    <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-24 lg:py-28">
+      <div>
+        <h2 className="max-w-xl font-display text-2xl font-bold leading-tight text-slate-900 sm:text-4xl">
+          {question.text}
+        </h2>
+        <div role="radiogroup" aria-label={question.text} className="mt-6">
+          {question.options.map((o, i) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={picked === i}
+              onClick={() => setPicked(i)}
+              className="group flex w-full cursor-pointer items-center gap-4 py-3 text-left text-lg leading-snug text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <Bubble index={i} filled={picked === i} />
+              {o.text}
+            </button>
+          ))}
+        </div>
       </div>
-      <div aria-live="polite" className="mt-4 min-h-32 text-sm text-slate-600">
-        {changes.length === 0 ? (
-          <p>Закрасьте кружок и посмотрите, какие навыки добавит ответ.</p>
-        ) : (
-          <table className="w-full max-w-xs">
-            <tbody>
-              {changes.map((c) => (
-                <tr key={c.name}>
-                  <th scope="row" className="py-1 text-left font-normal text-slate-800">
-                    {c.name}
-                  </th>
-                  <td className="py-1 text-right font-display font-semibold tabular-nums text-slate-900">
-                    {c.value > 0 ? `+${c.value}` : `−${-c.value}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <div className="self-end">
+        <p className="mb-5 text-slate-600">
+          {scores ? "Вот что добавит этот ответ:" : "Закрасьте кружок, и шкалы сдвинутся."}
+        </p>
+        <ul aria-live="polite" className="space-y-3">
+          {skills.map((s) => {
+            const value = Number(scores?.[s.id] || 0);
+            return (
+              <li key={s.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+                <span className="text-slate-900">{s.name}</span>
+                <span className="font-display font-semibold tabular-nums text-slate-900">
+                  {value > 0 ? `+${value}` : value < 0 ? `−${-value}` : "0"}
+                </span>
+                <span aria-hidden="true" className="relative col-span-2 h-2 overflow-hidden bg-slate-200">
+                  <motion.span
+                    className={`absolute inset-0 origin-left ${value < 0 ? "bg-slate-400" : "bg-brand-600"}`}
+                    initial={false}
+                    animate={{ scaleX: Math.abs(value) / top }}
+                    transition={{ duration: 0.5, ease: EASE }}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -80,41 +89,43 @@ export const HomeContent: React.FC = () => {
   const hasSavedResult = Boolean(localStorage.getItem("quizResults"));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <section className="grid gap-10 pb-16 pt-10 lg:grid-cols-2 lg:items-start lg:gap-20 lg:pb-24 lg:pt-20">
-        <div>
-          <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-6xl">
-            Куда поступать после школы?
-          </h1>
-          <p className="mt-5 max-w-[32rem] text-lg leading-relaxed text-slate-700">
+    <div className="pb-10">
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 lg:pt-16">
+        <h1 className="font-display text-[2.75rem] font-extrabold leading-none tracking-tight text-slate-900 sm:text-7xl lg:text-[6.5rem]">
+          Куда поступать после школы?
+        </h1>
+        <div className="mt-7 grid gap-7 lg:mt-10 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-24">
+          <p className="max-w-xl text-lg leading-relaxed text-slate-700 sm:text-xl">
             Ответьте на {enabled.length} вопросов про обычные ситуации. Через {minutes}{" "}
             {minutesWord(minutes)} узнаете, какое из {active.length} направлений вам ближе.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link
               to="/test"
-              className="inline-flex h-13 w-full items-center justify-center rounded-lg bg-sun-400 px-8 text-base font-bold text-ink transition-colors hover:bg-sun-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:w-auto"
+              viewTransition
+              className="inline-flex h-14 w-full items-center justify-center rounded-full bg-sun-400 px-10 text-lg font-bold text-ink transition-[background-color,transform] hover:bg-sun-500 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:w-auto"
             >
               Начать тест
             </Link>
             {hasSavedResult && (
               <Link
                 to="/result"
+                viewTransition
                 className="py-2 font-medium text-brand-700 underline underline-offset-4"
               >
                 Мой прошлый результат
               </Link>
             )}
           </div>
-          <p className="mt-6 max-w-[32rem] text-sm leading-relaxed text-slate-600">
-            В конце попросим имя, телефон и школу. Их получат сотрудники Comtehno или МУИТ.
-          </p>
         </div>
-        <FirstQuestion />
       </section>
 
-      <section>
-        <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+      <AnswerSheet count={enabled.length} />
+
+      <FirstQuestion />
+
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-4xl">
           Направления
         </h2>
         <ul className="mt-6 border-b border-slate-300">
@@ -143,8 +154,11 @@ export const HomeContent: React.FC = () => {
         </ul>
       </section>
 
-      <footer className="mt-20 flex flex-wrap items-baseline justify-between gap-3 text-sm text-slate-600">
-        <p>«Танда» по-кыргызски значит «выбери».</p>
+      <footer className="mx-auto mt-20 flex max-w-6xl flex-wrap items-baseline justify-between gap-x-10 gap-y-3 px-4 text-sm text-slate-600 sm:px-6">
+        <p className="max-w-xl leading-relaxed">
+          «Танда» по-кыргызски значит «выбери». В конце теста попросим имя, телефон и школу: их
+          получат сотрудники Comtehno или МУИТ.
+        </p>
         <Link to="/admin" className="py-2 transition-colors hover:text-brand-700">
           Вход для сотрудников
         </Link>

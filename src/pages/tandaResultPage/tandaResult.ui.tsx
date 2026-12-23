@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { CountUp, EASE, Meter } from "~shared/ui/motion";
 import {
   calculateFacultyMatches,
   calculateSkillLevels,
@@ -11,6 +13,9 @@ import { ScrollTop } from "~shared/lib/react-router/scroll-top";
 import { BACK_KEY, DirectionDetails } from "./ui/DirectionDetails";
 import { SkillRadar } from "./ui/charts";
 import { PullChart } from "./ui/DirectionBoard";
+
+/** Ширина содержимого внутри полос на весь экран */
+const WRAP = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 const SECTIONS = [
   { id: "skills", label: "Навыки" },
@@ -115,14 +120,14 @@ export const TandaResult: React.FC = () => {
   }, []);
 
   // старый результат остаётся, пока новый тест не пройден до конца
-  const handleRetake = () => navigate("/test");
+  const handleRetake = () => navigate("/test", { viewTransition: true });
 
   if (wrongOrg) return null;
 
   if (!matches.length) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="bg-white p-8">
+        <div className="py-8">
           <h1 className="font-display text-2xl font-bold text-gray-900">
             Результатов пока нет
           </h1>
@@ -131,7 +136,7 @@ export const TandaResult: React.FC = () => {
           </p>
           <Link
             to="/test"
-            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 sm:w-auto"
+            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-6 text-sm font-semibold text-white hover:bg-brand-700 sm:w-auto"
           >
             Пройти тест
           </Link>
@@ -164,123 +169,132 @@ export const TandaResult: React.FC = () => {
     .filter((m) => best.matchPercent - m.matchPercent <= CLOSE_GAP);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-2 sm:px-6">
+    <div className="pb-16">
       <ScrollTop />
 
-      <nav
-        aria-label="Разделы результата"
-        className="sticky top-[65px] z-20 -mx-4 flex items-center gap-1.5 border-b border-slate-300 bg-surface/95 px-4 py-2.5 backdrop-blur sm:top-[73px] sm:-mx-6 sm:px-6"
-      >
-        {SECTIONS.map(({ id, label, rest }) => {
-          const on = id === activeSection;
-          return (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={on ? "true" : undefined}
-              className={`inline-flex h-10 flex-1 items-center justify-center whitespace-pre rounded-lg border px-1 text-[13px] font-medium transition-colors sm:flex-none sm:px-3.5 sm:text-sm ${
-                on
-                  ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:text-brand-700"
-              }`}
-            >
-              {label}
-              {rest && <span className="hidden sm:inline">{rest}</span>}
-            </a>
-          );
-        })}
-        <button
-          type="button"
-          onClick={handleRetake}
-          className="ml-auto hidden h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-500 sm:inline-flex"
-        >
-          Пройти заново
-        </button>
+      <nav aria-label="Разделы результата" className="sticky top-16 z-20 bg-surface sm:top-[72px]">
+        <div className={`${WRAP} flex items-center justify-between gap-4 sm:justify-start sm:gap-8`}>
+          {SECTIONS.map(({ id, label, rest }) => {
+            const on = id === activeSection;
+            return (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={on ? "true" : undefined}
+                className={`relative whitespace-pre py-3 font-medium transition-colors ${
+                  on ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {label}
+                {rest && <span className="hidden sm:inline">{rest}</span>}
+                {on && (
+                  <motion.span
+                    layoutId="result-section"
+                    transition={{ duration: 0.35, ease: EASE }}
+                    className="absolute inset-x-0 bottom-1.5 h-1 bg-sun-400"
+                  />
+                )}
+              </a>
+            );
+          })}
+          <button
+            type="button"
+            onClick={handleRetake}
+            className="ml-auto hidden cursor-pointer py-3 text-slate-600 transition-colors hover:text-slate-900 sm:block"
+          >
+            Пройти заново
+          </button>
+        </div>
       </nav>
 
-      <header className="pt-6">
-        <h1 className="max-w-3xl font-display text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
-          Вам ближе всего «{best.faculty.name}»
-        </h1>
-        <p className="mt-3 text-lg text-slate-700">Совпадение {best.matchPercent}%</p>
-        {close.length > 0 && (
-          <div className="mt-3 text-slate-700">
-            Почти так же подходят:
-            <ul>
-              {close.map((m) => (
-                <li key={m.faculty.id}>
-                  <button
-                    type="button"
-                    onClick={() => openDirection(m.faculty.id)}
-                    className="cursor-pointer py-1 text-left font-medium text-brand-700 underline underline-offset-4"
-                  >
-                    {m.faculty.name}, {m.matchPercent}%
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </header>
+      {/* Ответ и радар на одном экране */}
+      <section id="skills" className={`${WRAP} scroll-mt-32 pb-14 pt-6 sm:pb-20 sm:pt-10`}>
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-10">
+          <header>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-6xl">
+              {best.faculty.name}
+            </h1>
+            <p className="mt-4 text-lg text-slate-700 sm:text-xl">
+              подходит вам больше всего: совпадение{" "}
+              <b className="font-display text-slate-900">
+                <CountUp value={best.matchPercent} suffix="%" />
+              </b>
+            </p>
+            {close.length > 0 && (
+              <div className="mt-6 text-slate-700">
+                Почти так же подходят:
+                <ul>
+                  {close.map((m) => (
+                    <li key={m.faculty.id}>
+                      <button
+                        type="button"
+                        onClick={() => openDirection(m.faculty.id)}
+                        className="cursor-pointer py-1 text-left font-medium text-brand-700 underline underline-offset-4"
+                      >
+                        {m.faculty.name}, {m.matchPercent}%
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </header>
+          <SkillRadar data={skillRows.map((s) => ({ name: s.name, percent: s.percent }))} />
+        </div>
+        <h2 className="mt-8 font-display text-2xl font-bold text-slate-900 sm:text-4xl">Ваши навыки</h2>
+        <ul className="mt-6 grid gap-x-16 gap-y-6 md:grid-cols-2">
+          {skillRows.map((skill, i) => (
+            <li key={skill.id}>
+              <div className="flex items-baseline justify-between gap-2 text-lg">
+                <span className="font-semibold text-slate-900">{skill.name}</span>
+                <span className="font-display font-bold tabular-nums text-slate-900">{skill.percent}%</span>
+              </div>
+              <Meter value={skill.percent} delay={i * 0.06} className="my-2 h-2.5" />
+              <p className="leading-relaxed text-slate-600">{skill.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {/* Радар навыков: первый блок после ответа */}
-      <section id="skills" className="scroll-mt-32 bg-white p-5 sm:scroll-mt-36 sm:p-8">
-        <h2 className="mb-6 font-display text-2xl font-bold text-slate-900">Ваши навыки</h2>
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-          <SkillRadar
-            data={skillRows.map((s) => ({
-              name: s.name,
-              percent: s.percent,
-            }))}
-          />
-          <ul className="space-y-4">
-            {skillRows.map((skill) => (
-              <li key={skill.id}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-slate-900">{skill.name}</span>
-                  <span className="font-display font-semibold tabular-nums text-slate-900">
-                    {skill.percent}%
+      {/* Почему первое место у этого направления */}
+      <section id="top" className="scroll-mt-28 bg-ink py-14 text-white sm:py-20">
+        <div className={`${WRAP} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <h2 className="font-display text-2xl font-bold sm:text-4xl">Почему именно это направление</h2>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-100">
+              {best.faculty.reason} Вот навыки, которые здесь важнее всего, и сколько набрали вы.
+            </p>
+            <button
+              type="button"
+              onClick={() => openDirection(best.faculty.id)}
+              className="mt-8 h-14 w-full cursor-pointer rounded-full bg-sun-400 px-8 text-lg font-bold text-ink transition-[background-color,transform] hover:bg-sun-500 active:scale-[0.97] sm:w-auto"
+            >
+              Чем там занимаются
+            </button>
+          </div>
+          <ul className="space-y-6 self-center">
+            {whyList.map((c, i) => (
+              <li key={c.skillId}>
+                <div className="mb-2 flex items-baseline justify-between gap-4 text-lg font-medium">
+                  {c.skillName}
+                  <span className="font-display text-2xl font-bold">
+                    <CountUp value={c.userSkillPercent} suffix="%" />
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-slate-600">{skill.description}</p>
+                <Meter
+                  value={c.userSkillPercent}
+                  delay={i * 0.12}
+                  track="bg-white/15"
+                  fill="bg-sun-400"
+                  className="h-4"
+                />
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* Почему первое место у этого направления */}
-      <section
-        id="top"
-        className="scroll-mt-32 bg-ink px-5 py-8 text-white sm:scroll-mt-36 sm:p-10"
-      >
-        <h2 className="font-display text-2xl font-bold">Почему именно это направление</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-brand-100">
-          {best.faculty.reason} Вот что здесь важнее всего и сколько набрали вы:
-        </p>
-        <table className="mt-5 w-full max-w-md">
-          <tbody>
-            {whyList.map((c) => (
-              <tr key={c.skillId}>
-                <th scope="row" className="py-1.5 text-left font-medium">
-                  {c.skillName}
-                </th>
-                <td className="py-1.5 text-right font-display font-semibold tabular-nums">
-                  {c.userSkillPercent}%
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <button
-          type="button"
-          onClick={() => openDirection(best.faculty.id)}
-          className="mt-7 h-12 w-full cursor-pointer rounded-lg bg-sun-400 px-6 font-bold text-ink transition-colors hover:bg-sun-500 sm:w-auto"
-        >
-          Чем там занимаются
-        </button>
-      </section>
-
+      <div className={`${WRAP} space-y-20 pt-14 sm:pt-20`}>
       <PullChart
         matches={matches}
         selectedId={current.faculty.id}
@@ -288,8 +302,8 @@ export const TandaResult: React.FC = () => {
       />
 
       {/* Подробно о выбранном направлении */}
-      <section id="details" ref={detailsRef} className="scroll-mt-32 pt-4 sm:scroll-mt-36">
-        <h2 className="font-display text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
+      <section id="details" ref={detailsRef} className="scroll-mt-32">
+        <h2 className="font-display text-2xl font-bold leading-tight text-slate-900 sm:text-4xl">
           {current.faculty.name}
         </h2>
         <label className="mt-4 block max-w-xl text-sm text-slate-600">
@@ -312,25 +326,32 @@ export const TandaResult: React.FC = () => {
             />
           </span>
         </label>
-        <div className="mt-6">
-          <DirectionDetails key={current.faculty.id} match={current} />
-        </div>
+        <motion.div
+          key={current.faculty.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="mt-6"
+        >
+          <DirectionDetails match={current} />
+        </motion.div>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <button
           type="button"
           onClick={handleRetake}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
         >
           Пройти тест заново
         </button>
         <Link
           to="/"
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:border-slate-500"
+          className="inline-flex h-11 items-center font-medium text-brand-700 underline underline-offset-4"
         >
           На главную
         </Link>
+      </div>
       </div>
     </div>
   );

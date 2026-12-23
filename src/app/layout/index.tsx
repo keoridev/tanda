@@ -6,7 +6,7 @@ export const GenericLayout = () => {
   return (
     <div className="bg-surface min-h-screen">
       <HomeHeader />
-      <main className="w-full max-w-[1168px] mx-auto">
+      <main className="w-full">
         <Outlet />
       </main>
     </div>

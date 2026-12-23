@@ -1,7 +1,4 @@
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
   PolarAngleAxis,
   PolarGrid,
   PolarRadiusAxis,
@@ -9,14 +6,11 @@ import {
   RadarChart,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
 } from "recharts";
 
 import { CHART_TOOLTIP } from "~shared/ui/chart-tooltip";
 
 const BRAND = "var(--chart-brand)";
-const BRAND_LIGHT = "var(--chart-brand-light)";
 
 /** Подпись оси: длинные названия переносятся на две строки, чтобы не обрезаться */
 const AngleTick = ({
@@ -38,7 +32,7 @@ const AngleTick = ({
       : raw.split(" ");
   const anchor = (x ?? 0) > (cx ?? 0) + 4 ? "start" : (x ?? 0) < (cx ?? 0) - 4 ? "end" : "middle";
   return (
-    <text x={x} y={y} textAnchor={anchor} style={{ fill: "var(--chart-tick)" }} fontSize={11} fontWeight={600}>
+    <text x={x} y={y} textAnchor={anchor} style={{ fill: "var(--chart-tick)" }} fontSize={12} fontWeight={600}>
       {words.map((w, i) => (
         <tspan key={i} x={x} dy={i === 0 ? (words.length > 1 ? -6 : 4) : 14}>
           {w}
@@ -53,16 +47,10 @@ export const SkillRadar = ({
 }: {
   data: { name: string; percent: number }[];
 }) => (
-  <div className="-mx-4 h-72 sm:mx-0 sm:h-[26rem]">
+  <div className="-mx-4 h-80 sm:mx-0 sm:h-[30rem]">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 60, bottom: 22, left: 60 }}>
-        <defs>
-          <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />
-            <stop offset="100%" stopColor={BRAND} stopOpacity={0.28} />
-          </radialGradient>
-        </defs>
-        <PolarGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 72, bottom: 22, left: 72 }}>
+        <PolarGrid stroke="var(--chart-grid)" />
         <PolarRadiusAxis
           angle={90}
           domain={[0, 100]}
@@ -76,10 +64,15 @@ export const SkillRadar = ({
         <Radar
           dataKey="percent"
           stroke={BRAND}
-          strokeWidth={2}
-          fill="url(#skillRadarFill)"
-          dot={{ r: 3.5, fill: BRAND, stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
-          activeDot={{ r: 5.5, fill: "var(--chart-brand)", stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
+          strokeWidth={3}
+          fill={BRAND}
+          fillOpacity={0.22}
+          isAnimationActive={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+          animationBegin={150}
+          animationDuration={1100}
+          animationEasing="ease-out"
+          dot={{ r: 3.5, fill: BRAND, stroke: "var(--color-surface)", strokeWidth: 2 }}
+          activeDot={{ r: 5.5, fill: "var(--chart-brand)", stroke: "var(--color-surface)", strokeWidth: 2 }}
         />
         <Tooltip
           contentStyle={CHART_TOOLTIP}
@@ -90,43 +83,3 @@ export const SkillRadar = ({
     </ResponsiveContainer>
   </div>
 );
-
-export const ForecastChart = ({
-  data,
-}: {
-  data: { year: number; growth: number; type: string }[];
-}) => {
-  const firstForecast = data.find((d) => d.type === "forecast")?.year;
-  return (
-    <div className="h-48 w-full">
-      <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: -22 }}>
-          <defs>
-            <linearGradient id="forecastFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.25} />
-              <stop offset="100%" stopColor={BRAND_LIGHT} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-          <XAxis dataKey="year" tick={{ fontSize: 12, fill: "var(--chart-tick)" }} />
-          <YAxis tick={{ fontSize: 12, fill: "var(--chart-tick)" }} unit="%" />
-          <Tooltip
-            contentStyle={CHART_TOOLTIP}
-          itemStyle={{ color: "var(--chart-tick)" }}
-            formatter={(v) => [`+${v}%`, "Рост спроса"]}
-            labelFormatter={(y) =>
-              `${y}${firstForecast && Number(y) >= firstForecast ? " (прогноз)" : ""}`
-            }
-          />
-          <Area
-            type="monotone"
-            dataKey="growth"
-            stroke={BRAND}
-            strokeWidth={2}
-            fill="url(#forecastFill)"
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-};
