@@ -5,10 +5,6 @@ import {
   FiUsers,
   FiBookOpen,
   FiCheckCircle,
-  FiAward,
-  FiCode,
-  FiTarget,
-  FiCalendar,
   FiStar,
   FiGithub,
   FiLinkedin,
@@ -17,13 +13,46 @@ import {
   FiMapPin,
   FiArrowLeft,
 } from "react-icons/fi";
-import { styled } from "@mui/material/styles";
-import { Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
-import { ChevronDown } from "lucide-react";
-import type { AccordionProps, AccordionSummaryProps } from "@mui/material";
+import { Check, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { pathKeys } from "~shared/lib/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+
+/** Сворачиваемый раздел */
+const Fold = ({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) => (
+  <details className="group border-t border-slate-300">
+    <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
+      <span className="min-w-0">
+        <span className="block font-semibold text-slate-900">{title}</span>
+        {hint && <span className="mt-0.5 block text-sm text-slate-600">{hint}</span>}
+      </span>
+      <ChevronDown
+        aria-hidden="true"
+        className="ml-auto h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+      />
+    </summary>
+    <div className="pb-6 pt-1">{children}</div>
+  </details>
+);
+
+const BulletList = ({ title, items }: { title: string; items: string[] }) => (
+  <div>
+    <h3 className="mb-2 font-semibold text-slate-900">{title}</h3>
+    <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-700 marker:text-slate-400">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  </div>
+);
 
 interface MentorDetailPageProps {
   mentorId?: string;
@@ -50,72 +79,6 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
     );
   }
 
-  const StyledAccordion = styled(Accordion)<AccordionProps>(() => ({
-    "&": {
-      boxShadow: "none",
-      border: "none",
-      backgroundColor: "transparent",
-      "&::before": {
-        display: "none",
-      },
-      "&.Mui-expanded": {
-        margin: "0",
-      },
-    },
-  }));
-
-  const StyledAccordionSummary = styled(
-    AccordionSummary
-  )<AccordionSummaryProps>(() => ({
-    "&": {
-      padding: "12px 16px",
-      minHeight: "auto",
-      borderRadius: "8px",
-      transition: "all 0.2s ease-in-out",
-      backgroundColor: "transparent",
-      border: "1px solid var(--field-border)",
-      marginBottom: "8px",
-      "&:hover": {
-        backgroundColor: "var(--field-bg-soft)",
-      },
-      "&.Mui-expanded": {
-        minHeight: "auto",
-        borderBottomLeftRadius: "0",
-        borderBottomRightRadius: "0",
-        borderBottom: "none",
-        marginBottom: "0",
-      },
-    },
-    "& .MuiAccordionSummary-content": {
-      margin: "0",
-      "&.Mui-expanded": {
-        margin: "0",
-      },
-    },
-    "& .MuiAccordionSummary-expandIconWrapper": {
-      color: "var(--chart-tick)",
-      transition: "transform 0.2s ease-in-out",
-      "&.Mui-expanded": {
-        transform: "rotate(180deg)",
-      },
-    },
-  }));
-
-  const StyledAccordionDetails = styled(AccordionDetails)(() => ({
-    "&": {
-      padding: "16px",
-      backgroundColor: "var(--field-bg)",
-      border: "1px solid var(--field-border)",
-      borderTop: "none",
-      borderBottomLeftRadius: "8px",
-      borderBottomRightRadius: "8px",
-    },
-  }));
-
-  const CustomAccordion = StyledAccordion;
-  const CustomAccordionSummary = StyledAccordionSummary;
-  const CustomAccordionDetails = StyledAccordionDetails;
-
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
@@ -123,8 +86,10 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         <div className="mb-6">
           <nav className="text-sm font-medium text-slate-500 flex items-center gap-2">
             <button
-              onClick={() => window.history.back()}
-              className=" text-slate-700 hover:text-brand-700 border border-slate-300 rounded-lg p-2"
+              type="button"
+              aria-label="Назад"
+              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
+              className="cursor-pointer text-slate-700 hover:text-brand-700 border border-slate-300 rounded-lg p-2"
             >
               <FiArrowLeft size={24} />
             </button>{" "}
@@ -253,202 +218,88 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                 <p className="text-slate-700 font-medium text-lg">
                   {mentor.teacher}
                 </p>
-                <p className="text-slate-500 text-sm mt-2">
-                  Трёхгодичная программа подготовки специалистов
-                </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Образование и сертификации */}
-        <div className="grid md:grid-cols-2 gap-12 mb-12">
-          <div className="border-t border-slate-300 pt-8">
-            <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-              <FiAward className="mr-3 text-brand-600" />
-              Образование
-            </h2>
-            <div className="space-y-4">
-              {mentor.education.map((edu, index) => (
-                <div key={index} className="border-l-2 border-brand-600 pl-4">
-                  <h4 className="font-semibold text-slate-900">{edu.degree}</h4>
-                  <p className="text-slate-600 text-sm">
-                    {edu.institution} • {edu.period}
-                  </p>
-                  <p className="text-slate-500 text-sm">{edu.grade}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <section className="mb-10">
+          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">Чему вы научитесь</h2>
+          <ul className="grid gap-x-10 gap-y-3 md:grid-cols-2">
+            {mentor.learningOutcomes.map((outcome) => (
+              <li key={outcome} className="flex items-start gap-3 text-slate-700">
+                <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                {outcome}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-          <div className="border-t border-slate-300 pt-8">
-            <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-              <FiCode className="mr-3 text-brand-600" />
-              Сертификации
-            </h2>
-            <div className="space-y-3">
-              {mentor.certifications.map((cert, index) => (
-                <div key={index} className="flex items-center">
-                  <FiCheckCircle className="text-brand-600 mr-3" size={16} />
-                  <span className="text-slate-700">
-                    {cert.name} ({cert.year})
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        {/* Навыки */}
-        {/* Навыки */}
-        <div className="border-t border-slate-300 pt-8 mb-12">
-          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-            <FiCode className="mr-3 text-brand-600" />
-            Профессиональные навыки
+        <section className="mb-10">
+          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
+            Программа по курсам
           </h2>
-          <div className="flex flex-wrap gap-3">
-            {mentor.skills.map((skill, index) => {
-              return (
-                <span
-                  key={index}
-                  className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-800"
-                >
-                  {skill}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Трёхгодичная программа курса */}
-        <div className="bg-white rounded-xl border border-slate-300 overflow-hidden mb-12">
-          <div className="bg-brand-50 p-6 border-b border-slate-300">
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
-              Программа обучения (3 года)
-            </h2>
-            <p className="text-slate-600">
-              Полная программа подготовки от основ до профессионального уровня
-            </p>
-          </div>
-
-          <div className="p-6">
-            <div className="grid lg:grid-cols-3 gap-8">
-              {mentor.courseProgram.map((year, yearIndex) => (
-                <div
-                  key={yearIndex}
-                  className="rounded-lg border border-slate-300 p-6"
-                >
-                  <div className="flex items-center mb-4">
-                    <div
-                      className="bg-ink text-white rounded-md w-8 h-8 flex items-center justify-center text-sm font-bold"
-                    >
-                      {year.year}
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 ml-3">
-                      {year.title}
-                    </h3>
-                  </div>
-                  <p className="text-slate-600 text-sm mb-4">
-                    {year.description}
-                  </p>
-
-                  {year.semesters.map((semester, semIndex) => (
-                    <CustomAccordion key={semIndex}>
-                      <CustomAccordionSummary
-                        expandIcon={<ChevronDown size={18} />}
-                        className="hover:!bg-brand-50"
-                      >
-                        <span className="font-medium text-slate-800">
-                          {semester.name}
-                        </span>
-                      </CustomAccordionSummary>
-                      <CustomAccordionDetails>
-                        <ul className="space-y-2 text-slate-600">
-                          {semester.topics.map((topic, topicIndex) => (
-                            <li key={topicIndex} className="flex items-start">
-                              <span className="text-brand-600 mr-2">
-                                •
-                              </span>
-                              {topic}
-                            </li>
-                          ))}
-                        </ul>
-                      </CustomAccordionDetails>
-                    </CustomAccordion>
+          <div className="border-b border-slate-300">
+            {mentor.courseProgram.map((year) => (
+              <Fold key={year.year} title={year.title} hint={year.description}>
+                <div className="grid gap-6 md:grid-cols-3">
+                  {year.semesters.map((semester) => (
+                    <BulletList key={semester.name} title={semester.name} items={semester.topics} />
                   ))}
-
-                  <div
-                    className="mt-4 pt-4 border-t border-slate-300"
-                  >
-                    <h4 className="font-semibold text-slate-900 mb-2">
-                      {year.year === 3
-                        ? "Финальные проекты:"
-                        : "Итоговые проекты:"}
-                    </h4>
-                    <ul className="space-y-1">
-                      {year.projects.map((project, projectIndex) => (
-                        <li
-                          key={projectIndex}
-                          className="flex items-start text-slate-600 text-sm"
-                        >
-                          <span className="text-brand-600 mr-2">
-                            •
-                          </span>
-                          {project}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <BulletList
+                    title={year.year === 3 ? "Финальные проекты" : "Итоговые проекты"}
+                    items={year.projects}
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Результаты обучения */}
-        <div className="border-t border-slate-300 pt-8 mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center">
-            <FiTarget className="mr-3 text-brand-600" />
-            Результаты обучения
-          </h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {mentor.learningOutcomes.map((outcome, index) => (
-              <div key={index} className="flex items-start">
-                <div className="bg-brand-50 p-2 rounded-full mr-4 mt-1 flex-shrink-0">
-                  <FiCheckCircle className="text-brand-600" size={16} />
-                </div>
-                <p className="text-slate-700">{outcome}</p>
-              </div>
+              </Fold>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* График работы */}
-        <div className="border-t border-slate-300 pt-8">
-          <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center">
-            <FiCalendar className="mr-3 text-brand-600" />
-            График работы и консультации
+        <section>
+          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
+            Подробнее о преподавателе
           </h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <h4 className="font-semibold text-slate-900 mb-3">Лекции:</h4>
-              <div className="space-y-2 text-slate-600">
-                {mentor.schedule.lectures.map((lecture, index) => (
-                  <p key={index}>{lecture}</p>
-                ))}
+          <div className="border-b border-slate-300">
+            <Fold title="Расписание и консультации">
+              <div className="grid gap-6 md:grid-cols-2">
+                <BulletList title="Лекции" items={mentor.schedule.lectures} />
+                <BulletList title="Консультации" items={mentor.schedule.consultations} />
               </div>
-            </div>
-            <div>
-              <h4 className="font-semibold text-slate-900 mb-3">
-                Консультации:
-              </h4>
-              <div className="space-y-2 text-slate-600">
-                {mentor.schedule.consultations.map((consultation, index) => (
-                  <p key={index}>{consultation}</p>
-                ))}
+            </Fold>
+            <Fold title="Образование и сертификаты">
+              <div className="grid gap-6 md:grid-cols-2">
+                <ul className="space-y-4">
+                  {mentor.education.map((edu) => (
+                    <li key={edu.degree}>
+                      <p className="font-semibold text-slate-900">{edu.degree}</p>
+                      <p className="text-sm text-slate-600">
+                        {edu.institution}, {edu.period}
+                      </p>
+                      <p className="text-sm text-slate-500">{edu.grade}</p>
+                    </li>
+                  ))}
+                </ul>
+                <BulletList
+                  title="Сертификаты"
+                  items={mentor.certifications.map((c) => `${c.name} (${c.year})`)}
+                />
               </div>
-            </div>
+            </Fold>
+            <Fold title="Чем владеет">
+              <ul className="flex flex-wrap gap-2">
+                {mentor.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-800"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </Fold>
           </div>
-        </div>
+        </section>
         <nav
           aria-label="Другие преподаватели"
           className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-300 pt-6 sm:flex-row"

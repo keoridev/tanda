@@ -1,6 +1,7 @@
 import {
   Briefcase,
   CheckCircle2,
+  ChevronDown,
   GraduationCap,
   Layers,
   Route,
@@ -16,26 +17,29 @@ import {
   maxSalary,
 } from "../directionInfo";
 
+/** Раздел, который можно свернуть: открыто главное, остальное по нажатию */
 const Card = ({
   title,
   icon,
   children,
-  className = "",
+  open = false,
 }: {
   title: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
-  className?: string;
+  open?: boolean;
 }) => (
-  <section
-    className={`border-t border-slate-300 pt-6 ${className}`}
-  >
-    <h3 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-slate-900">
+  <details open={open} className="group border-t border-slate-300">
+    <summary className="flex cursor-pointer list-none items-center gap-2 py-4 font-display text-base font-bold text-slate-900 [&::-webkit-details-marker]:hidden">
       {icon && <span className="text-brand-600">{icon}</span>}
-      <span>{title}</span>
-    </h3>
-    {children}
-  </section>
+      <h3>{title}</h3>
+      <ChevronDown
+        aria-hidden="true"
+        className="ml-auto h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+      />
+    </summary>
+    <div className="pb-8 pt-1">{children}</div>
+  </details>
 );
 
 const som = (n: number) => `${n.toLocaleString("ru-RU")} сом`;
@@ -54,24 +58,16 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      className="space-y-10"
+      className="border-b border-slate-300"
     >
       {/* 1. О направлении */}
       <Card
+        open
         title="О направлении"
         icon={<GraduationCap className="h-4 w-4" />}
       >
         <div>
           <div className="min-w-0 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-display text-xl font-bold text-slate-900">
-                {faculty.name}
-              </h4>
-              <span className="rounded-full bg-brand-50 px-3 py-0.5 font-display text-xs font-bold text-brand-700">
-                {match.matchPercent}% совпадение
-              </span>
-            </div>
-
             <p className="text-sm leading-relaxed text-slate-700">
               {faculty.description}
             </p>
@@ -126,10 +122,10 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
         </div>
       </Card>
 
-      {/* 2. Баланс 2 колонок: Навыки + Зарплата/Прогноз */}
-      <div className={`grid gap-8 ${info.salary ? "lg:grid-cols-2" : ""}`}>
+      {/* 2. Навыки и зарплата */}
+      <div>
         <Card
-          title="Что у вас уже получается"
+          title="Ваши навыки для этого направления"
           icon={<Layers className="h-4 w-4" />}
         >
           <div className="space-y-5">
@@ -197,6 +193,7 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
 
         {info.salary && (
         <Card
+          open
           title="Зарплата и перспективы"
           icon={<Wallet className="h-4 w-4" />}
         >

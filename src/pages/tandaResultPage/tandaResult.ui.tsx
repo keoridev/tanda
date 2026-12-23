@@ -1,9 +1,10 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ChevronRight, Compass, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, RotateCcw } from "lucide-react";
 import {
   calculateFacultyMatches,
   calculateSkillLevels,
+  readResultOrg,
   useTandaConfigStore,
 } from "~entities/tanda-config";
 import { ScrollTop } from "~shared/lib/react-router/scroll-top";
@@ -61,6 +62,16 @@ export const TandaResult: React.FC = () => {
   const skills = useTandaConfigStore((s) => s.skills);
   const questions = useTandaConfigStore((s) => s.questions);
 
+  const org = useTandaConfigStore((s) => s.org);
+  const setOrg = useTandaConfigStore((s) => s.setOrg);
+
+  // тест могли пройти для другой системы: считаем по той, для которой он пройден
+  const [resultOrg] = useState(readResultOrg);
+  const wrongOrg = Boolean(resultOrg && resultOrg !== org);
+  useEffect(() => {
+    if (resultOrg && wrongOrg) setOrg(resultOrg);
+  }, [resultOrg, wrongOrg, setOrg]);
+
   const [selected, setSelected] = useState<string | null>(null);
   const detailsRef = useRef<HTMLElement>(null);
 
@@ -94,12 +105,10 @@ export const TandaResult: React.FC = () => {
     [faculties, skills, questions, results, skillRows],
   );
 
-  const handleRetake = () => {
-    localStorage.removeItem("quizResults");
-    localStorage.removeItem("quizResultsById");
-    localStorage.removeItem("quizResultsByName");
-    navigate("/test");
-  };
+  // старый результат остаётся, пока новый тест не пройден до конца
+  const handleRetake = () => navigate("/test");
+
+  if (wrongOrg) return null;
 
   if (!matches.length) {
     return (
@@ -135,7 +144,6 @@ export const TandaResult: React.FC = () => {
     : [...best.contributions]
         .sort((a, b) => b.weightSharePercent - a.weightSharePercent)
         .slice(0, 2);
-  const alternatives = matches.slice(1, 3);
 
   const openDirection = (id: string) => {
     setSelected(id);
@@ -182,13 +190,20 @@ export const TandaResult: React.FC = () => {
         <h1 className="font-display text-3xl font-bold text-slate-900 sm:text-4xl">
           Ваш результат
         </h1>
-        <p className="mt-2 max-w-2xl text-slate-600">
-          Сначала ваши сильные стороны, потом направления, которые под них
-          подходят. Каждый блок ниже отвечает на один вопрос.
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate-700">
+          Больше всего вам подходит{" "}
+          <strong className="mark font-semibold text-slate-900">{best.faculty.name}</strong>:
+          совпадение {best.matchPercent}%.{" "}
+          <a
+            href="#top"
+            className="whitespace-nowrap font-medium text-brand-700 underline underline-offset-4"
+          >
+            Почему?
+          </a>
         </p>
       </header>
 
-      {/* Блок 1: радар навыков, первое что видит ученик */}
+      {/* Блок 1: радар навыков, первый блок после ответа */}
       <Block
         id="skills"
         title="Какие у вас сильные стороны"
@@ -217,7 +232,7 @@ export const TandaResult: React.FC = () => {
                   />
                 </div>
                 {idx < 3 && (
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  <p className={`mt-1.5 text-sm leading-relaxed text-slate-600 ${idx > 0 ? "hidden sm:block" : ""}`}>
                     {skill.description}
                   </p>
                 )}
@@ -268,7 +283,7 @@ export const TandaResult: React.FC = () => {
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-          <div className="md:text-right">
+          <div className="order-first md:order-none md:text-right">
             <p
               aria-label={`Совпадение ${best.matchPercent}%`}
               className="font-display text-7xl font-extrabold leading-none tabular-nums text-sun-400 sm:text-8xl"
@@ -279,33 +294,6 @@ export const TandaResult: React.FC = () => {
             <p className="mt-1 text-brand-100">совпадение с вашими навыками</p>
           </div>
         </div>
-
-        {alternatives.length > 0 && (
-          <div className="mt-8 border-t border-white/15 pt-6">
-            <p className="font-display font-semibold">Запасные варианты</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {alternatives.map((m) => (
-                <button
-                  key={m.faculty.id}
-                  type="button"
-                  onClick={() => openDirection(m.faculty.id)}
-                  className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/25 p-4 text-left transition-colors hover:border-sun-400"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold leading-snug">{m.faculty.name}</span>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-brand-100">
-                      Смотреть подробнее
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-sun-400">
-                    {m.matchPercent}%
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       {/* Блок 3: все направления */}

@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { FacultyMatchResult } from "~entities/tanda-config";
+
+const SHORT = 4;
 
 /** Отдельный блок с чётко выделенными кликабельными строками направлений */
 export const PullChart = ({
@@ -10,7 +13,10 @@ export const PullChart = ({
   matches: FacultyMatchResult[];
   selectedId?: string;
   onSelect: (id: string) => void;
-}) => (
+}) => {
+  const [all, setAll] = useState(false);
+  const rows = all ? matches : matches.slice(0, SHORT);
+  return (
   <section
     id="chart"
     className="scroll-mt-32 rounded-xl border border-slate-300 bg-white p-5 sm:p-8"
@@ -19,11 +25,11 @@ export const PullChart = ({
       Как подходят все направления
     </h2>
     <p className="mt-1 mb-5 text-sm text-gray-500">
-      Чем длиннее полоска, тем больше направление совпадает с вашими навыками. Нажмите на строку, чтобы открыть подробности.
+      Нажмите на направление, чтобы прочитать о нём ниже.
     </p>
 
     <ol className="space-y-2.5">
-      {matches.map((m, i) => {
+      {rows.map((m, i) => {
         const active = m.faculty.id === selectedId;
         const isTop = i === 0;
         return (
@@ -68,5 +74,16 @@ export const PullChart = ({
         );
       })}
     </ol>
+    {matches.length > SHORT && (
+      <button
+        type="button"
+        onClick={() => setAll((v) => !v)}
+        aria-expanded={all}
+        className="mt-4 h-11 w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 transition-colors hover:border-brand-600 sm:w-auto sm:px-6"
+      >
+        {all ? "Свернуть список" : `Показать ещё ${matches.length - SHORT}`}
+      </button>
+    )}
   </section>
-);
+  );
+};

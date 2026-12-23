@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/style.css";
 import { ChevronDown, Lock, Phone, School, UserRound, Users } from "lucide-react";
 import {
   createApplication,
@@ -14,9 +12,10 @@ import {
 import { useSubmitTrainingApplication } from "~entities/tanda";
 import {
   calculateFacultyMatches,
-  normalizeSkillScoresMap,
+  calculateSkillLevels,
   useTandaConfigStore,
 } from "~entities/tanda-config";
+import { formatPhone, normalizePhone } from "~shared/lib/phone";
 import { Logo } from "~shared/ui/logo";
 import { ThemeToggle } from "~shared/ui/theme-toggle";
 
@@ -77,12 +76,12 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
 
   /** Три самых сильных навыка ученика */
   const topSkillNames = () => {
-    const { byName } = normalizeSkillScoresMap(skills, testResults ?? null);
-    return Object.entries(byName)
-      .filter(([, v]) => v > 0)
-      .sort((a, b) => b[1] - a[1])
+    const levels = calculateSkillLevels(skills, questions, testResults);
+    return skills
+      .filter((s) => levels[s.id] > 0)
+      .sort((a, b) => levels[b.id] - levels[a.id])
       .slice(0, 3)
-      .map(([name]) => name);
+      .map((s) => s.name);
   };
 
   const preview = testResults
@@ -111,20 +110,20 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
     e.preventDefault();
     if (sending) return;
 
-    const phoneDigits = phone.replace(/\D/g, "");
+    const fullPhone = normalizePhone(phone);
     const problem = !testResults
       ? "Сначала пройдите тест."
       : name.trim().length < 2
         ? "Напишите имя."
-        : phoneDigits.length < 11
-          ? "Напишите номер телефона полностью."
+        : !fullPhone
+          ? "Проверьте номер телефона. Например: 0700 123 456."
           : !school.trim()
             ? "Напишите школу."
             : !teacherId
               ? "Выберите, кто проводил мастер-класс."
               : "";
     setError(problem);
-    if (problem) return;
+    if (problem || !fullPhone) return;
 
     const best = calculateFacultyMatches(
       faculties,
@@ -139,7 +138,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
     try {
       await createApplication({
         name: name.trim(),
-        phone: `+${phoneDigits}`,
+        phone: fullPhone,
         school: school.trim(),
         teacherId: teacher?.id ?? null,
         directionId: best?.faculty.id ?? "",
@@ -160,7 +159,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
       sendToUniversity({
         fullName: name.trim(),
         email: email.trim(),
-        phone: `+${phoneDigits}`,
+        phone: fullPhone,
         comment: `Школа: ${school.trim()}; преподаватель: ${teacher?.name ?? "без мастер-класса"}; направление: ${best?.faculty.name ?? "-"}`,
       }).catch((err) =>
         console.warn("Сервер заявок университета недоступен", err),
@@ -234,35 +233,21 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           />
         </Field>
         <Field label="Телефон" icon={Phone}>
-          <PhoneInput
-            country="kg"
+          <input
+            type="tel"
+            name="phone"
             value={phone}
-            onChange={setPhone}
-            inputProps={{
-              name: "phone",
-              autoComplete: "tel",
-              inputMode: "tel",
-              enterKeyHint: "go",
+            onChange={(e) => setPhone(e.target.value)}
+            onBlur={() => {
+              const full = normalizePhone(phone);
+              if (full) setPhone(formatPhone(full));
             }}
-            inputStyle={{
-              width: "100%",
-              height: "48px",
-              borderRadius: 8,
-              border: "1px solid var(--field-border)",
-              background: "var(--field-bg)",
-              color: "inherit",
-              fontSize: 16,
-            }}
-            buttonStyle={{
-              border: "1px solid var(--field-border)",
-              borderRight: "none",
-              borderRadius: "8px 0 0 8px",
-              background: "var(--field-bg-soft)",
-            }}
-            countryCodeEditable={false}
-            onEnterKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) =>
-              e.currentTarget.form?.requestSubmit()
-            }
+            autoComplete="tel"
+            inputMode="tel"
+            enterKeyHint="next"
+            maxLength={25}
+            placeholder="0700 123 456"
+            className={inputCls}
           />
         </Field>
         {placeKnown ? (

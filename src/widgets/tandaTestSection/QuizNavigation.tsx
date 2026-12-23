@@ -25,11 +25,10 @@ export const QuizNavigation = ({
         <button
           type="button"
           onClick={onPrevious}
-          disabled={currentQuestionIndex === 0}
-          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95 disabled:cursor-default disabled:opacity-35"
+          className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          <span>Назад</span>
+          <span>{currentQuestionIndex === 0 ? "Сменить выбор" : "Назад"}</span>
         </button>
 
         <button

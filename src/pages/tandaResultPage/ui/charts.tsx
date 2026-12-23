@@ -53,9 +53,9 @@ export const SkillRadar = ({
 }: {
   data: { name: string; percent: number }[];
 }) => (
-  <div className="h-64 w-full sm:h-[26rem]">
+  <div className="-mx-4 h-72 sm:mx-0 sm:h-[26rem]">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 64, bottom: 22, left: 64 }}>
+      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 60, bottom: 22, left: 60 }}>
         <defs>
           <radialGradient id="skillRadarFill" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={BRAND_LIGHT} stopOpacity={0.1} />

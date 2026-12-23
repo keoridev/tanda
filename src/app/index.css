@@ -62,8 +62,9 @@
   --color-brand-700: #e5e5e5;
   --color-brand-900: #fafafa;
   --color-sun-50: #1f1f1f;
-  --color-sun-400: #fafafa;
-  --color-sun-500: #d4d4d4;
+  /* единственный цвет в чёрно-белой теме: главная кнопка, процент, маркер */
+  --color-sun-400: #f4c430;
+  --color-sun-500: #e6b520;
   --color-sun-600: #a3a3a3;
   --color-slate-50: #171717;
   --color-slate-100: #1f1f1f;
@@ -104,7 +105,7 @@
   color: #0a0a0a;
 }
 .dark .mark {
-  background: linear-gradient(transparent 62%, rgb(255 255 255 / 0.22) 62%);
+  background: linear-gradient(transparent 62%, rgb(244 196 48 / 0.45) 62%);
 }
 
 /* Цвета графиков и логотипа через переменные */

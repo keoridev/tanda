@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQuizLogic } from "~features/tandaQuiz";
 import {
+  clearStudentOrg,
   readStudentOrg,
   saveStudentOrg,
   useTandaConfigStore,
@@ -16,7 +17,7 @@ import {
   QuizNavigation,
 } from "~widgets/tandaTestSection";
 
-const QuizInner = () => {
+const QuizInner = ({ onChangeOrg }: { onChangeOrg: () => void }) => {
   const navigate = useNavigate();
 
   const {
@@ -175,7 +176,7 @@ const QuizInner = () => {
         totalQuestions={totalQuestions}
         selectedOption={selectedOption}
         isSubmitting={isSubmitting}
-        onPrevious={handlePreviousQuestion}
+        onPrevious={currentQuestionIndex === 0 ? onChangeOrg : handlePreviousQuestion}
         onNext={handleNextQuestion}
       />
     </div>
@@ -205,5 +206,13 @@ export const QuizPage = () => {
       />
     );
   }
-  return storeOrg === org ? <QuizInner key={org} /> : null;
+  return storeOrg === org ? (
+    <QuizInner
+      key={org}
+      onChangeOrg={() => {
+        clearStudentOrg();
+        setChosen(null);
+      }}
+    />
+  ) : null;
 };

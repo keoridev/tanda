@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   calculateSkillScoresFromAnswers,
   QuizQuestionConfig,
+  saveResultOrg,
   useTandaConfigStore,
 } from "~entities/tanda-config";
 
@@ -22,6 +23,7 @@ export const useQuizLogic = () => {
   const allQuestions = useTandaConfigStore((s) => s.questions);
   const skills = useTandaConfigStore((s) => s.skills);
   const settings = useTandaConfigStore((s) => s.settings);
+  const org = useTandaConfigStore((s) => s.org);
 
   const quizQuestions: QuizQuestionConfig[] = useMemo(
     () => allQuestions.filter((q) => q.enabled),
@@ -96,9 +98,11 @@ export const useQuizLogic = () => {
       localStorage.setItem("quizResultsByName", JSON.stringify(computed.byName));
       localStorage.setItem("quizResultsById", JSON.stringify(computed.byId));
 
+      saveResultOrg(org);
+
       setIsTestFinished(true);
     },
-    [quizQuestions, skills],
+    [quizQuestions, skills, org],
   );
 
   const advanceOrFinish = useCallback(
