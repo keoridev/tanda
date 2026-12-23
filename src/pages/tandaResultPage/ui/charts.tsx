@@ -13,6 +13,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { CHART_TOOLTIP } from "~shared/ui/chart-tooltip";
+
 const BRAND = "var(--chart-brand)";
 const BRAND_LIGHT = "var(--chart-brand-light)";
 
@@ -51,7 +53,7 @@ export const SkillRadar = ({
 }: {
   data: { name: string; percent: number }[];
 }) => (
-  <div className="h-80 w-full sm:h-[26rem]">
+  <div className="h-64 w-full sm:h-[26rem]">
     <ResponsiveContainer>
       <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 64, bottom: 22, left: 64 }}>
         <defs>
@@ -77,15 +79,11 @@ export const SkillRadar = ({
           strokeWidth={2}
           fill="url(#skillRadarFill)"
           dot={{ r: 3.5, fill: BRAND, stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
-          activeDot={{ r: 5.5, fill: "#166534", stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
+          activeDot={{ r: 5.5, fill: "var(--chart-brand)", stroke: "var(--card-bg, #fff)", strokeWidth: 2 }}
         />
         <Tooltip
-          contentStyle={{
-            borderRadius: "10px",
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 8px 20px -4px rgb(15 23 42 / 0.08)",
-            fontSize: "13px",
-          }}
+          contentStyle={CHART_TOOLTIP}
+          itemStyle={{ color: "var(--chart-tick)" }}
           formatter={(v) => [`${v}%`, "Уровень"]}
         />
       </RadarChart>
@@ -109,16 +107,12 @@ export const ForecastChart = ({
               <stop offset="100%" stopColor={BRAND_LIGHT} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#F1F5F9" vertical={false} />
-          <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#64748B" }} />
-          <YAxis tick={{ fontSize: 12, fill: "#64748B" }} unit="%" />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+          <XAxis dataKey="year" tick={{ fontSize: 12, fill: "var(--chart-tick)" }} />
+          <YAxis tick={{ fontSize: 12, fill: "var(--chart-tick)" }} unit="%" />
           <Tooltip
-            contentStyle={{
-              borderRadius: "10px",
-              border: "1px solid #E2E8F0",
-              boxShadow: "0 8px 20px -4px rgb(15 23 42 / 0.08)",
-              fontSize: "13px",
-            }}
+            contentStyle={CHART_TOOLTIP}
+          itemStyle={{ color: "var(--chart-tick)" }}
             formatter={(v) => [`+${v}%`, "Рост спроса"]}
             labelFormatter={(y) =>
               `${y}${firstForecast && Number(y) >= firstForecast ? " (прогноз)" : ""}`

@@ -73,10 +73,10 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
       borderRadius: "8px",
       transition: "all 0.2s ease-in-out",
       backgroundColor: "transparent",
-      border: "1px solid rgb(226 232 240)",
+      border: "1px solid var(--field-border)",
       marginBottom: "8px",
       "&:hover": {
-        backgroundColor: "rgb(248 250 252)",
+        backgroundColor: "var(--field-bg-soft)",
       },
       "&.Mui-expanded": {
         minHeight: "auto",
@@ -93,7 +93,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
       },
     },
     "& .MuiAccordionSummary-expandIconWrapper": {
-      color: "rgb(71 85 105)",
+      color: "var(--chart-tick)",
       transition: "transform 0.2s ease-in-out",
       "&.Mui-expanded": {
         transform: "rotate(180deg)",
@@ -104,8 +104,8 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
   const StyledAccordionDetails = styled(AccordionDetails)(() => ({
     "&": {
       padding: "16px",
-      backgroundColor: "white",
-      border: "1px solid rgb(226 232 240)",
+      backgroundColor: "var(--field-bg)",
+      border: "1px solid var(--field-border)",
       borderTop: "none",
       borderBottomLeftRadius: "8px",
       borderBottomRightRadius: "8px",
@@ -199,7 +199,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
             </div>
 
             {/* Right Column - Main Info */}
-            <div className="md:w-2/3 p-8">
+            <div className="md:w-2/3 p-5 sm:p-8">
               {/* Статистика */}
               <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-8">
                 <div className="text-center">
@@ -209,7 +209,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                       {mentor.statistics.experience}
                     </span>
                   </div>
-                  <p className="text-slate-600 text-sm">Опыт работы</p>
+                  <p className="text-slate-600 text-xs sm:text-sm">Опыт работы</p>
                 </div>
                 <div className="text-center">
                   <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
@@ -218,7 +218,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                       {mentor.statistics.students}
                     </span>
                   </div>
-                  <p className="text-slate-600 text-sm">Выпускников</p>
+                  <p className="text-slate-600 text-xs sm:text-sm">Выпускников</p>
                 </div>
                 <div className="text-center">
                   <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
@@ -227,7 +227,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                       {mentor.statistics.employment}
                     </span>
                   </div>
-                  <p className="text-slate-600 text-sm">Трудоустройство</p>
+                  <p className="text-slate-600 text-xs sm:text-sm">Трудоустройство</p>
                 </div>
               </div>
 

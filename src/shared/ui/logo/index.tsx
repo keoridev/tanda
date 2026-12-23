@@ -12,7 +12,14 @@ export const LogoMark = ({ className = "h-10 w-10" }: { className?: string }) =>
   </svg>
 );
 
-export const Logo = ({ light = false }: { light?: boolean }) => (
+export const Logo = ({
+  light = false,
+  compact = false,
+}: {
+  light?: boolean;
+  /** Прятать подпись на узких экранах, где рядом стоят кнопки */
+  compact?: boolean;
+}) => (
   <span className="flex items-center gap-2.5">
     <LogoMark className="h-10 w-10" />
     <span className="font-display leading-none">
@@ -22,7 +29,7 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
         TAN<span className={light ? "text-brand-200" : "text-brand-600"}>DA</span>
       </span>
       <span
-        className={`mt-1 block text-[11px] font-medium tracking-wide ${light ? "text-white/70" : "text-slate-500"}`}
+        className={`mt-1 text-[11px] ${compact ? "hidden min-[440px]:block" : "block"} font-medium tracking-wide ${light ? "text-white/70" : "text-slate-500"}`}
       >
         Профориентация Комтехно
       </span>

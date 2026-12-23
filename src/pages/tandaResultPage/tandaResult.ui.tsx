@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronRight, Compass, RotateCcw } from "lucide-react";
 import {
   calculateFacultyMatches,
-  normalizeSkillScoresMap,
+  calculateSkillLevels,
   useTandaConfigStore,
 } from "~entities/tanda-config";
 import { ScrollTop } from "~shared/lib/react-router/scroll-top";
@@ -74,21 +74,17 @@ export const TandaResult: React.FC = () => {
   }, [location.state]);
 
   const skillRows = useMemo(() => {
-    const { byName } = normalizeSkillScoresMap(skills, results);
-    const total = Object.values(byName).reduce(
-      (sum, v) => sum + Math.max(0, v),
-      0,
-    );
-    if (total === 0) return [];
+    const levels = calculateSkillLevels(skills, questions, results);
+    if (!Object.values(levels).some((v) => v > 0)) return [];
     return skills
       .map((s) => ({
         id: s.id,
         name: s.name,
         description: s.description,
-        percent: Math.round((Math.max(0, byName[s.name]) / total) * 100),
+        percent: Math.round(levels[s.id] * 100),
       }))
       .sort((a, b) => b.percent - a.percent);
-  }, [skills, results]);
+  }, [skills, questions, results]);
 
   const matches = useMemo(
     () =>
@@ -130,8 +126,7 @@ export const TandaResult: React.FC = () => {
 
   const best = matches[0];
   const current = matches.find((m) => m.faculty.id === selected) ?? best;
-  const maxPercent = Math.max(1, ...skillRows.map((s) => s.percent));
-    const matched = [...best.contributions]
+  const matched = [...best.contributions]
     .filter((c) => c.userSkillPercent >= 50)
     .sort((a, b) => b.weightSharePercent - a.weightSharePercent)
     .slice(0, 3);
@@ -203,7 +198,7 @@ export const TandaResult: React.FC = () => {
           <SkillRadar
             data={skillRows.map((s) => ({
               name: s.name,
-              percent: Math.round((s.percent / maxPercent) * 100),
+              percent: s.percent,
             }))}
           />
           <ul className="space-y-4">
@@ -218,7 +213,7 @@ export const TandaResult: React.FC = () => {
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
                     className={`h-full rounded-full ${idx < 3 ? "bg-brand-600" : "bg-slate-400"}`}
-                    style={{ width: `${Math.round((skill.percent / maxPercent) * 100)}%` }}
+                    style={{ width: `${skill.percent}%` }}
                   />
                 </div>
                 {idx < 3 && (

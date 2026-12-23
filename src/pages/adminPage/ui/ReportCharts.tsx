@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CHART_TOOLTIP } from "~shared/ui/chart-tooltip";
 import { Application, localDay } from "~entities/crm";
 
 /** Ученики по дням: видно, когда были выезды */
@@ -35,11 +36,11 @@ export const DaysChart = ({ applications }: { applications: Application[] }) => 
     <div className="h-56 w-full">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 5, right: 5, left: -25 }}>
-          <CartesianGrid stroke="#eef2f1" vertical={false} />
-          <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-          <Tooltip formatter={(v) => [v, "Учеников"]} cursor={{ fill: "#eef7f6" }} />
-          <Bar dataKey="count" fill="#0c7d70" radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+          <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--chart-tick)" }} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--chart-tick)" }} />
+          <Tooltip formatter={(v) => [v, "Учеников"]} contentStyle={CHART_TOOLTIP} itemStyle={{ color: "var(--chart-tick)" }} cursor={{ fill: "var(--field-bg-soft)" }} />
+          <Bar dataKey="count" fill="var(--chart-brand)" radius={[6, 6, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
     </div>

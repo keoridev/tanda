@@ -109,15 +109,14 @@ export function calculateMaxPossiblePerSkill(
 }
 
 /**
- * Computes faculty affinity matches ("на какой навык больше лежит какой факультет")
- * sorted from highest match to lowest.
+ * Уровень каждого навыка ученика (0..1). Единственный источник цифр:
+ * его показывает страница результата и по нему считается совпадение.
  */
-export function calculateFacultyMatches(
-  faculties: FacultyConfig[],
+export function calculateSkillLevels(
   skills: SkillConfig[],
   questions: QuizQuestionConfig[],
   inputScores: Record<string, number> | null | undefined,
-): FacultyMatchResult[] {
+): Record<string, number> {
   const { byId } = normalizeSkillScoresMap(skills, inputScores);
   const maxPossible = calculateMaxPossiblePerSkill(questions, skills);
 
@@ -152,6 +151,23 @@ export function calculateFacultyMatches(
     );
   });
 
+  return effectiveSkillById;
+}
+
+/**
+ * Computes faculty affinity matches ("на какой навык больше лежит какой факультет")
+ * sorted from highest match to lowest.
+ */
+export function calculateFacultyMatches(
+  faculties: FacultyConfig[],
+  skills: SkillConfig[],
+  questions: QuizQuestionConfig[],
+  inputScores: Record<string, number> | null | undefined,
+): FacultyMatchResult[] {
+  const { byId } = normalizeSkillScoresMap(skills, inputScores);
+  const effectiveSkillById = calculateSkillLevels(skills, questions, inputScores);
+  const hasScores = Object.values(effectiveSkillById).some((v) => v > 0);
+
   const enabledFaculties = faculties.filter((f) => f.enabled !== false);
 
   const results: FacultyMatchResult[] = enabledFaculties.map((faculty) => {
@@ -175,7 +191,7 @@ export function calculateFacultyMatches(
         const w = Math.max(0, Number(faculty.skillWeights[skill.id] || 0));
         const eff = effectiveSkillById[skill.id] || 0;
         weightedSum += w * eff;
-        rawWeightedScore += w * (clampedById[skill.id] || 0);
+        rawWeightedScore += w * Math.max(0, byId[skill.id] || 0);
 
         const weightSharePercent =
           totalWeight > 0 ? Math.round((w / totalWeight) * 100) : 0;
@@ -197,7 +213,7 @@ export function calculateFacultyMatches(
       .sort((a, b) => b.weight - a.weight);
 
     const matchPercent =
-      totalWeight > 0 && peakStudentScore > 0
+      totalWeight > 0 && hasScores
         ? Math.min(100, Math.max(0, Math.round((weightedSum / totalWeight) * 100)))
         : 0;
 

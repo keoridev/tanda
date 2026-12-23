@@ -6,18 +6,19 @@ import { LoginPageRoute } from "~pages/tandaLoginPage/tandaLogin.route";
 import { ResultPageRoute } from "~pages/tandaResultPage";
 import { MentorPageRoute } from "~pages/mentor-page";
 import { AdminPageRoute } from "~pages/adminPage";
+import { ErrorPage } from "~pages/errorPage";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <GenericLayout />,
-    errorElement: <h1>Error 404!</h1>,
+    errorElement: <ErrorPage />,
     children: [tandaPageRoute, ResultPageRoute, MentorPageRoute],
   },
   {
     path: "/",
     element: <InterLayout />,
-    errorElement: <h1>Error 404!</h1>,
+    errorElement: <ErrorPage />,
     children: [TestPageRoute, LoginPageRoute],
   },
   AdminPageRoute,
