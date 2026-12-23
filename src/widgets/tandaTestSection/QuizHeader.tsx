@@ -40,17 +40,17 @@ export const QuizHeader = ({
           aria-valuemin={0}
           aria-valuemax={totalQuestions}
           aria-valuenow={answeredQuestions}
-          className="flex gap-1"
+          className="flex justify-between"
         >
           {Array.from({ length: totalQuestions }, (_, i) => (
             <span
               key={i}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+              className={`h-3 w-3 rounded-full border-2 transition-colors duration-300 ${
                 i < answeredQuestions
-                  ? "bg-brand-600"
+                  ? "border-slate-900 bg-slate-900"
                   : i === currentQuestionIndex
-                    ? "bg-slate-400"
-                    : "bg-slate-200"
+                    ? "border-slate-900"
+                    : "border-slate-300"
               }`}
             />
           ))}

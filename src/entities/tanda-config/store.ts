@@ -16,6 +16,7 @@ import {
   TandaConfigSnapshot,
 } from "./types";
 import type { OrgId } from "./orgs";
+import { OLD_TEXTS } from "./oldTexts";
 import { fetchQuestions } from "~shared/lib/api/tandaApi";
 
 const OPTION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -100,6 +101,26 @@ interface TandaConfigState {
   resetToDefaults: () => void;
   importQuestionsFromApi: () => Promise<number>;
 }
+
+const fresh = (text: string) => OLD_TEXTS[text] ?? text;
+
+const renewTexts = <T extends Pick<TandaConfigState, "skills" | "questions">>(c: T): T => ({
+  ...c,
+  skills: c.skills.map((s) => ({ ...s, description: fresh(s.description) })),
+  questions: c.questions.map((q) => ({
+    ...q,
+    text: fresh(q.text),
+    hint: q.hint && fresh(q.hint),
+    options: q.options.map((o) => ({ ...o, text: fresh(o.text) })),
+  })),
+});
+
+const withNewTexts = (state: TandaConfigState): TandaConfigState => ({
+  ...renewTexts(state),
+  configs: Object.fromEntries(
+    Object.entries(state.configs ?? {}).map(([org, c]) => [org, c && renewTexts(c)]),
+  ) as TandaConfigState["configs"],
+});
 
 export const useTandaConfigStore = create<TandaConfigState>()(
   persist(
@@ -532,10 +553,11 @@ export const useTandaConfigStore = create<TandaConfigState>()(
     }),
     {
       name: "tanda-admin-store-v1",
-      version: 4,
+      version: 5,
       // v2: вместо прежних шести факультетов — настоящие направления Комтехно
+      // v5: вопросы и навыки переписаны простым языком
       migrate: (persisted, version) => {
-        const state = persisted as TandaConfigState;
+        const state = withNewTexts(persisted as TandaConfigState);
         if (version >= 4) return state;
         if (version === 3) return { ...state, org: "comtehno" as OrgId, configs: {} };
         if (version === 2) {

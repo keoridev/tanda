@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Bubble } from "~shared/ui/bubble";
 
 interface Option {
   value: string;
@@ -17,44 +17,25 @@ export const OptionsList = ({
   selectedOption,
   isSubmitting,
   onOptionSelect,
-}: OptionsListProps) => {
-  return (
-    <div className="space-y-3">
-      {options.map((option) => {
-        const isSelected = selectedOption === option.value;
-
-        return (
-          <button
-            type="button"
-            key={option.value}
-            onClick={() => onOptionSelect(option.value)}
-            disabled={isSubmitting}
-            aria-pressed={isSelected}
-            className={`flex min-h-[64px] w-full cursor-pointer items-center gap-3.5 rounded-lg border-2 p-4 text-left transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-5 ${
-              isSelected
-                ? "border-brand-600 bg-brand-50"
-                : "border-slate-300 bg-white hover:border-slate-500"
-            }`}
-          >
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md font-display text-sm font-bold transition-colors ${
-                isSelected
-                  ? "bg-brand-600 text-white"
-                  : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {isSelected ? <Check className="h-5 w-5 stroke-[2.5]" /> : option.value}
-            </span>
-            <span
-              className={`text-[15px] leading-snug sm:text-base ${
-                isSelected ? "font-semibold text-slate-950" : "font-medium text-slate-800"
-              }`}
-            >
-              {option.text}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-};
+}: OptionsListProps) => (
+  <div className="divide-y divide-slate-200 bg-white">
+    {options.map((option, i) => {
+      const isSelected = selectedOption === option.value;
+      return (
+        <button
+          type="button"
+          key={option.value}
+          onClick={() => onOptionSelect(option.value)}
+          disabled={isSubmitting}
+          aria-pressed={isSelected}
+          className={`group flex min-h-[72px] w-full cursor-pointer items-center gap-4 px-4 py-4 text-left text-base leading-snug text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:px-6 sm:text-lg ${
+            isSelected ? "font-semibold" : ""
+          }`}
+        >
+          <Bubble index={i} filled={isSelected} />
+          {option.text}
+        </button>
+      );
+    })}
+  </div>
+);

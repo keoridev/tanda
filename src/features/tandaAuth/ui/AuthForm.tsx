@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, Lock, Phone, School, UserRound, Users } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   createApplication,
 
@@ -31,16 +31,13 @@ const inputCls =
 
 const Field = ({
   label,
-  icon: Icon,
   children,
 }: {
   label: string;
-  icon?: React.ElementType;
   children: React.ReactNode;
 }) => (
   <label className="block">
     <span className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
-      {Icon && <Icon aria-hidden="true" className="h-4 w-4 text-brand-600" />}
       {label}
     </span>
     {children}
@@ -180,11 +177,10 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           </Link>
           <div>
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
-              Ваш <span className="text-sun-400">выбор</span> уже виден
+              Результат готов
             </h1>
             <p className="mt-2 text-sm text-brand-100 sm:mt-3 sm:text-base">
-              Напишите <b className="text-white">имя и телефон</b>, чтобы открыть его. Их получат сотрудники
-              университета.
+              Напишите, кто вы, и он откроется. Имя и телефон получат сотрудники Comtehno или МУИТ.
             </p>
           </div>
           {preview.length === 0 && (
@@ -195,10 +191,9 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             </ul>
           )}
           {preview.length > 0 && (
-            <div aria-hidden="true" className="mt-auto hidden rounded-2xl bg-white/5 p-5 md:block">
-              <p className="mb-4 flex items-center gap-2 text-sm text-brand-200">
-                <Lock className="h-4 w-4" />
-                Названия направлений откроются после отправки
+            <div aria-hidden="true" className="mt-auto hidden md:block">
+              <p className="mb-4 text-sm text-brand-200">
+                Ваши четыре лучших направления
               </p>
               <ul className="space-y-3">
                 {preview.map((m, i) => (
@@ -221,7 +216,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
         <div className="p-6 sm:p-10">
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <Field label="Имя и фамилия" icon={UserRound}>
+        <Field label="Имя и фамилия">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -232,7 +227,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             className={inputCls}
           />
         </Field>
-        <Field label="Телефон" icon={Phone}>
+        <Field label="Телефон">
           <input
             type="tel"
             name="phone"
@@ -265,7 +260,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           </div>
         ) : (
           <>
-        <Field label="Школа" icon={School}>
+        <Field label="Школа">
           <input
             value={school}
             onChange={(e) => setSchool(e.target.value)}
@@ -274,7 +269,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
             className={inputCls}
           />
         </Field>
-        <Field label="Кто проводил мастер-класс" icon={Users}>
+        <Field label="Кто проводил мастер-класс">
           <div className="relative">
           <select
             value={teacherId}

@@ -1,5 +1,3 @@
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
-
 interface QuizNavigationProps {
   currentQuestionIndex: number;
   totalQuestions: number;
@@ -27,7 +25,6 @@ export const QuizNavigation = ({
           onClick={onPrevious}
           className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 active:scale-95"
         >
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           <span>{currentQuestionIndex === 0 ? "Сменить выбор" : "Назад"}</span>
         </button>
 
@@ -38,11 +35,6 @@ export const QuizNavigation = ({
           className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-base font-bold text-white transition-colors hover:bg-brand-700 active:scale-[0.985] disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
         >
           <span>{isLast ? "Показать результат" : "Далее"}</span>
-          {isLast ? (
-            <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
-          ) : (
-            <ArrowRight aria-hidden="true" className="h-5 w-5" />
-          )}
         </button>
       </div>
     </div>

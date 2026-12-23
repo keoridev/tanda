@@ -1,22 +1,7 @@
 import { mentors } from "~features/tandaMentor/model/data/mentorData";
-import {
-  FiBriefcase,
-  FiClock,
-  FiUsers,
-  FiBookOpen,
-  FiCheckCircle,
-  FiStar,
-  FiGithub,
-  FiLinkedin,
-  FiMail,
-  FiPhone,
-  FiMapPin,
-  FiArrowLeft,
-} from "react-icons/fi";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { pathKeys } from "~shared/lib/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
 /** Сворачиваемый раздел */
 const Fold = ({
@@ -87,157 +72,44 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
           <nav className="text-sm font-medium text-slate-500 flex items-center gap-2">
             <button
               type="button"
-              aria-label="Назад"
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
-              className="cursor-pointer text-slate-700 hover:text-brand-700 border border-slate-300 rounded-lg p-2"
+              className="cursor-pointer py-2 text-base text-brand-700 underline underline-offset-4"
             >
-              <FiArrowLeft size={24} />
-            </button>{" "}
-            /<span className="text-slate-900"> {mentor.name}</span>
+              Назад
+            </button>
           </nav>
         </div>
 
-        {/* Header */}
-        <div className="bg-white rounded-xl border border-slate-300 overflow-hidden mb-12">
-          <div className="md:flex">
-            {/* Left Column - Photo & Contact */}
-            <div className="md:w-1/3 bg-brand-50 p-8 flex flex-col items-center">
-              <div className="relative mb-6">
-                <img
-                  src={mentor.image}
-                  alt={mentor.name}
-                  className="w-48 h-48 rounded-xl object-cover"
-                />
-                <div className="absolute -bottom-3 -right-3 bg-brand-600 text-white p-2.5 rounded-full">
-                  <FiCheckCircle size={24} />
-                </div>
-              </div>
-
-              <h1 className="text-2xl font-bold text-slate-900 mb-2 text-center">
-                {mentor.name}
-              </h1>
-              <p className="text-slate-600 text-center mb-4">
-                {mentor.profession}
-              </p>
-
-              {/* Рейтинг */}
-              <div className="flex items-center mb-6">
-                <div className="flex text-amber-400 mr-2">
-                  {[...Array(5)].map((_, i) => (
-                    <FiStar key={i} className="fill-current" />
-                  ))}
-                </div>
-                <span className="text-slate-600 text-sm">
-                  {mentor.rating} ({mentor.reviewsCount} отзывов)
-                </span>
-              </div>
-
-              {/* Контакты */}
-              <div className="w-full space-y-3">
-                <div className="flex items-center text-slate-600">
-                  <FiMail className="mr-3 text-slate-400" size={16} />
-                  <span className="text-sm">{mentor.contact.email}</span>
-                </div>
-                <div className="flex items-center text-slate-600">
-                  <FiPhone className="mr-3 text-slate-400" size={16} />
-                  <span className="text-sm">{mentor.contact.phone}</span>
-                </div>
-                <div className="flex items-center text-slate-600">
-                  <FiMapPin className="mr-3 text-slate-400" size={16} />
-                  <span className="text-sm">{mentor.contact.location}</span>
-                </div>
-                <div className="flex space-x-3 pt-2">
-                  <a
-                    href={mentor.contact.github}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <FiGithub size={20} />
-                  </a>
-                  <a
-                    href={mentor.contact.linkedin}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <FiLinkedin size={20} />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column - Main Info */}
-            <div className="md:w-2/3 p-5 sm:p-8">
-              {/* Статистика */}
-              <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-8">
-                <div className="text-center">
-                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
-                    <FiBriefcase className="mr-2 text-brand-600" />
-                    <span className="text-2xl font-bold text-slate-900">
-                      {mentor.statistics.experience}
-                    </span>
-                  </div>
-                  <p className="text-slate-600 text-xs sm:text-sm">Опыт работы</p>
-                </div>
-                <div className="text-center">
-                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
-                    <FiUsers className="mr-2 text-brand-600" />
-                    <span className="text-2xl font-bold text-slate-900">
-                      {mentor.statistics.students}
-                    </span>
-                  </div>
-                  <p className="text-slate-600 text-xs sm:text-sm">Выпускников</p>
-                </div>
-                <div className="text-center">
-                  <div className="flex flex-col items-center justify-center gap-1 mb-2 sm:flex-row sm:gap-0">
-                    <FiClock className="mr-2 text-brand-600" />
-                    <span className="text-2xl font-bold text-slate-900">
-                      {mentor.statistics.employment}
-                    </span>
-                  </div>
-                  <p className="text-slate-600 text-xs sm:text-sm">Трудоустройство</p>
-                </div>
-              </div>
-
-              {/* О преподавателе */}
-              <div className="mb-8">
-                <h2 className="text-xl font-bold text-slate-900 mb-4">
-                  О преподавателе
-                </h2>
-                <p className="text-slate-600 leading-relaxed mb-4">
-                  {mentor.bio}
-                </p>
-                <p className="text-slate-600 leading-relaxed">
-                  {mentor.extendedBio}
-                </p>
-              </div>
-
-              {/* Преподаваемый курс */}
-              <div className="border-l-2 border-sun-400 pl-5 py-1">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3 flex items-center">
-                  <FiBookOpen className="mr-3 text-brand-600" />
-                  Преподаваемый курс:
-                </h3>
-                <p className="text-slate-700 font-medium text-lg">
-                  {mentor.teacher}
-                </p>
-              </div>
-            </div>
+        <header className="mb-12 grid gap-6 sm:grid-cols-[14rem_1fr] sm:gap-10">
+          <img
+            src={mentor.image}
+            alt=""
+            className="aspect-square w-full max-w-56 object-cover"
+          />
+          <div className="self-end">
+            <h1 className="font-display text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
+              {mentor.name}
+            </h1>
+            <p className="mt-3 text-lg text-slate-800">Ведёт: {mentor.teacher}</p>
+            <p className="mt-1 text-slate-600">
+              {mentor.profession}, опыт {mentor.experience}
+            </p>
+            <p className="mt-4 max-w-2xl leading-relaxed text-slate-700">{mentor.bio}</p>
           </div>
-        </div>
+        </header>
 
         <section className="mb-10">
-          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">Чему вы научитесь</h2>
-          <ul className="grid gap-x-10 gap-y-3 md:grid-cols-2">
+          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">Чему научит</h2>
+          <ul className="list-disc gap-x-12 space-y-2 pl-5 text-slate-800 marker:text-slate-400 md:columns-2">
             {mentor.learningOutcomes.map((outcome) => (
-              <li key={outcome} className="flex items-start gap-3 text-slate-700">
-                <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                {outcome}
-              </li>
+              <li key={outcome}>{outcome}</li>
             ))}
           </ul>
         </section>
 
         <section className="mb-10">
           <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
-            Программа по курсам
+            Программа
           </h2>
           <div className="border-b border-slate-300">
             {mentor.courseProgram.map((year) => (
@@ -258,7 +130,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
 
         <section>
           <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
-            Подробнее о преподавателе
+            О преподавателе
           </h2>
           <div className="border-b border-slate-300">
             <Fold title="Расписание и консультации">
@@ -287,16 +159,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
               </div>
             </Fold>
             <Fold title="Чем владеет">
-              <ul className="flex flex-wrap gap-2">
-                {mentor.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-800"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
+              <p className="max-w-2xl leading-relaxed text-slate-700">{mentor.skills.join(", ")}</p>
             </Fold>
           </div>
         </section>
@@ -304,35 +167,20 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
           aria-label="Другие преподаватели"
           className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-300 pt-6 sm:flex-row"
         >
-          {prevMentor ? (
-            <button
-              type="button"
-              onClick={() => navigate(pathKeys.mentors.byId(prevMentor.id))}
-              className="group flex cursor-pointer items-center gap-4 rounded-lg border border-slate-300 bg-white px-5 py-4 text-left transition-colors hover:border-brand-600 sm:max-w-xs"
-            >
-              <ArrowLeft size={18} className="shrink-0 text-slate-500 group-hover:text-brand-600" />
-              <span className="min-w-0">
-                <span className="block text-xs text-slate-500">Предыдущий преподаватель</span>
-                <span className="block truncate font-semibold text-slate-900">{prevMentor.name}</span>
-                <span className="block truncate text-xs text-slate-500">{prevMentor.profession}</span>
-              </span>
-            </button>
-          ) : (
-            <span />
-          )}
-          {nextMentor && (
-            <button
-              type="button"
-              onClick={() => navigate(pathKeys.mentors.byId(nextMentor.id))}
-              className="group flex cursor-pointer items-center justify-end gap-4 rounded-lg border border-slate-300 bg-white px-5 py-4 text-right transition-colors hover:border-brand-600 sm:max-w-xs"
-            >
-              <span className="min-w-0">
-                <span className="block text-xs text-slate-500">Следующий преподаватель</span>
-                <span className="block truncate font-semibold text-slate-900">{nextMentor.name}</span>
-                <span className="block truncate text-xs text-slate-500">{nextMentor.profession}</span>
-              </span>
-              <ArrowRight size={18} className="shrink-0 text-slate-500 group-hover:text-brand-600" />
-            </button>
+          {[prevMentor, nextMentor].map((m, i) =>
+            m ? (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => navigate(pathKeys.mentors.byId(m.id))}
+                className={`cursor-pointer py-1 text-left text-slate-600 ${i ? "sm:ml-auto sm:text-right" : ""}`}
+              >
+                {i ? "Следующий" : "Предыдущий"}
+                <span className="block font-semibold text-slate-900 underline underline-offset-4">
+                  {m.name}
+                </span>
+              </button>
+            ) : null,
           )}
         </nav>
       </div>
