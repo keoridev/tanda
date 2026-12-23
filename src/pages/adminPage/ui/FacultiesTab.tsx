@@ -1,11 +1,10 @@
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import React, { useState } from "react";
 import { useTandaConfigStore } from "~entities/tanda-config";
-import { Field, Row } from "./kit";
+import { Badge, Field, Group, Lead, Row } from "./kit";
 import {
   dangerBtn,
   inputCls,
-  linkBtn,
   primaryBtn,
   secondaryBtn,
 } from "./styles";
@@ -48,11 +47,12 @@ export const FacultiesTab: React.FC = () => {
           onClick={() => toggle(addFaculty())}
           className={primaryBtn}
         >
+          <Plus aria-hidden="true" className="h-5 w-5" />
           Добавить направление
         </button>
       </div>
 
-      <div className="border-t border-slate-100">
+      <div className="space-y-2">
         {faculties.map((fac, idx) => {
           const open = expandedId === fac.id;
           const hasWeights = skills.some(
@@ -74,11 +74,16 @@ export const FacultiesTab: React.FC = () => {
               open={open}
               onToggle={() => toggle(open ? null : fac.id)}
               muted={!fac.enabled}
+              lead={<Lead>{fac.code || idx + 1}</Lead>}
               title={fac.name}
               meta={
-                !fac.enabled ? "скрыт" : !hasWeights ? "нет весов" : fac.code
+                <>
+                  {fac.enabled && !hasWeights && <Badge warn>Нет весов</Badge>}
+                  <span className="line-clamp-1">{fac.professions.join(", ")}</span>
+                </>
               }
             >
+              <Group title="Основное">
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="sm:col-span-2">
                   <Field label="Название">
@@ -110,14 +115,14 @@ export const FacultiesTab: React.FC = () => {
                   />
                 </Field>
               </div>
+              </Group>
 
-              <div>
-                <p className="mb-1 text-xs text-slate-500">Профессии</p>
+              <Group title="Профессии">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {fac.professions.map((prof) => (
                     <span
                       key={prof}
-                      className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-sm text-slate-800"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 py-1 pl-3 pr-1 text-sm font-medium text-slate-900"
                     >
                       {prof}
                       <button
@@ -130,7 +135,7 @@ export const FacultiesTab: React.FC = () => {
                           })
                         }
                         aria-label={`Удалить «${prof}»`}
-                        className={linkBtn}
+                        className="cursor-pointer rounded-md p-1 text-slate-600 hover:bg-slate-200 hover:text-rose-600"
                       >
                         <X aria-hidden="true" className="h-4 w-4" />
                       </button>
@@ -151,13 +156,12 @@ export const FacultiesTab: React.FC = () => {
                   aria-label="Новая профессия"
                   className={`${inputCls} sm:max-w-sm`}
                 />
-              </div>
+              </Group>
 
-              <div>
-                <p className="mb-1 text-xs text-slate-500">
-                  Веса навыков (0–100): чем больше, тем сильнее навык ведёт к
-                  этому направлению
-                </p>
+              <Group
+                title="Важные навыки"
+                hint="От 0 до 100: чем больше, тем сильнее навык ведёт к этому направлению."
+              >
                 <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
                   {skills.map((skill) => {
                     const weight = Math.max(0, fac.skillWeights[skill.id] || 0);
@@ -191,8 +195,9 @@ export const FacultiesTab: React.FC = () => {
                     );
                   })}
                 </div>
-              </div>
+              </Group>
 
+              <Group title="Что прочитает ученик">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Почему подходит студенту">
                   <textarea
@@ -215,9 +220,10 @@ export const FacultiesTab: React.FC = () => {
                   />
                 </Field>
               </div>
+              </Group>
 
               <details>
-                <summary className="cursor-pointer text-xs text-slate-500">
+                <summary className="cursor-pointer text-sm font-semibold text-slate-900">
                   Картинка и цвет
                 </summary>
                 <div className="mt-2 grid gap-3 sm:grid-cols-4">
@@ -266,12 +272,12 @@ export const FacultiesTab: React.FC = () => {
                 </div>
               </details>
 
-              <div className="flex flex-wrap items-center justify-end gap-4">
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   onClick={() => moveFaculty(fac.id, "up")}
                   disabled={idx === 0}
-                  className={linkBtn}
+                  className={secondaryBtn}
                 >
                   Выше
                 </button>
@@ -279,7 +285,7 @@ export const FacultiesTab: React.FC = () => {
                   type="button"
                   onClick={() => moveFaculty(fac.id, "down")}
                   disabled={idx === faculties.length - 1}
-                  className={linkBtn}
+                  className={secondaryBtn}
                 >
                   Ниже
                 </button>
@@ -290,7 +296,7 @@ export const FacultiesTab: React.FC = () => {
                   }
                   className={secondaryBtn}
                 >
-                  {fac.enabled ? "Скрыть" : "Показать"}
+                  {fac.enabled ? "Скрыть от учеников" : "Показать ученикам"}
                 </button>
                 <button
                   type="button"
@@ -299,7 +305,7 @@ export const FacultiesTab: React.FC = () => {
                       deleteFaculty(fac.id);
                     }
                   }}
-                  className={dangerBtn}
+                  className={`${dangerBtn} sm:ml-auto`}
                 >
                   Удалить
                 </button>

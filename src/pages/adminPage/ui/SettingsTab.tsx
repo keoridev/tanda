@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { isRemote } from "~entities/crm";
 import { useTandaConfigStore } from "~entities/tanda-config";
-import { Field } from "./kit";
+import { Field, Panel } from "./kit";
 import { dangerBtn, inputCls, secondaryBtn } from "./styles";
 
 const Check: React.FC<{
@@ -89,9 +89,8 @@ export const SettingsTab: React.FC = () => {
   };
 
   return (
-    <div className="max-w-xl space-y-8">
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Тест</h2>
+    <div className="max-w-2xl space-y-5">
+      <Panel title="Тест">
         <Check
           label="Переходить к следующему вопросу после ответа"
           checked={settings.autoAdvanceDefault}
@@ -99,11 +98,10 @@ export const SettingsTab: React.FC = () => {
             updateSettings({ autoAdvanceDefault })
           }
         />
-      </section>
+      </Panel>
 
       {!isRemote && (
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-slate-900">PIN админки</h2>
+        <Panel title="PIN админки">
           <Field label="Свой PIN для этого браузера. Если пусто, действует PIN из .env.local">
             <input
               type="text"
@@ -113,13 +111,12 @@ export const SettingsTab: React.FC = () => {
               className={inputCls}
             />
           </Field>
-        </section>
-
+        </Panel>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Копия настроек</h2>
-        <p className="text-xs text-slate-500">
+      <Panel title="Копия настроек">
+        <div className="space-y-3">
+        <p className="text-sm text-slate-600">
           Вопросы, направления и веса сохраняются только в этом браузере. Для
           переноса скачайте файл. Преподаватели и ученики в него не входят.
         </p>
@@ -169,7 +166,8 @@ export const SettingsTab: React.FC = () => {
         >
           Сбросить всё к стандартным
         </button>
-      </section>
+        </div>
+      </Panel>
     </div>
   );
 };

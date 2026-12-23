@@ -7,8 +7,8 @@ import {
   updateTeacher,
 } from "~entities/crm";
 import { useTandaConfigStore } from "~entities/tanda-config";
-import { Field, Row } from "./kit";
-import { inputCls, linkBtn, primaryBtn, secondaryBtn } from "./styles";
+import { Field, Lead, Panel, Row } from "./kit";
+import { inputCls, primaryBtn, secondaryBtn } from "./styles";
 
 /** Ссылка и QR-код преподавателя для конкретной школы */
 const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
@@ -35,7 +35,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
   }, [url]);
 
   return (
-    <div className="space-y-3 rounded-lg bg-slate-50 p-3">
+    <div className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4">
       <Field label="Школа, куда идёте (подставится ученику сама)">
         <input
           value={school}
@@ -47,7 +47,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
       </Field>
       <p className="break-all text-xs text-slate-600">{url}</p>
       {isLocalhost && (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-amber-800">
           Сейчас сайт открыт только на этом компьютере: такая ссылка заработает у
           учеников после публикации сайта.
         </p>
@@ -66,7 +66,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
           {copied ? "Скопировано" : "Копировать ссылку"}
         </button>
         {qr && (
-          <a href={qr} download={`qr-${teacher.name}.png`} className={linkBtn}>
+          <a href={qr} download={`qr-${teacher.name}.png`} className={secondaryBtn}>
             Скачать QR
           </a>
         )}
@@ -131,10 +131,11 @@ export const TeachersTab: React.FC = () => {
   };
 
   const directionName = (id: string) =>
-    faculties.find((f) => f.id === id)?.code || "направление удалено";
+    faculties.find((f) => f.id === id)?.name || "направление удалено";
 
   return (
     <div className="space-y-5">
+      <Panel title="Новый преподаватель" hint="Впишите имя, выберите направление и нажмите «Добавить».">
       <form
         onSubmit={handleAdd}
         className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
@@ -164,6 +165,7 @@ export const TeachersTab: React.FC = () => {
           Добавить
         </button>
       </form>
+      </Panel>
 
       {error && (
         <p role="alert" className="text-sm text-rose-600">
@@ -178,15 +180,19 @@ export const TeachersTab: React.FC = () => {
           Добавьте первого преподавателя: он появится в списке у учеников.
         </p>
       ) : (
-        <div className="border-t border-slate-100">
+        <div className="space-y-2">
+          <h2 className="pt-2 font-display text-lg font-bold text-slate-900">
+            Список преподавателей: {teachers.length}
+          </h2>
           {teachers.map((t) => (
             <Row
               key={t.id}
               open={expandedId === t.id}
               onToggle={() => setExpandedId(expandedId === t.id ? null : t.id)}
               muted={!t.active}
+              lead={<Lead>{t.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</Lead>}
               title={t.name}
-              meta={t.active ? directionName(t.directionId) : "скрыт"}
+              meta={directionName(t.directionId)}
             >
               <Field label="Направление">
                 <select
@@ -212,7 +218,7 @@ export const TeachersTab: React.FC = () => {
                 onClick={() =>
                   run(() => updateTeacher(t.id, { active: !t.active }))
                 }
-                className={linkBtn}
+                className={secondaryBtn}
               >
                 {t.active
                   ? "Убрать из списка учеников (отчёт сохранится)"

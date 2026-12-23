@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Plus } from "lucide-react";
 import {
   AVAILABLE_ICON_NAMES,
   calculateMaxPossiblePerSkill,
@@ -22,11 +23,12 @@ export const SkillsTab: React.FC = () => {
     <div className="space-y-4">
       <div className="flex justify-end">
         <button type="button" onClick={() => addSkill()} className={primaryBtn}>
+          <Plus aria-hidden="true" className="h-5 w-5" />
           Добавить навык
         </button>
       </div>
 
-      <div className="border-t border-slate-100">
+      <div className="space-y-2">
         {skills.map((skill) => {
           const open = expandedId === skill.id;
           return (
@@ -34,16 +36,17 @@ export const SkillsTab: React.FC = () => {
               key={skill.id}
               open={open}
               onToggle={() => setExpandedId(open ? null : skill.id)}
-              title={
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: skill.color }}
-                  />
-                  {skill.name}
+              lead={
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white"
+                  style={{ backgroundColor: skill.color }}
+                >
+                  {renderSkillIcon(skill.iconName, 18)}
                 </span>
               }
-              meta={`до ${maxPerSkill[skill.id] || 0} баллов`}
+              title={skill.name}
+              meta={`Можно набрать до ${maxPerSkill[skill.id] || 0} баллов`}
             >
               <Field label="Название">
                 <input
@@ -66,7 +69,7 @@ export const SkillsTab: React.FC = () => {
               </Field>
 
               <div>
-                <p className="mb-1 text-xs text-slate-500">Иконка и цвет</p>
+                <p className="mb-1.5 text-sm font-semibold text-slate-800">Иконка и цвет</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {AVAILABLE_ICON_NAMES.map((iconName) => (
                     <button

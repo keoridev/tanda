@@ -24,11 +24,11 @@ const Table: React.FC<{ head: string[]; children: React.ReactNode }> = ({
   <div className="overflow-x-auto">
     <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-slate-200 text-xs text-slate-500">
+        <tr className="bg-slate-100 text-xs text-slate-900">
           {head.map((h, i) => (
             <th
               key={h}
-              className={`py-2 font-normal ${i === 0 ? "pr-3 text-left" : "px-2 text-right"}`}
+              className={`py-2.5 font-bold ${i === 0 ? "pl-3 pr-3 text-left" : "px-2 text-right"}`}
             >
               {h}
             </th>
@@ -149,11 +149,11 @@ export const ReportTab: React.FC = () => {
     ["Учеников привели", report.totals.students],
     ["Школ", report.totals.schools],
   ];
-  const card = "bg-white p-4 sm:p-6";
+  const card = "min-w-0 rounded-xl border border-slate-300 bg-white p-4 sm:p-5";
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-300 bg-white p-4">
         <Field label="С даты">
           <input
             type="date"
@@ -182,11 +182,11 @@ export const ReportTab: React.FC = () => {
       )}
 
       <section>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {totals.map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse justify-end">
-              <dt className="text-sm text-slate-600">{label}</dt>
-              <dd className="font-display text-4xl font-bold text-slate-900 sm:text-5xl">
+            <div key={label} className="flex flex-col-reverse justify-end rounded-xl border border-slate-300 bg-white p-4">
+              <dt className="text-sm font-semibold text-slate-800">{label}</dt>
+              <dd className="font-display text-4xl font-extrabold text-brand-700 sm:text-5xl">
                 <CountUp value={value} />
               </dd>
             </div>
@@ -201,12 +201,12 @@ export const ReportTab: React.FC = () => {
 
       <section className="grid gap-5 lg:grid-cols-2">
         <div className={`${card} lg:col-span-2`}>
-          <h2 className="font-semibold text-slate-900">Ученики по дням</h2>
+          <h2 className="font-display text-lg font-bold text-slate-900">Ученики по дням</h2>
           <p className="mb-3 text-xs text-slate-500">Последние 30 дней, когда были заявки.</p>
           <DaysChart applications={applications} />
         </div>
         <div className={card}>
-          <h2 className="mb-4 font-semibold text-slate-900">Кто привёл больше всех</h2>
+          <h2 className="mb-4 font-display text-lg font-bold text-slate-900">Кто привёл больше всех</h2>
           <BarList
             empty="Пока никто не привёл учеников."
             rows={report.teachers.slice(0, 8).map((r) => ({
@@ -217,11 +217,11 @@ export const ReportTab: React.FC = () => {
           />
         </div>
         <div className={card}>
-          <h2 className="mb-4 font-semibold text-slate-900">Из каких школ</h2>
+          <h2 className="mb-4 font-display text-lg font-bold text-slate-900">Из каких школ</h2>
           <BarList empty="Школ пока нет." tone="sun" rows={topSchools(applications)} />
         </div>
         <div className={`${card} lg:col-span-2`}>
-          <h2 className="font-semibold text-slate-900">Что тест советует ученикам</h2>
+          <h2 className="font-display text-lg font-bold text-slate-900">Что тест советует ученикам</h2>
           <p className="mb-4 text-xs text-slate-500">
             Куда ученикам подходит больше всего по результатам теста. Помогает понять, на какие направления есть интерес.
           </p>
@@ -239,7 +239,7 @@ export const ReportTab: React.FC = () => {
 
       <section className={card}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-900">
+          <h2 className="font-display text-lg font-bold text-slate-900">
             По преподавателям
           </h2>
           <button type="button" onClick={exportTeachers} className={secondaryBtn}>
@@ -248,8 +248,8 @@ export const ReportTab: React.FC = () => {
         </div>
         <Table head={["Преподаватель", "Мастер-классов", "Учеников"]}>
           {report.teachers.map((r) => (
-            <tr key={r.teacher.id} className="border-b border-slate-100">
-              <td className="py-2 pr-3">
+            <tr key={r.teacher.id} className="border-b border-slate-200 hover:bg-slate-50">
+              <td className="py-2.5 pl-3 pr-3">
                 <span className="text-slate-900">{r.teacher.name}</span>
                 <span className="block text-xs text-slate-500">
                   {[direction(r.teacher.directionId)?.code, ...r.schools]
@@ -265,7 +265,7 @@ export const ReportTab: React.FC = () => {
       </section>
 
       <section className={card}>
-        <h2 className="mb-2 font-semibold text-slate-900">
+        <h2 className="mb-2 font-display text-lg font-bold text-slate-900">
           По направлениям
         </h2>
         <Table
@@ -280,8 +280,8 @@ export const ReportTab: React.FC = () => {
           {faculties.map((f) => {
             const row = report.directions.find((d) => d.directionId === f.id);
             return (
-              <tr key={f.id} className="border-b border-slate-100">
-                <td className="py-2 pr-3 text-slate-900" title={f.name}>
+              <tr key={f.id} className="border-b border-slate-200 hover:bg-slate-50">
+                <td className="py-2.5 pl-3 pr-3 text-slate-900" title={f.name}>
                   {f.name}
                 </td>
                 <td className={num}>{row?.teachers ?? 0}</td>
@@ -298,7 +298,7 @@ export const ReportTab: React.FC = () => {
 
       <section className={card}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-900">
+          <h2 className="font-display text-lg font-bold text-slate-900">
             Ученики ({applications.length})
           </h2>
           <button type="button" onClick={exportStudents} className={secondaryBtn}>

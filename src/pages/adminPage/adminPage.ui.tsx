@@ -1,5 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import {
+  BarChart3,
+  CircleHelp,
+  ExternalLink,
+  GraduationCap,
+  LogOut,
+  Menu,
+  Play,
+  Puzzle,
+  Scale,
+  Settings,
+  Users,
+  X,
+} from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ORGS, useTandaConfigStore } from "~entities/tanda-config";
@@ -18,7 +31,7 @@ import { EASE } from "~shared/ui/motion";
 import { LogoMark } from "~shared/ui/logo";
 import { ThemeToggle } from "~shared/ui/theme-toggle";
 const sideLink =
-  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-100";
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-white/85 hover:bg-white/10 hover:text-white";
 
 type AdminTabId =
   | "report"
@@ -33,6 +46,7 @@ interface AdminTab {
   id: AdminTabId;
   label: string;
   short: string;
+  icon: React.ElementType;
   hint: string;
 }
 
@@ -41,23 +55,23 @@ const GROUPS: { title: string; tabs: AdminTab[] }[] = [
   {
     title: "Работа с учениками",
     tabs: [
-      { id: "report", label: "Отчёт", short: "Сколько учеников пришло", hint: "Сколько мастер-классов провёл каждый преподаватель, сколько учеников и из каких школ. Выберите период и скачайте таблицу для Excel." },
-      { id: "teachers", label: "Преподаватели", short: "Список и QR-коды", hint: "Добавьте преподавателя, впишите школу перед выездом и покажите ученикам QR-код: преподаватель и школа подставятся в форму сами." },
+      { id: "report", label: "Отчёт", short: "Сколько учеников пришло", icon: BarChart3, hint: "Сколько мастер-классов провёл каждый преподаватель, сколько учеников и из каких школ. Выберите период и скачайте таблицу для Excel." },
+      { id: "teachers", label: "Преподаватели", short: "Список и QR-коды", icon: Users, hint: "Добавьте преподавателя, впишите школу перед выездом и покажите ученикам QR-код: преподаватель и школа подставятся в форму сами." },
     ],
   },
   {
     title: "Что видит ученик",
     tabs: [
-      { id: "questions", label: "Вопросы", short: "Вопросы и ответы теста", hint: "Вопросы теста и варианты ответов. Каждый ответ добавляет баллы к навыкам." },
-      { id: "faculties", label: "Направления", short: "Описание и профессии", hint: "Описание, профессии, срок обучения и картинка каждого направления: это видят ученики." },
-      { id: "skills", label: "Навыки", short: "Названия и цвета", hint: "Названия и цвета навыков, которые показываются ученику в результате." },
-      { id: "matrix", label: "Веса", short: "Как считается процент", hint: "Какие навыки важны для каждого направления. От этого зависит процент совпадения." },
+      { id: "questions", label: "Вопросы", short: "Вопросы и ответы теста", icon: CircleHelp, hint: "Вопросы теста и варианты ответов. Каждый ответ добавляет баллы к навыкам." },
+      { id: "faculties", label: "Направления", short: "Описание и профессии", icon: GraduationCap, hint: "Описание, профессии, срок обучения и картинка каждого направления: это видят ученики." },
+      { id: "skills", label: "Навыки", short: "Названия и цвета", icon: Puzzle, hint: "Названия и цвета навыков, которые показываются ученику в результате." },
+      { id: "matrix", label: "Веса", short: "Как считается процент", icon: Scale, hint: "Какие навыки важны для каждого направления. От этого зависит процент совпадения." },
     ],
   },
   {
     title: "Система",
     tabs: [
-      { id: "settings", label: "Настройки", short: "Копия и сброс", hint: "Резервная копия настроек и сброс к исходным." },
+      { id: "settings", label: "Настройки", short: "Копия и сброс", icon: Settings, hint: "Резервная копия настроек и сброс к исходным." },
     ],
   },
 ];
@@ -107,17 +121,17 @@ export const AdminPage: React.FC = () => {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pb-4 pt-5">
-        <span className="flex items-center gap-2.5 font-display font-bold text-slate-900">
+        <span className="flex items-center gap-2.5 font-display text-lg font-bold text-white">
           <LogoMark className="h-9 w-9" />
           Админка
         </span>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle className="text-white! hover:bg-white/15!" />
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label="Закрыть меню"
-            className="cursor-pointer rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            className="cursor-pointer rounded-lg p-2 text-white hover:bg-white/15 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -125,8 +139,8 @@ export const AdminPage: React.FC = () => {
       </div>
 
       <div className="px-5 pb-4">
-        <p className="mb-1.5 text-sm font-semibold text-slate-900">Система</p>
-        <div role="group" aria-label="Система" className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+        <p className="mb-1.5 text-sm font-semibold text-white/75">Что настраиваем</p>
+        <div role="group" aria-label="Система" className="grid grid-cols-2 gap-1 rounded-lg border border-white/25 p-1">
           {ORGS.map((o) => (
             <button
               key={o.id}
@@ -134,22 +148,19 @@ export const AdminPage: React.FC = () => {
               aria-pressed={org === o.id}
               onClick={() => setOrg(o.id)}
               className={`cursor-pointer rounded-md px-2 py-1.5 text-sm font-semibold transition-colors ${
-                org === o.id ? "bg-white text-brand-700 shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                org === o.id ? "bg-[#fff] text-[#10241a]" : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               {o.name}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs leading-snug text-slate-600">
-          Всё ниже относится только к выбранной системе: {orgInfo?.kind.toLowerCase()}.
-        </p>
       </div>
 
       <nav aria-label="Разделы админки" className="flex-1 overflow-y-auto px-3 pb-4">
         {GROUPS.map((g) => (
           <div key={g.title} className="mt-4 first:mt-0">
-            <p className="px-2 pb-1 text-xs font-semibold text-slate-500">{g.title}</p>
+            <p className="px-2 pb-1.5 text-xs font-semibold text-white/65">{g.title}</p>
             <ul className="space-y-0.5">
               {g.tabs.map((tab) => {
                 const on = activeTab === tab.id;
@@ -163,21 +174,14 @@ export const AdminPage: React.FC = () => {
                         setMenuOpen(false);
                         window.scrollTo({ top: 0 });
                       }}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
-                        on ? "text-slate-900" : "text-slate-700 hover:bg-slate-100"
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
+                        on ? "bg-sun-400 text-ink" : "text-white hover:bg-white/10"
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`relative mt-0.5 h-4 w-4 shrink-0 self-start rounded-full border-2 ${on ? "border-slate-900" : "border-slate-400"}`}
-                      >
-                        <span
-                          className={`absolute -inset-[2.5px] rounded-full bg-slate-900 transition-transform duration-200 motion-reduce:transition-none ${on ? "scale-100" : "scale-0"}`}
-                        />
-                      </span>
+                      <tab.icon aria-hidden="true" className={`h-5 w-5 shrink-0 ${on ? "" : "text-white/70"}`} />
                       <span className="min-w-0">
-                        <span className={`block text-sm ${on ? "font-bold" : "font-semibold"}`}>{tab.label}</span>
-                        <span className="block truncate text-xs text-slate-500">{tab.short}</span>
+                        <span className={`block ${on ? "font-bold" : "font-semibold"}`}>{tab.label}</span>
+                        <span className={`block truncate text-xs ${on ? "" : "text-white/65"}`}>{tab.short}</span>
                       </span>
                     </button>
                   </li>
@@ -188,15 +192,15 @@ export const AdminPage: React.FC = () => {
         ))}
       </nav>
 
-      <div className="space-y-0.5 border-t border-slate-200 px-3 py-3">
+      <div className="space-y-0.5 border-t border-white/15 px-3 py-3">
         <button type="button" onClick={() => navigate("/test")} className={sideLink}>
-          Пройти тест как ученик
+          <Play aria-hidden="true" className="h-4 w-4" /> Пройти тест как ученик
         </button>
         <button type="button" onClick={() => navigate("/")} className={sideLink}>
-          Открыть сайт
+          <ExternalLink aria-hidden="true" className="h-4 w-4" /> Открыть сайт
         </button>
         <button type="button" onClick={exit} className={sideLink}>
-          Выйти
+          <LogOut aria-hidden="true" className="h-4 w-4" /> Выйти
         </button>
 
       </div>
@@ -206,22 +210,22 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-surface lg:flex">
       {/* Боковое меню на компьютере */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-200 bg-white lg:block">
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 bg-ink lg:block">
         {sidebar}
       </aside>
 
       {/* На телефоне: верхняя полоса и выезжающее меню */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-3 text-white lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="Открыть меню"
-          className="cursor-pointer rounded-lg border border-slate-300 p-2 text-slate-700"
+          className="cursor-pointer rounded-lg border border-white/30 p-2 text-white"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <span className="font-display font-bold text-slate-900">{currentTab.label}</span>
-        <span className="ml-auto text-sm text-slate-600">{orgInfo?.name}</span>
+        <span className="font-display font-bold">{currentTab.label}</span>
+        <span className="ml-auto text-sm font-semibold">{orgInfo?.name}</span>
       </header>
       <AnimatePresence>
       {menuOpen && (
@@ -240,7 +244,7 @@ export const AdminPage: React.FC = () => {
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ duration: 0.28, ease: EASE }}
-            className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-white"
+            className="absolute inset-y-0 left-0 w-[85%] max-w-xs bg-ink"
           >
             {sidebar}
           </motion.aside>
@@ -249,16 +253,18 @@ export const AdminPage: React.FC = () => {
       </AnimatePresence>
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
-        <div className="mx-auto max-w-5xl">
-        <div className="mb-6">
-          <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">{currentTab.label}</h1>
-          <p className="mt-1 max-w-3xl text-slate-600">{currentTab.hint}</p>
-          <p className="mt-2 text-slate-600">
-            Вы редактируете: <b>{orgInfo?.name}</b>, {orgInfo?.kind.toLowerCase()}
+        <div className="mx-auto max-w-6xl">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b-2 border-slate-300 pb-5">
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">{currentTab.label}</h1>
+            <p className="mt-1.5 max-w-2xl text-slate-700">{currentTab.hint}</p>
+          </div>
+          <p className="rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white">
+            {orgInfo?.kind} {orgInfo?.name}
           </p>
         </div>
         {!isRemote && (activeTab === "report" || activeTab === "teachers") && (
-          <p className="mb-6 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="mb-5 rounded-xl border border-amber-800/40 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
             Общая база не подключена: преподаватели и ученики видны только на
             этом компьютере. Как подключить: файл SUPABASE.md.
           </p>

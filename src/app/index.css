@@ -96,7 +96,9 @@
 .dark .bg-white {
   background-color: var(--card-bg);
 }
-.dark [class*="bg-white/"] {
+.dark [class~="bg-white/60"],
+.dark [class~="bg-white/80"],
+.dark [class~="bg-white/95"] {
   background-color: color-mix(in oklab, #0a0a0a 92%, transparent);
 }
 /* Главные кнопки в тёмной теме: белый фон и чёрный текст */
