@@ -1,13 +1,16 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   addTeacher,
   buildTeacherLink,
+  hasCard,
   listTeachers,
   Teacher,
   updateTeacher,
 } from "~entities/crm";
 import { useTandaConfigStore } from "~entities/tanda-config";
-import { Field, Lead, Panel, Row } from "./kit";
+import { legacyTeachers, TeacherPhoto } from "~features/tandaMentor";
+import { Badge, Field, Group, Panel, Row } from "./kit";
+import { TeacherForm } from "./TeacherForm";
 import { inputCls, primaryBtn, secondaryBtn } from "./styles";
 
 /** Ссылка и QR-код преподавателя для конкретной школы */
@@ -94,6 +97,16 @@ export const TeachersTab: React.FC = () => {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const dirty = useRef(false);
+  const onDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
+  /** Открыть другую строку; несохранённое не теряем молча */
+  const open = (id: string | null) => {
+    if (dirty.current && !window.confirm("Изменения не сохранены. Закрыть без сохранения?")) return;
+    setExpandedId(id);
+  };
+
   const reload = useCallback(
     () =>
       listTeachers(true, org)
@@ -105,7 +118,7 @@ export const TeachersTab: React.FC = () => {
     reload();
   }, [reload]);
 
-  const run = async (action: () => Promise<void>) => {
+  const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
     try {
@@ -125,17 +138,28 @@ export const TeachersTab: React.FC = () => {
       return;
     }
     run(async () => {
-      await addTeacher(name.trim(), directionId, org);
+      const id = await addTeacher(name.trim(), directionId, org);
       setName("");
+      // сразу открываем карточку, чтобы заполнить остальное
+      if (!dirty.current) setExpandedId(id);
     });
   };
+
+  // вписанные в код сайта, которых ещё нет в списке
+  const missing = legacyTeachers.filter(
+    (l) => teachers && !teachers.some((t) => t.profile?.legacyId === l.id),
+  );
+  const importLegacy = () =>
+    run(async () => {
+      for (const t of missing) await addTeacher(t.name, t.directionId, org, t.profile);
+    });
 
   const directionName = (id: string) =>
     faculties.find((f) => f.id === id)?.name || "направление удалено";
 
   return (
     <div className="space-y-5">
-      <Panel title="Новый преподаватель" hint="Впишите имя, выберите направление и нажмите «Добавить».">
+      <Panel title="Новый преподаватель" hint="Впишите имя, выберите направление и нажмите «Добавить». Ниже откроется карточка: фото, предмет, рассказ о себе.">
       <form
         onSubmit={handleAdd}
         className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
@@ -167,6 +191,25 @@ export const TeachersTab: React.FC = () => {
       </form>
       </Panel>
 
+      {missing.length > 0 && (
+        <Panel
+          title="Преподаватели из старых данных сайта"
+          hint={
+            teachers?.some((t) => t.active && hasCard(t))
+              ? "Ученики их больше не видят: на сайте только карточки из списка ниже."
+              : "Сейчас ученики видят их. Как только вы заполните первую карточку, на сайте останется только ваш список."
+          }
+        >
+          <p className="text-sm text-slate-700">{missing.map((t) => t.name).join(", ")}</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Перенесите их, чтобы менять данные здесь. Они появятся и в списке «Кто проводил мастер-класс».
+          </p>
+          <button type="button" disabled={busy} onClick={importLegacy} className={`${secondaryBtn} mt-3`}>
+            Перенести в список
+          </button>
+        </Panel>
+      )}
+
       {error && (
         <p role="alert" className="text-sm text-rose-600">
           {error}
@@ -188,30 +231,29 @@ export const TeachersTab: React.FC = () => {
             <Row
               key={t.id}
               open={expandedId === t.id}
-              onToggle={() => setExpandedId(expandedId === t.id ? null : t.id)}
+              onToggle={() => open(expandedId === t.id ? null : t.id)}
               muted={!t.active}
-              lead={<Lead>{t.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</Lead>}
+              lead={<TeacherPhoto teacher={t} className="h-11 w-11 rounded-lg border-2 text-sm" />}
               title={t.name}
-              meta={directionName(t.directionId)}
+              meta={
+                <>
+                  {t.active && !hasCard(t) && <Badge warn>Карточка не заполнена</Badge>}
+                  {directionName(t.directionId)}
+                </>
+              }
             >
-              <Field label="Направление">
-                <select
-                  value={t.directionId}
-                  onChange={(e) =>
-                    run(() =>
-                      updateTeacher(t.id, { directionId: e.target.value }),
-                    )
-                  }
-                  className={inputCls}
-                >
-                  {faculties.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {t.active && <ShareLink teacher={t} />}
+              <TeacherForm
+                teacher={t}
+                faculties={faculties}
+                busy={busy}
+                onDirty={onDirty}
+                onSave={(patch) => run(() => updateTeacher(t.id, patch))}
+              />
+              {t.active && (
+                <Group title="Ссылка и QR-код для мастер-класса">
+                  <ShareLink teacher={t} />
+                </Group>
+              )}
               <button
                 type="button"
                 disabled={busy}
@@ -221,8 +263,8 @@ export const TeachersTab: React.FC = () => {
                 className={secondaryBtn}
               >
                 {t.active
-                  ? "Убрать из списка учеников (отчёт сохранится)"
-                  : "Вернуть в список"}
+                  ? "Скрыть от учеников (отчёт сохранится)"
+                  : "Снова показывать ученикам"}
               </button>
             </Row>
           ))}

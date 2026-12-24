@@ -1,7 +1,6 @@
 import { learningPaths } from "~entities/learning-path";
 import { professionsData } from "~entities/profession/types";
 import { techStacks } from "~entities/tech-stack";
-import { mentors } from "~features/tandaMentor/model/data/mentorData";
 import { professionData as salaries } from "~features/tandaSalaryInfo/model/data/salaryInfoData";
 
 /**
@@ -15,7 +14,6 @@ const LINKS: Record<
     path?: string;
     tech?: string;
     forecast?: string;
-    mentors?: string[];
   }
 > = {
   "dir-pi": {
@@ -23,27 +21,23 @@ const LINKS: Record<
     path: "Frontend-разработчик (2025)",
     tech: "Frontend разработчик",
     forecast: "frontend",
-    mentors: ["kanybekov-m", "sartov-a"],
   },
   "dir-design": {
     salary: "UX/UI дизайнер",
     path: "UX/UI дизайнер (2025)",
     tech: "UX/UI дизайнер",
     forecast: "ux-ui",
-    mentors: ["konurbaev-a"],
   },
   "dir-po": {
     salary: "Backend разработчик",
     path: "Backend-разработчик (2025)",
     tech: "Backend разработчик",
     forecast: "backend",
-    mentors: ["karimov-e", "kadyrmyshev-a"],
   },
   "dir-asoiu": {
     salary: "Специалист по базам данных",
     tech: "Базы данных",
     forecast: "database",
-    mentors: ["asanov-k"],
   },
   "dir-to": { path: "DevOps/SRE (2025)" },
   "dir-mgmt": {
@@ -127,7 +121,6 @@ export const getDirectionInfo = (directionId: string) => {
   const path = learningPaths.find((p) => p.profession === link.path);
   const tech = techStacks.find((t) => t.profession === link.tech);
   const forecast = professionsData.find((p) => p.id === link.forecast);
-  const people = mentors.filter((m) => link.mentors?.includes(m.id));
 
   const articles = [
     ...(salary && isRealLink(salary.link)
@@ -138,5 +131,5 @@ export const getDirectionInfo = (directionId: string) => {
     .filter((a, i, all) => all.findIndex((b) => b.url === a.url) === i)
     .slice(0, 8);
 
-  return { salary, path, tech, forecast, mentors: people, articles };
+  return { salary, path, tech, forecast, articles };
 };

@@ -1,12 +1,34 @@
 import type { OrgId } from "~entities/tanda-config";
 
+/** Карточка преподавателя, которую видит ученик. Все поля заполняются в админке */
+export interface TeacherProfile {
+  /** Сжатое фото (data:image/jpeg) или путь к файлу сайта */
+  photo?: string;
+  subject?: string;
+  position?: string;
+  experience?: string;
+  bio?: string;
+  outcomes?: string[];
+  program?: string[];
+  education?: string[];
+  schedule?: string[];
+  /** Перенесён из старых данных сайта: старая ссылка на страницу продолжает работать */
+  legacyId?: string;
+}
+
 export interface Teacher {
   id: string;
   name: string;
   directionId: string;
   active: boolean;
   org: OrgId;
+  /** Приходит только из listTeachers для админа и listTeacherCards */
+  profile?: TeacherProfile;
 }
+
+/** Есть что показать ученику, кроме имени */
+export const hasCard = ({ profile }: Teacher) =>
+  Boolean(profile && (profile.photo || profile.subject || profile.bio));
 
 export interface NewApplication {
   name: string;

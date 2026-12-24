@@ -28,6 +28,15 @@
 посторонним только видеть список преподавателей и отправлять заявку.
 Ключ **service_role / secret** сюда вставлять нельзя.
 
+Если база создана раньше, чем в админке появились карточки преподавателей,
+выполните один раз в **SQL Editor**:
+
+```sql
+alter table public.teachers add column profile jsonb not null default '{}'
+  check (octet_length(profile::text) <= 400000);
+grant select (profile) on public.teachers to anon;
+```
+
 ## Проверка после подключения
 
 1. Откройте `/admin`, войдите, добавьте преподавателя.

@@ -12,7 +12,8 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react";
-import { FacultyMatchResult } from "~entities/tanda-config";
+import { FacultyMatchResult, useTandaConfigStore } from "~entities/tanda-config";
+import { TeacherPhoto, useTeacherCards } from "~features/tandaMentor";
 import { getDirectionInfo, getDirectionMeta } from "../directionInfo";
 
 /** Отметка, что ученик ушёл к преподавателю из подробностей */
@@ -85,6 +86,8 @@ const som = (n: number) => `${n.toLocaleString("ru-RU")} сом`;
 export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
   const { faculty, contributions } = match;
   const info = getDirectionInfo(faculty.id);
+  const org = useTandaConfigStore((s) => s.org);
+  const teachers = useTeacherCards(org).filter((t) => t.directionId === faculty.id);
   const meta = getDirectionMeta(faculty.id);
   const important = contributions.filter((c) => c.weightSharePercent >= 10);
   const tools = info.tech
@@ -180,27 +183,22 @@ export const DirectionDetails = ({ match }: { match: FacultyMatchResult }) => {
           </table>
         </Fold>
 
-        {info.mentors.length > 0 && (
+        {teachers.length > 0 && (
           <Fold title="Кто преподаёт" icon={Users} color="bg-mint">
             <ul className="space-y-3">
-              {info.mentors.map((m) => (
+              {teachers.map((m) => (
                 <li key={m.id}>
                   <Link
                     to={`/mentors/${m.id}`}
                     onClick={() => sessionStorage.setItem(BACK_KEY, "1")}
                     className="group/m flex items-center gap-4"
                   >
-                    <img
-                      src={m.image}
-                      alt=""
-                      loading="lazy"
-                      className="h-16 w-16 shrink-0 rounded-xl border-2 border-night object-cover"
-                    />
+                    <TeacherPhoto teacher={m} className="h-16 w-16 rounded-xl border-2 text-xl" />
                     <span>
                       <span className="block font-bold text-slate-900 underline underline-offset-4 group-hover/m:text-brand-700">
                         {m.name}
                       </span>
-                      <span className="block text-sm text-slate-600">{m.teacher}</span>
+                      <span className="block text-sm text-slate-600">{m.profile?.subject || m.profile?.position}</span>
                     </span>
                   </Link>
                 </li>

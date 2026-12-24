@@ -4,7 +4,8 @@
  * (см. SUPABASE.md). Иначе всё хранится только в этом браузере, для проверки.
  */
 import type { OrgId } from "~entities/tanda-config";
-import type { Application, NewApplication, Teacher } from "./types";
+import { hasCard } from "./types";
+import type { Application, NewApplication, Teacher, TeacherProfile } from "./types";
 
 const URL_BASE = (import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
 const ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
@@ -150,8 +151,13 @@ const readLocal = <T>(key: string): T[] => {
     return [];
   }
 };
-const writeLocal = (key: string, rows: unknown[]) =>
-  localStorage.setItem(key, JSON.stringify(rows));
+const writeLocal = (key: string, rows: unknown[]) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(rows));
+  } catch {
+    throw new Error("В браузере закончилось место. Уберите часть фото или подключите общую базу.");
+  }
+};
 
 // ---------- Преподаватели ----------
 
@@ -161,6 +167,7 @@ interface TeacherRow {
   direction_id: string;
   active: boolean;
   org: OrgId;
+  profile?: TeacherProfile;
 }
 
 const toTeacher = (r: TeacherRow): Teacher => ({
@@ -169,15 +176,18 @@ const toTeacher = (r: TeacherRow): Teacher => ({
   directionId: r.direction_id,
   active: r.active,
   org: r.org ?? "comtehno",
+  profile: r.profile,
 });
 
-const TEACHERS_QUERY =
-  "teachers?select=id,name,direction_id,active,org&order=name,id";
+/** Карточки весят много из-за фото, поэтому в форму ученика они не загружаются */
+const teachersQuery = (withProfile: boolean) =>
+  `teachers?select=id,name,direction_id,active,org${withProfile ? ",profile" : ""}&order=name,id`;
 
 /** Ученику видны только действующие преподаватели, админу — все */
 export const listTeachers = async (
   asAdmin = false,
   org?: OrgId,
+  withProfile = asAdmin,
 ): Promise<Teacher[]> => {
   if (!isRemote) {
     const all = readLocal<Teacher>(LOCAL_TEACHERS).map((t) => ({
@@ -190,37 +200,46 @@ export const listTeachers = async (
   }
   const filter = `${asAdmin ? "" : "&active=is.true"}${org ? `&org=eq.${org}` : ""}`;
   const rows = await readAll<TeacherRow>(
-    `${TEACHERS_QUERY}${filter}`,
+    `${teachersQuery(withProfile)}${filter}`,
     asAdmin,
   );
   return rows.map(toTeacher);
 };
 
+/** Действующие преподаватели с заполненной карточкой */
+export const listTeacherCards = async (): Promise<Teacher[]> =>
+  (await listTeachers(false, undefined, true)).filter(hasCard);
+
+/** Возвращает id новой записи */
 export const addTeacher = async (
   name: string,
   directionId: string,
   org: OrgId,
-) => {
+  profile: TeacherProfile = {},
+): Promise<string> => {
   if (!isRemote) {
+    const id = crypto.randomUUID();
     writeLocal(LOCAL_TEACHERS, [
       ...readLocal<Teacher>(LOCAL_TEACHERS),
-      { id: crypto.randomUUID(), name, directionId, active: true, org },
+      { id, name, directionId, active: true, org, profile },
     ]);
-    return;
+    return id;
   }
-  await request(
-    "teachers",
+  const [row] = await request(
+    "teachers?select=id",
     {
       method: "POST",
-      body: JSON.stringify({ name, direction_id: directionId, org }),
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ name, direction_id: directionId, org, profile }),
     },
     true,
-  );
+  ).then((r) => r.json());
+  return row.id;
 };
 
 export const updateTeacher = async (
   id: string,
-  patch: Partial<Pick<Teacher, "name" | "directionId" | "active">>,
+  patch: Partial<Pick<Teacher, "name" | "directionId" | "active" | "profile">>,
 ) => {
   if (!isRemote) {
     writeLocal(
@@ -239,6 +258,7 @@ export const updateTeacher = async (
         name: patch.name,
         direction_id: patch.directionId,
         active: patch.active,
+        profile: patch.profile,
       }),
     },
     true,

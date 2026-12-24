@@ -10,6 +10,8 @@ create table public.teachers (
   direction_id text not null check (char_length(direction_id) <= 60),
   org text not null default 'comtehno' check (org in ('comtehno', 'muit')),
   active boolean not null default true,
+  -- карточка для учеников: фото, предмет, рассказ о себе (см. TeacherProfile)
+  profile jsonb not null default '{}' check (octet_length(profile::text) <= 400000),
   created_at timestamptz not null default now()
 );
 
@@ -43,7 +45,7 @@ revoke all on public.admins, public.teachers, public.applications
   from anon, authenticated;
 
 -- Ученик (без входа): видит действующих преподавателей и может только отправить заявку.
-grant select (id, name, direction_id, active, org) on public.teachers to anon;
+grant select (id, name, direction_id, active, org, profile) on public.teachers to anon;
 grant insert (name, phone, school, teacher_id, direction_id, match_percent, org, top_skills)
   on public.applications to anon;
 

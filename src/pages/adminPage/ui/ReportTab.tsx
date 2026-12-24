@@ -68,7 +68,7 @@ export const ReportTab: React.FC = () => {
     setError("");
     try {
       const [teachers, applications] = await Promise.all([
-        listTeachers(true, org),
+        listTeachers(true, org, false),
         listApplications(org),
       ]);
       setData({ teachers, applications });
