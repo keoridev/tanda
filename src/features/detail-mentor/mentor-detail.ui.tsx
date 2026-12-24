@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useIsFetching } from "@tanstack/react-query";
+import { ResumeEntry, toEntries } from "~entities/crm";
 import { useTandaConfigStore } from "~entities/tanda-config";
 import { TeacherPhoto, useTeacherCards } from "~features/tandaMentor";
 import { pathKeys } from "~shared/lib/react-router";
@@ -22,6 +23,40 @@ const Fold = ({ title, items = [] }: { title: string; items?: string[] }) =>
         ))}
       </ul>
     </details>
+  );
+
+const H2 = "mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl";
+
+/** Опыт, образование или проекты: записи резюме блоками */
+const Entries = ({ title, items }: { title: string; items: ResumeEntry[] }) =>
+  items.length > 0 && (
+    <section className="mb-10">
+      <h2 className={H2}>{title}</h2>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {items.map((e, i) => (
+          <li key={i} className="box-sm bg-white p-4 text-slate-700 [overflow-wrap:anywhere] sm:p-5">
+            {e.years && (
+              <span className="mb-2 inline-block rounded-full border-2 border-night bg-lemon px-3 py-0.5 text-sm font-bold text-night">
+                {e.years}
+              </span>
+            )}
+            <h3 className="font-bold leading-snug text-slate-900">{e.title}</h3>
+            {e.place && <p className="mt-0.5">{e.place}</p>}
+            {e.text && <p className="mt-2 whitespace-pre-line leading-relaxed">{e.text}</p>}
+            {e.link && /^https?:\/\//i.test(e.link) && (
+              <a
+                href={e.link}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-block py-1 font-bold text-brand-700 underline underline-offset-4"
+              >
+                Открыть проект
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 
 export const MentorDetailPage = ({ mentorId }: { mentorId?: string }) => {
@@ -50,9 +85,10 @@ export const MentorDetailPage = ({ mentorId }: { mentorId?: string }) => {
   }
 
   const profile = teacher.profile ?? {};
-  const job = [profile.position, profile.experience && `опыт ${profile.experience}`]
-    .filter(Boolean)
-    .join(", ");
+  const numbers = [
+    { label: "опыт", value: profile.experience },
+    { label: "выпускников", value: profile.graduates },
+  ].filter((n) => n.value);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -72,16 +108,48 @@ export const MentorDetailPage = ({ mentorId }: { mentorId?: string }) => {
         <div className="min-w-0 self-center [overflow-wrap:anywhere]">
           <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{teacher.name}</h1>
           {profile.subject && <p className="mt-3 text-lg font-bold">Ведёт: {profile.subject}</p>}
-          {job && <p className="mt-1 font-medium first-letter:uppercase">{job}</p>}
+          {profile.position && <p className="mt-1 font-medium">{profile.position}</p>}
           {profile.bio && (
             <p className="mt-4 max-w-2xl whitespace-pre-line leading-relaxed">{profile.bio}</p>
+          )}
+          {numbers.length > 0 && (
+            <dl className="mt-5 flex flex-wrap gap-3">
+              {numbers.map((n) => (
+                <div
+                  key={n.label}
+                  className="flex flex-col-reverse rounded-xl border-2 border-night bg-[#fff] px-4 py-2"
+                >
+                  <dt className="text-sm font-medium">{n.label}</dt>
+                  <dd className="font-display text-xl font-bold">{n.value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
       </header>
 
+      <Entries title="Опыт работы" items={profile.jobs ?? []} />
+      <Entries title="Проекты" items={profile.projects ?? []} />
+
+      {profile.skills && profile.skills.length > 0 && (
+        <section className="mb-10">
+          <h2 className={H2}>Чем владеет</h2>
+          <ul className="flex flex-wrap gap-2">
+            {profile.skills.map((skill) => (
+              <li
+                key={skill}
+                className="rounded-2xl border-2 border-night bg-peach px-3 py-1.5 text-sm font-bold text-night"
+              >
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {profile.outcomes && profile.outcomes.length > 0 && (
         <section className="mb-10">
-          <h2 className="mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl">Чему научит</h2>
+          <h2 className={H2}>Чему научит</h2>
           <ul className="grid gap-3 md:grid-cols-2">
             {profile.outcomes.map((outcome, i) => (
               <li key={i} className="box-sm bg-mint p-4 font-medium text-night">
@@ -92,10 +160,11 @@ export const MentorDetailPage = ({ mentorId }: { mentorId?: string }) => {
         </section>
       )}
 
+      <Entries title="Образование" items={toEntries(profile.education)} />
+
       <div className="space-y-4">
         <Fold title="Программа" items={profile.program} />
         <Fold title="Расписание и консультации" items={profile.schedule} />
-        <Fold title="Образование" items={profile.education} />
       </div>
 
       {teachers.length > 1 && (

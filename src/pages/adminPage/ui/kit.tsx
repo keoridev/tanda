@@ -89,7 +89,7 @@ export const Row: React.FC<RowProps> = ({
   children,
 }) => (
   <div
-    className={`box-sm overflow-hidden bg-white ${
+    className={`box-sm overflow-clip bg-white ${
       open ? "ring-4 ring-brand-600" : ""
     } ${muted ? "border-dashed" : ""}`}
   >
@@ -126,7 +126,7 @@ export const Row: React.FC<RowProps> = ({
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.28, ease: EASE }}
-          className="overflow-hidden"
+          className="overflow-clip"
         >
           <div className="space-y-6 p-3 sm:p-5">{children}</div>
         </motion.div>

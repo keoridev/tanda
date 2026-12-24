@@ -94,6 +94,7 @@ export const TeachersTab: React.FC = () => {
   const [name, setName] = useState("");
   const [directionId, setDirectionId] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [addedId, setAddedId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -118,6 +119,13 @@ export const TeachersTab: React.FC = () => {
     reload();
   }, [reload]);
 
+  // список отсортирован по имени: новая карточка может оказаться далеко внизу
+  useEffect(() => {
+    if (!addedId || !teachers?.some((t) => t.id === addedId)) return;
+    document.getElementById(`teacher-${addedId}`)?.scrollIntoView({ block: "start" });
+    setAddedId("");
+  }, [addedId, teachers]);
+
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
@@ -141,7 +149,10 @@ export const TeachersTab: React.FC = () => {
       const id = await addTeacher(name.trim(), directionId, org);
       setName("");
       // сразу открываем карточку, чтобы заполнить остальное
-      if (!dirty.current) setExpandedId(id);
+      if (!dirty.current) {
+        setExpandedId(id);
+        setAddedId(id);
+      }
     });
   };
 
@@ -159,7 +170,7 @@ export const TeachersTab: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <Panel title="Новый преподаватель" hint="Впишите имя, выберите направление и нажмите «Добавить». Ниже откроется карточка: фото, предмет, рассказ о себе.">
+      <Panel title="Новый преподаватель" hint="Впишите имя, выберите направление и нажмите «Добавить». Сразу откроется карточка, её можно заполнить как резюме.">
       <form
         onSubmit={handleAdd}
         className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
@@ -228,8 +239,8 @@ export const TeachersTab: React.FC = () => {
             Список преподавателей: {teachers.length}
           </h2>
           {teachers.map((t) => (
+            <div key={t.id} id={`teacher-${t.id}`} className="scroll-mt-20 lg:scroll-mt-4">
             <Row
-              key={t.id}
               open={expandedId === t.id}
               onToggle={() => open(expandedId === t.id ? null : t.id)}
               muted={!t.active}
@@ -267,6 +278,7 @@ export const TeachersTab: React.FC = () => {
                   : "Снова показывать ученикам"}
               </button>
             </Row>
+            </div>
           ))}
         </div>
       )}

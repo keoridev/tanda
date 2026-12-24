@@ -29,7 +29,12 @@ export const legacyTeachers: Omit<Teacher, "org">[] = mentors
       program: m.courseProgram.flatMap((year) =>
         year.semesters.map((s) => `${year.title}. ${s.name}: ${s.topics.join(", ")}`),
       ),
-      education: m.education.map((e) => `${e.degree}, ${e.institution}, ${e.period}`),
+      skills: m.skills,
+      education: m.education.map((e) => ({
+        title: e.degree,
+        place: e.institution,
+        years: e.period,
+      })),
       schedule: [
         ...m.schedule.lectures.map((l) => `Лекции. ${l}`),
         ...m.schedule.consultations.map((c) => `Консультации. ${c}`),

@@ -1,5 +1,18 @@
 import type { OrgId } from "~entities/tanda-config";
 
+/** Запись резюме: место работы, учёба или проект */
+export interface ResumeEntry {
+  title: string;
+  place?: string;
+  years?: string;
+  text?: string;
+  link?: string;
+}
+
+/** Раньше образование хранилось простыми строками: читаем и такие */
+export const toEntries = (list?: (ResumeEntry | string)[]): ResumeEntry[] =>
+  (list ?? []).map((e) => (typeof e === "string" ? { title: e } : e));
+
 /** Карточка преподавателя, которую видит ученик. Все поля заполняются в админке */
 export interface TeacherProfile {
   /** Сжатое фото (data:image/jpeg) или путь к файлу сайта */
@@ -10,7 +23,11 @@ export interface TeacherProfile {
   bio?: string;
   outcomes?: string[];
   program?: string[];
-  education?: string[];
+  skills?: string[];
+  graduates?: string;
+  jobs?: ResumeEntry[];
+  projects?: ResumeEntry[];
+  education?: (ResumeEntry | string)[];
   schedule?: string[];
   /** Перенесён из старых данных сайта: старая ссылка на страницу продолжает работать */
   legacyId?: string;
