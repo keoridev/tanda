@@ -10,7 +10,7 @@ import { queryClient } from "~shared/lib/react-query/react-query.lib";
 
 const theme = createTheme({
   typography: {
-    fontFamily: "Geologica, serif",
+    fontFamily: "Onest, sans-serif",
   },
 });
 

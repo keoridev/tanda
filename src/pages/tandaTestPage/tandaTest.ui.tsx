@@ -146,7 +146,7 @@ const QuizInner = ({ onChangeOrg }: { onChangeOrg: () => void }) => {
         totalQuestions={totalQuestions}
       />
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:justify-center sm:px-6 sm:py-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentQuestion.id}

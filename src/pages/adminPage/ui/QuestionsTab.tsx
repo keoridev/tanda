@@ -71,7 +71,7 @@ export const QuestionsTab: React.FC = () => {
         </button>
       </div>
 
-      <details className="rounded-xl border border-slate-300 bg-white px-4 py-3">
+      <details className="box-sm bg-white px-4 py-3">
         <summary className="cursor-pointer text-sm font-semibold text-slate-900">
           Ученик видит {questions.filter((q) => q.enabled).length} из {questions.length}{" "}
           вопросов. Максимум баллов по навыкам
@@ -148,7 +148,7 @@ export const QuestionsTab: React.FC = () => {
               >
               <div className="space-y-3">
               {question.options.map((opt) => (
-                <div key={opt.id} className="rounded-xl border border-slate-300 bg-slate-50 p-3">
+                <div key={opt.id} className="box-sm bg-slate-50 p-3">
                   <div className="flex items-center gap-3">
                     <Lead>{opt.value}</Lead>
                     <input

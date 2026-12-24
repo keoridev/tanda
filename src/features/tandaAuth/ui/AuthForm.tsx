@@ -28,7 +28,7 @@ interface AuthFormProps {
 const NO_TEACHER = "none";
 
 const inputCls =
-  "h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25";
+  "h-12 w-full rounded-xl border-2 border-[var(--line)] bg-white px-3 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-brand-600";
 
 const Field = ({
   label,
@@ -38,7 +38,7 @@ const Field = ({
   children: React.ReactNode;
 }) => (
   <label className="block">
-    <span className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
+    <span className="mb-1.5 flex items-center gap-2 text-sm font-bold text-slate-900">
       {label}
     </span>
     {children}
@@ -169,44 +169,44 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
   };
 
   return (
-    <div className="relative grid min-h-[100dvh] grid-rows-[auto_1fr] bg-surface md:grid-cols-2 md:grid-rows-1">
-      <ThemeToggle className="absolute right-3 top-3 z-10 max-md:text-white max-md:hover:bg-white/15 sm:right-6 sm:top-5" />
-      <div className="flex flex-col gap-4 bg-ink px-4 py-5 text-white sm:gap-10 sm:p-10 lg:p-16">
+    <div className="mx-auto min-h-[100dvh] w-full max-w-5xl px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+      <div className="flex items-center justify-between">
         <Link to="/" viewTransition aria-label="TANDA, на главную">
-          <Logo light />
+          <Logo />
         </Link>
-        <div>
-          <h1 className="font-display text-3xl font-extrabold leading-none tracking-tight sm:text-6xl">
+        <ThemeToggle />
+      </div>
+      <div className="mt-5 grid gap-5 sm:mt-8 sm:gap-7 md:grid-cols-2 md:items-stretch">
+        <div className="box flex flex-col bg-coral p-5 text-night sm:p-8">
+          <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-4xl">
             Результат готов
           </h1>
-          <p className="mt-3 max-w-md text-brand-100 sm:mt-5 sm:text-lg">
+          <p className="mt-2 max-w-md font-medium sm:mt-4 sm:text-lg">
             Напишите, кто вы, и он откроется. Имя и телефон получат сотрудники Comtehno или МУИТ.
           </p>
+          {preview.length > 0 && (
+            <div aria-hidden="true" className="mt-auto hidden pt-8 md:block">
+              <p className="mb-4 font-bold">Ваши четыре лучших направления</p>
+              <ul className="space-y-3">
+                {preview.map((m, i) => (
+                  <li key={m.faculty.id} className="grid grid-cols-[1fr_4.5rem] items-center gap-4">
+                    <Meter
+                      value={m.matchPercent}
+                      delay={0.2 + i * 0.1}
+                      track="rounded-full border-2 border-night bg-[#fff]"
+                      fill={i === 0 ? "bg-violet" : "bg-lemon"}
+                      className="h-6"
+                    />
+                    <span className="text-right font-display text-lg font-bold">
+                      <CountUp value={m.matchPercent} suffix="%" />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-        {preview.length > 0 && (
-          <div aria-hidden="true" className="mt-auto hidden md:block">
-            <p className="mb-5 text-brand-100">Ваши четыре лучших направления</p>
-            <ul className="space-y-4">
-              {preview.map((m, i) => (
-                <li key={m.faculty.id} className="grid grid-cols-[1fr_4rem] items-center gap-4">
-                  <Meter
-                    value={m.matchPercent}
-                    delay={0.2 + i * 0.1}
-                    track="bg-white/15"
-                    fill={i === 0 ? "bg-sun-400" : "bg-brand-400"}
-                    className="h-4"
-                  />
-                  <span className="text-right font-display text-xl font-bold">
-                    <CountUp value={m.matchPercent} suffix="%" />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-      <div className="flex px-4 py-7 md:items-center pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-10 lg:p-16">
-        <div className="w-full max-w-md">
+        <div className="box bg-white p-5 sm:p-8">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Field label="Имя и фамилия">
           <input
@@ -238,7 +238,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
           />
         </Field>
         {placeKnown ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg bg-brand-50 px-3 py-3 text-sm">
+          <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[var(--line)] bg-brand-50 px-3 py-3 text-sm">
             <span className="min-w-0 text-gray-800">
               <b>{linkTeacher?.name}</b>, {school}
             </span>
@@ -326,7 +326,7 @@ export const AuthForm = ({ testResults }: AuthFormProps) => {
         <button
           type="submit"
           disabled={sending}
-          className="w-full cursor-pointer rounded-full bg-brand-600 py-3.5 font-display text-lg font-bold text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60"
+          className="pop h-14 w-full cursor-pointer bg-brand-600 text-lg font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60"
         >
           {sending ? "Отправляю..." : "Показать результат"}
         </button>

@@ -149,11 +149,11 @@ export const ReportTab: React.FC = () => {
     ["Учеников привели", report.totals.students],
     ["Школ", report.totals.schools],
   ];
-  const card = "min-w-0 rounded-xl border border-slate-300 bg-white p-4 sm:p-5";
+  const card = "min-w-0 box-sm bg-white p-4 sm:p-5";
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-300 bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 box-sm bg-white p-4">
         <Field label="С даты">
           <input
             type="date"
@@ -184,7 +184,7 @@ export const ReportTab: React.FC = () => {
       <section>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {totals.map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse justify-end rounded-xl border border-slate-300 bg-white p-4">
+            <div key={label} className="flex flex-col-reverse justify-end box-sm bg-white p-4">
               <dt className="text-sm font-semibold text-slate-800">{label}</dt>
               <dd className="font-display text-4xl font-extrabold text-brand-700 sm:text-5xl">
                 <CountUp value={value} />

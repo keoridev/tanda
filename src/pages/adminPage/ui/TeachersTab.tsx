@@ -35,7 +35,7 @@ const ShareLink: React.FC<{ teacher: Teacher }> = ({ teacher }) => {
   }, [url]);
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4">
+    <div className="space-y-3 box-sm bg-slate-50 p-4">
       <Field label="Школа, куда идёте (подставится ученику сама)">
         <input
           value={school}

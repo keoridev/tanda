@@ -45,7 +45,7 @@ export const ThemeToggle = ({ className = "" }: { className?: string }) => {
       }}
       aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
       title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--line)] text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${className}`}
     >
       {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>

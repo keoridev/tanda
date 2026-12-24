@@ -13,18 +13,18 @@ const Fold = ({
   hint?: string;
   children: React.ReactNode;
 }) => (
-  <details className="group border-t border-slate-300">
-    <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
+  <details className="box-sm group bg-white">
+    <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
       <span className="min-w-0">
-        <span className="block font-semibold text-slate-900">{title}</span>
+        <span className="block font-bold text-slate-900">{title}</span>
         {hint && <span className="mt-0.5 block text-sm text-slate-600">{hint}</span>}
       </span>
       <ChevronDown
         aria-hidden="true"
-        className="ml-auto h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+        className="ml-auto h-6 w-6 shrink-0 text-slate-900 transition-transform group-open:rotate-180"
       />
     </summary>
-    <div className="pb-6 pt-1">{children}</div>
+    <div className="px-4 pb-5 pt-1">{children}</div>
   </details>
 );
 
@@ -73,45 +73,47 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
-              className="cursor-pointer py-2 text-base text-brand-700 underline underline-offset-4"
+              className="pop h-11 cursor-pointer bg-white px-5 font-bold text-slate-900"
             >
               Назад
             </button>
           </nav>
         </div>
 
-        <header className="mb-12 grid gap-6 sm:grid-cols-[14rem_1fr] sm:gap-10">
+        <header className="box mb-10 grid gap-5 bg-lilac p-5 text-night sm:grid-cols-[14rem_1fr] sm:gap-8 sm:p-8">
           <img
             src={mentor.image}
             alt=""
-            className="aspect-square w-full max-w-56 object-cover"
+            className="aspect-square w-full max-w-56 rounded-2xl border-[3px] border-night object-cover"
           />
           <div className="self-end">
-            <h1 className="font-display text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
               {mentor.name}
             </h1>
-            <p className="mt-3 text-lg text-slate-800">Ведёт: {mentor.teacher}</p>
-            <p className="mt-1 text-slate-600">
+            <p className="mt-3 text-lg font-bold">Ведёт: {mentor.teacher}</p>
+            <p className="mt-1 font-medium">
               {mentor.profession}, опыт {mentor.experience}
             </p>
-            <p className="mt-4 max-w-2xl leading-relaxed text-slate-700">{mentor.bio}</p>
+            <p className="mt-4 max-w-2xl leading-relaxed">{mentor.bio}</p>
           </div>
         </header>
 
         <section className="mb-10">
-          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">Чему научит</h2>
-          <ul className="list-disc gap-x-12 space-y-2 pl-5 text-slate-800 marker:text-slate-400 md:columns-2">
+          <h2 className="mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl">Чему научит</h2>
+          <ul className="grid gap-3 md:grid-cols-2">
             {mentor.learningOutcomes.map((outcome) => (
-              <li key={outcome}>{outcome}</li>
+              <li key={outcome} className="box-sm bg-mint p-4 font-medium text-night">
+                {outcome}
+              </li>
             ))}
           </ul>
         </section>
 
         <section className="mb-10">
-          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
+          <h2 className="mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl">
             Программа
           </h2>
-          <div className="border-b border-slate-300">
+          <div className="space-y-4">
             {mentor.courseProgram.map((year) => (
               <Fold key={year.year} title={year.title} hint={year.description}>
                 <div className="grid gap-6 md:grid-cols-3">
@@ -129,10 +131,10 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </section>
 
         <section>
-          <h2 className="mb-4 font-display text-2xl font-bold text-slate-900">
+          <h2 className="mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl">
             О преподавателе
           </h2>
-          <div className="border-b border-slate-300">
+          <div className="space-y-4">
             <Fold title="Расписание и консультации">
               <div className="grid gap-6 md:grid-cols-2">
                 <BulletList title="Лекции" items={mentor.schedule.lectures} />
@@ -165,7 +167,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
         </section>
         <nav
           aria-label="Другие преподаватели"
-          className="mt-12 flex flex-col justify-between gap-4 border-t border-slate-300 pt-6 sm:flex-row"
+          className="mt-10 flex flex-col justify-between gap-4 sm:flex-row"
         >
           {[prevMentor, nextMentor].map((m, i) =>
             m ? (
@@ -173,7 +175,7 @@ export const MentorDetailPage: React.FC<MentorDetailPageProps> = ({
                 key={m.id}
                 type="button"
                 onClick={() => navigate(pathKeys.mentors.byId(m.id))}
-                className={`cursor-pointer py-1 text-left text-slate-600 ${i ? "sm:ml-auto sm:text-right" : ""}`}
+                className={`box-sm cursor-pointer bg-white px-5 py-3 text-left text-slate-600 ${i ? "sm:ml-auto sm:text-right" : ""}`}
               >
                 {i ? "Следующий" : "Предыдущий"}
                 <span className="block font-semibold text-slate-900 underline underline-offset-4">

@@ -22,11 +22,11 @@ export const Logo = ({
 }) => (
   <span className="flex items-center gap-2.5">
     <LogoMark className="h-10 w-10" />
-    <span className="font-display leading-none">
+    <span className="leading-none">
       <span
-        className={`block text-xl font-extrabold tracking-wide ${light ? "text-white" : "text-slate-900"}`}
+        className={`block font-display text-lg font-extrabold ${light ? "text-white" : "text-slate-900"}`}
       >
-        TAN<span className={light ? "text-brand-200" : "text-brand-600"}>DA</span>
+        TAN<span className={light ? "text-brand-200" : "text-brand-700"}>DA</span>
       </span>
       <span
         className={`mt-1 text-[11px] ${compact ? "hidden min-[440px]:block" : "block"} font-medium tracking-wide ${light ? "text-white/70" : "text-slate-500"}`}

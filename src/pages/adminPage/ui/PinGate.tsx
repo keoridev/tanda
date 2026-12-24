@@ -52,7 +52,7 @@ export const PinScreen = ({
               autoFocus
               value={value}
               onChange={(e) => handleChange(e.target.value)}
-              className="min-w-0 flex-1 px-4 py-3 rounded-lg border border-slate-300 font-display text-lg focus:outline-none focus:border-brand-600"
+              className="min-w-0 flex-1 px-4 py-3 rounded-xl border-2 border-[var(--line)] bg-white text-slate-900 font-display text-lg focus:outline-none focus:border-brand-600"
             />
             <button
               type="button"
@@ -63,7 +63,7 @@ export const PinScreen = ({
             </button>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-rose-600">
               Неверный PIN
             </p>
           )}
@@ -77,7 +77,7 @@ export const PinScreen = ({
           </label>
           <button
             type="submit"
-            className="w-full py-3 rounded-lg bg-brand-600 text-white font-semibold cursor-pointer hover:bg-brand-700"
+            className="w-full pop w-full h-13 bg-brand-600 text-white font-bold cursor-pointer"
           >
             Войти
           </button>

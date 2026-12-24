@@ -4,7 +4,7 @@ import { ThemeToggle } from "~shared/ui/theme-toggle";
 
 export const HomeHeader = () => {
   return (
-    <header className="sticky top-0 z-30 bg-surface">
+    <header className="sticky top-0 z-30 border-b-[3px] border-[var(--line)] bg-white">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
         <Link to="/" aria-label="TANDA, на главную" className="shrink-0">
           <Logo compact />
@@ -14,7 +14,7 @@ export const HomeHeader = () => {
         <Link
           to="/test"
           viewTransition
-          className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
+          className="pop inline-flex h-10 items-center justify-center whitespace-nowrap bg-brand-600 px-5 text-sm font-bold text-white"
         >
           Пройти тест
         </Link>

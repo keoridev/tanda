@@ -17,11 +17,13 @@ const AngleTick = ({
   x,
   y,
   cx,
+  cy,
   payload,
 }: {
   x?: number;
   y?: number;
   cx?: number;
+  cy?: number;
   payload?: { value: string };
 }) => {
   const raw = payload?.value ?? "";
@@ -31,10 +33,13 @@ const AngleTick = ({
       ? [`${raw.slice(0, 8)}-`, raw.slice(8)]
       : raw.split(" ");
   const anchor = (x ?? 0) > (cx ?? 0) + 4 ? "start" : (x ?? 0) < (cx ?? 0) - 4 ? "end" : "middle";
+  // нижнюю подпись не поднимаем, иначе она наезжает на сетку
+  const below = anchor === "middle" && (y ?? 0) > (cy ?? 0);
+  const first = below ? 10 : words.length > 1 ? -6 : 4;
   return (
-    <text x={x} y={y} textAnchor={anchor} style={{ fill: "var(--chart-tick)" }} fontSize={12} fontWeight={600}>
+    <text x={x} y={y} textAnchor={anchor} style={{ fill: "var(--chart-tick)" }} fontSize={12} fontWeight={700}>
       {words.map((w, i) => (
-        <tspan key={i} x={x} dy={i === 0 ? (words.length > 1 ? -6 : 4) : 14}>
+        <tspan key={i} x={x} dy={i === 0 ? first : 14}>
           {w}
         </tspan>
       ))}
@@ -47,9 +52,9 @@ export const SkillRadar = ({
 }: {
   data: { name: string; percent: number }[];
 }) => (
-  <div className="-mx-4 h-80 sm:mx-0 sm:h-[30rem]">
+  <div className="h-72 sm:h-[24rem]">
     <ResponsiveContainer>
-      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 72, bottom: 22, left: 72 }}>
+      <RadarChart data={data} outerRadius="92%" margin={{ top: 22, right: 78, bottom: 22, left: 78 }}>
         <PolarGrid stroke="var(--chart-grid)" />
         <PolarRadiusAxis
           angle={90}
@@ -66,7 +71,7 @@ export const SkillRadar = ({
           stroke={BRAND}
           strokeWidth={3}
           fill={BRAND}
-          fillOpacity={0.22}
+          fillOpacity={0.35}
           isAnimationActive={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
           animationBegin={150}
           animationDuration={1100}

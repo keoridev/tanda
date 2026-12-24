@@ -148,7 +148,7 @@ export const AdminPage: React.FC = () => {
               aria-pressed={org === o.id}
               onClick={() => setOrg(o.id)}
               className={`cursor-pointer rounded-md px-2 py-1.5 text-sm font-semibold transition-colors ${
-                org === o.id ? "bg-[#fff] text-[#10241a]" : "text-white/80 hover:bg-white/10 hover:text-white"
+                org === o.id ? "bg-[#fff] text-night" : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               {o.name}
@@ -254,7 +254,7 @@ export const AdminPage: React.FC = () => {
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
         <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b-2 border-slate-300 pb-5">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b-[3px] border-[var(--line)] pb-5">
           <div className="min-w-0">
             <h1 className="font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">{currentTab.label}</h1>
             <p className="mt-1.5 max-w-2xl text-slate-700">{currentTab.hint}</p>
@@ -264,7 +264,7 @@ export const AdminPage: React.FC = () => {
           </p>
         </div>
         {!isRemote && (activeTab === "report" || activeTab === "teachers") && (
-          <p className="mb-5 rounded-xl border border-amber-800/40 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+          <p className="mb-5 box-sm bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
             Общая база не подключена: преподаватели и ученики видны только на
             этом компьютере. Как подключить: файл SUPABASE.md.
           </p>

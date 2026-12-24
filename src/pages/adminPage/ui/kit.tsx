@@ -21,8 +21,8 @@ export const Panel: React.FC<{
   className?: string;
   children: React.ReactNode;
 }> = ({ title, hint, action, className = "", children }) => (
-  <section className={`min-w-0 rounded-xl border border-slate-300 bg-white ${className}`}>
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+  <section className={`box-sm min-w-0 bg-white ${className}`}>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--line)] px-4 py-3.5 sm:px-5">
       <div className="min-w-0">
         <h2 className="font-display text-lg font-bold text-slate-900">{title}</h2>
         {hint && <p className="text-sm text-slate-600">{hint}</p>}
@@ -89,8 +89,8 @@ export const Row: React.FC<RowProps> = ({
   children,
 }) => (
   <div
-    className={`overflow-hidden rounded-xl border bg-white transition-colors ${
-      open ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-300 hover:border-brand-600"
+    className={`box-sm overflow-hidden bg-white ${
+      open ? "ring-4 ring-brand-600" : ""
     } ${muted ? "border-dashed" : ""}`}
   >
     <button
@@ -98,7 +98,7 @@ export const Row: React.FC<RowProps> = ({
       onClick={onToggle}
       aria-expanded={open}
       className={`flex w-full cursor-pointer items-center gap-3 p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:gap-4 sm:px-4 ${
-        open ? "border-b border-slate-200 bg-brand-50" : ""
+        open ? "border-b-2 border-[var(--line)] bg-brand-50" : ""
       }`}
     >
       {lead}

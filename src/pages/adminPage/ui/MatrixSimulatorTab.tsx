@@ -13,7 +13,7 @@ const level = (w: number) =>
   w <= 0 ? 0 : w <= 25 ? 1 : w <= 50 ? 2 : w < 75 ? 3 : 4;
 const heat = (w: number): React.CSSProperties => ({
   backgroundColor: `color-mix(in oklab, var(--color-brand-600) ${HEAT[level(w)]}%, var(--field-bg))`,
-  color: level(w) === 4 ? "var(--field-bg)" : "var(--color-slate-900)",
+  color: level(w) === 4 ? "#ffffff" : "var(--color-slate-900)",
 });
 
 export const MatrixSimulatorTab: React.FC = () => {
