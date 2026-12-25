@@ -1,12 +1,11 @@
 import type { OrgId } from "~entities/tanda-config";
 
-/** Запись резюме: место работы, учёба или проект */
+/** Запись резюме: место работы или учёба */
 export interface ResumeEntry {
   title: string;
   place?: string;
   years?: string;
   text?: string;
-  link?: string;
 }
 
 /** Раньше образование хранилось простыми строками: читаем и такие */
@@ -26,7 +25,6 @@ export interface TeacherProfile {
   skills?: string[];
   graduates?: string;
   jobs?: ResumeEntry[];
-  projects?: ResumeEntry[];
   education?: (ResumeEntry | string)[];
   schedule?: string[];
   /** Перенесён из старых данных сайта: старая ссылка на страницу продолжает работать */

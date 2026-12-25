@@ -27,7 +27,7 @@ const Fold = ({ title, items = [] }: { title: string; items?: string[] }) =>
 
 const H2 = "mb-4 font-display text-xl font-bold text-slate-900 sm:text-2xl";
 
-/** Опыт, образование или проекты: записи резюме блоками */
+/** Опыт или образование: записи резюме блоками */
 const Entries = ({ title, items }: { title: string; items: ResumeEntry[] }) =>
   items.length > 0 && (
     <section className="mb-10">
@@ -43,16 +43,6 @@ const Entries = ({ title, items }: { title: string; items: ResumeEntry[] }) =>
             <h3 className="font-bold leading-snug text-slate-900">{e.title}</h3>
             {e.place && <p className="mt-0.5">{e.place}</p>}
             {e.text && <p className="mt-2 whitespace-pre-line leading-relaxed">{e.text}</p>}
-            {e.link && /^https?:\/\//i.test(e.link) && (
-              <a
-                href={e.link}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-block py-1 font-bold text-brand-700 underline underline-offset-4"
-              >
-                Открыть проект
-              </a>
-            )}
           </li>
         ))}
       </ul>
@@ -129,7 +119,6 @@ export const MentorDetailPage = ({ mentorId }: { mentorId?: string }) => {
       </header>
 
       <Entries title="Опыт работы" items={profile.jobs ?? []} />
-      <Entries title="Проекты" items={profile.projects ?? []} />
 
       {profile.skills && profile.skills.length > 0 && (
         <section className="mb-10">

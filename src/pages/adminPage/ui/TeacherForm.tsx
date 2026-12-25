@@ -9,7 +9,7 @@ import { Field, Group } from "./kit";
 import { dangerBtn, inputCls, primaryBtn, secondaryBtn } from "./styles";
 
 type TextKey = "subject" | "position" | "experience" | "graduates";
-type EntryKey = "jobs" | "education" | "projects";
+type EntryKey = "jobs" | "education";
 type ListKey = "outcomes" | "program" | "schedule";
 
 const TEXTS: { key: TextKey; label: string; placeholder: string }[] = [
@@ -49,17 +49,6 @@ const ENTRIES: {
       { key: "years", label: "Годы", placeholder: "2015 – 2019" },
     ],
   },
-  {
-    key: "projects",
-    title: "Проекты",
-    hint: "Необязательно: свои работы или работы студентов.",
-    addLabel: "Добавить проект",
-    fields: [
-      { key: "title", label: "Название", placeholder: "Сайт городской библиотеки" },
-      { key: "link", label: "Ссылка", placeholder: "example.kg" },
-      { key: "text", label: "Что это", placeholder: "Одно-два предложения", long: true },
-    ],
-  },
 ];
 
 const LISTS: { key: ListKey; label: string; placeholder: string }[] = [
@@ -72,18 +61,17 @@ const split = (text: string, by: RegExp) => [
   ...new Set(text.split(by).map((l) => l.trim()).filter(Boolean)),
 ];
 
-/** Пустые поля и записи без названия не храним; ссылке без https:// дописываем его */
+/** Пустые поля и записи без названия не храним */
 const cleanEntries = (items: ResumeEntry[]): ResumeEntry[] =>
   items
-    .map((e) => {
-      const entry = Object.fromEntries(
-        Object.entries(e)
-          .map(([k, v]) => [k, (v ?? "").trim()])
-          .filter(([, v]) => v),
-      ) as unknown as ResumeEntry;
-      if (entry.link && !/^https?:\/\//i.test(entry.link)) entry.link = `https://${entry.link}`;
-      return entry;
-    })
+    .map(
+      (e) =>
+        Object.fromEntries(
+          Object.entries(e)
+            .map(([k, v]) => [k, (v ?? "").trim()])
+            .filter(([, v]) => v),
+        ) as unknown as ResumeEntry,
+    )
     .filter((e) => Object.keys(e).length > 0);
 
 const toDraft = (name: string, directionId: string, p: TeacherProfile = {}) => ({
@@ -98,7 +86,6 @@ const toDraft = (name: string, directionId: string, p: TeacherProfile = {}) => (
   skills: (p.skills ?? []).join(", "),
   jobs: p.jobs ?? [],
   education: toEntries(p.education),
-  projects: p.projects ?? [],
   outcomes: (p.outcomes ?? []).join("\n"),
   program: (p.program ?? []).join("\n"),
   schedule: (p.schedule ?? []).join("\n"),
@@ -166,7 +153,6 @@ export const TeacherForm: React.FC<{
     const lists = {
       jobs: cleanEntries(draft.jobs),
       education: cleanEntries(draft.education),
-      projects: cleanEntries(draft.projects),
     };
     const nameless = ENTRIES.find(({ key }) => lists[key].some((x) => !x.title));
     if (nameless) {
