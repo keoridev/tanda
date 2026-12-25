@@ -57,6 +57,7 @@ export const MatrixSimulatorTab: React.FC = () => {
         title="Веса направлений"
         hint="От 0 до 100. Чем сильнее закрашена клетка, тем важнее навык для направления. Чтобы изменить, нажмите на число."
       >
+        <p className="mb-2 text-sm text-slate-600 sm:hidden">Таблицу можно листать вбок.</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[600px] sm:min-w-[760px] border-separate border-spacing-1 text-sm">
             <thead>
@@ -74,11 +75,11 @@ export const MatrixSimulatorTab: React.FC = () => {
             <tbody>
               {faculties.map((fac) => (
                 <tr key={fac.id} className="group">
-                  <th className="sticky left-0 w-32 min-w-32 max-w-32 bg-white py-1 pr-2 text-left text-xs font-semibold leading-snug sm:w-auto sm:pr-3 sm:text-sm text-slate-900 group-focus-within:text-brand-700 group-hover:text-brand-700 sm:max-w-72">
+                  <th className="sticky left-0 w-16 min-w-16 max-w-16 bg-white py-1 pr-2 text-left text-xs font-semibold leading-snug sm:w-auto sm:min-w-32 sm:pr-3 sm:text-sm text-slate-900 group-focus-within:text-brand-700 group-hover:text-brand-700 sm:max-w-72">
                     {fac.code && (
                       <span className="block font-display text-sm font-bold sm:hidden">{fac.code}</span>
                     )}
-                    <span className="line-clamp-2 font-normal sm:inline sm:font-semibold">{fac.name}</span>
+                    <span className={`${fac.code ? "sr-only sm:not-sr-only" : "line-clamp-2"} sm:font-semibold`}>{fac.name}</span>
                     {fac.code && (
                       <span className="ml-1.5 hidden text-xs font-normal text-slate-600 sm:inline">{fac.code}</span>
                     )}

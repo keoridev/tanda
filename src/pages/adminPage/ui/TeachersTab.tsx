@@ -95,6 +95,7 @@ export const TeachersTab: React.FC = () => {
   const [directionId, setDirectionId] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [addedId, setAddedId] = useState("");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -164,6 +165,10 @@ export const TeachersTab: React.FC = () => {
     run(async () => {
       for (const t of missing) await addTeacher(t.name, t.directionId, org, t.profile);
     });
+
+  const found = (teachers ?? []).filter((t) =>
+    t.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   const directionName = (id: string) =>
     faculties.find((f) => f.id === id)?.name || "направление удалено";
@@ -238,7 +243,18 @@ export const TeachersTab: React.FC = () => {
           <h2 className="pt-2 font-display text-lg font-bold text-slate-900">
             Список преподавателей: {teachers.length}
           </h2>
-          {teachers.map((t) => (
+          {teachers.length > 5 && (
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Найти по фамилии"
+              aria-label="Найти преподавателя по фамилии"
+              className={`${inputCls} sm:max-w-sm`}
+            />
+          )}
+          {found.length === 0 && <p className="py-4 text-sm text-slate-600">Никого с таким именем нет.</p>}
+          {found.map((t) => (
             <div key={t.id} id={`teacher-${t.id}`} className="scroll-mt-20 lg:scroll-mt-4">
             <Row
               open={expandedId === t.id}
@@ -249,7 +265,10 @@ export const TeachersTab: React.FC = () => {
               meta={
                 <>
                   {t.active && !hasCard(t) && <Badge warn>Карточка не заполнена</Badge>}
-                  {directionName(t.directionId)}
+                  <span className="sm:hidden">
+                    {faculties.find((f) => f.id === t.directionId)?.code || directionName(t.directionId)}
+                  </span>
+                  <span className="hidden sm:inline">{directionName(t.directionId)}</span>
                 </>
               }
             >

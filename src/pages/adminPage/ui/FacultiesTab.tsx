@@ -85,9 +85,10 @@ export const FacultiesTab: React.FC = () => {
             >
               <Group title="Основное">
               <div className="grid gap-3 sm:grid-cols-4">
-                <div className="sm:col-span-2">
+                <div className="sm:col-span-4">
                   <Field label="Название">
-                    <input
+                    <textarea
+                      rows={2}
                       value={fac.name}
                       onChange={(e) =>
                         updateFaculty(fac.id, { name: e.target.value })
@@ -105,8 +106,10 @@ export const FacultiesTab: React.FC = () => {
                     className={inputCls}
                   />
                 </Field>
+                <div className="sm:col-span-3">
                 <Field label="Срок обучения">
-                  <input
+                  <textarea
+                    rows={2}
                     value={fac.duration}
                     onChange={(e) =>
                       updateFaculty(fac.id, { duration: e.target.value })
@@ -114,6 +117,7 @@ export const FacultiesTab: React.FC = () => {
                     className={inputCls}
                   />
                 </Field>
+                </div>
               </div>
               </Group>
 
@@ -135,7 +139,7 @@ export const FacultiesTab: React.FC = () => {
                           })
                         }
                         aria-label={`Удалить «${prof}»`}
-                        className="cursor-pointer rounded-md p-1 text-slate-600 hover:bg-slate-200 hover:text-rose-600"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-slate-600 hover:bg-slate-200 hover:text-rose-600"
                       >
                         <X aria-hidden="true" className="h-4 w-4" />
                       </button>
@@ -170,7 +174,7 @@ export const FacultiesTab: React.FC = () => {
                         key={skill.id}
                         className="flex items-center gap-3 text-sm text-slate-700"
                       >
-                        <span className="w-36 shrink-0 truncate">
+                        <span className="w-28 shrink-0 leading-tight sm:w-36">
                           {skill.name}
                         </span>
                         <input
@@ -223,7 +227,7 @@ export const FacultiesTab: React.FC = () => {
               </Group>
 
               <details>
-                <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+                <summary className="cursor-pointer py-2.5 text-sm font-semibold text-slate-900">
                   Картинка и цвет
                 </summary>
                 <div className="mt-2 grid gap-3 sm:grid-cols-4">

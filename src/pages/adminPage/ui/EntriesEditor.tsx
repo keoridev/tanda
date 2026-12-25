@@ -32,7 +32,7 @@ export const EntriesEditor: React.FC<{
     <Group title={title} hint={hint}>
       <div className="space-y-3">
         {items.map((entry, i) => (
-          <fieldset key={i} className="box-sm flex gap-3 bg-slate-50 p-3 sm:p-4">
+          <fieldset key={i} className="box-sm flex flex-col-reverse gap-3 bg-slate-50 p-3 sm:flex-row sm:p-4">
             <legend className="sr-only">
               {title}, запись {i + 1}
             </legend>
@@ -64,7 +64,7 @@ export const EntriesEditor: React.FC<{
                 </div>
               ))}
             </div>
-            <div className="flex shrink-0 flex-col gap-2">
+            <div className="flex shrink-0 flex-row-reverse gap-2 sm:flex-col">
               <button
                 type="button"
                 onClick={() => onChange(items.filter((_, n) => n !== i))}

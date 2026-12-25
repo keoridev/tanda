@@ -78,13 +78,13 @@ export const SkillsTab: React.FC = () => {
                       onClick={() => updateSkill(skill.id, { iconName })}
                       aria-label={iconName}
                       aria-pressed={skill.iconName === iconName}
-                      className={`cursor-pointer rounded-md p-1.5 ${
+                      className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md ${
                         skill.iconName === iconName
                           ? "bg-brand-600 text-white"
                           : "text-slate-500 hover:bg-slate-100"
                       }`}
                     >
-                      {renderSkillIcon(iconName, 16)}
+                      {renderSkillIcon(iconName, 20)}
                     </button>
                   ))}
                   <input
@@ -94,7 +94,7 @@ export const SkillsTab: React.FC = () => {
                       updateSkill(skill.id, { color: e.target.value })
                     }
                     aria-label="Цвет навыка"
-                    className="ml-2 h-8 w-10 cursor-pointer"
+                    className="ml-2 h-10 w-12 cursor-pointer"
                   />
                 </div>
               </div>

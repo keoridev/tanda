@@ -254,7 +254,7 @@ export const AdminPage: React.FC = () => {
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-8 lg:pt-10">
         <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b-[3px] border-[var(--line)] pb-5">
+        <div className="mb-6 hidden flex-wrap items-start justify-between gap-3 border-b-[3px] border-[var(--line)] pb-5 lg:flex">
           <div className="min-w-0">
             <h1 className="font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">{currentTab.label}</h1>
             <p className="mt-1.5 max-w-2xl text-slate-700">{currentTab.hint}</p>
@@ -263,6 +263,12 @@ export const AdminPage: React.FC = () => {
             {orgInfo?.kind} {orgInfo?.name}
           </p>
         </div>
+        <p className="mb-4 text-sm text-slate-700 lg:hidden">{currentTab.hint}</p>
+        {["questions", "faculties", "skills", "matrix"].includes(activeTab) && (
+          <p className="box-sm mb-5 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            Изменения сохраняются сразу, но только в этом браузере: ученики на своих телефонах их не увидят.
+          </p>
+        )}
         {!isRemote && (activeTab === "report" || activeTab === "teachers") && (
           <p className="mb-5 box-sm bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
             Общая база не подключена: преподаватели и ученики видны только на

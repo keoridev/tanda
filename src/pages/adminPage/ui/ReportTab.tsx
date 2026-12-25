@@ -56,6 +56,7 @@ const download = (name: string, csv: string) => {
 export const ReportTab: React.FC = () => {
   const faculties = useTandaConfigStore((s) => s.faculties);
   const org = useTandaConfigStore((s) => s.org);
+  const [shown, setShown] = useState(10);
   const [data, setData] = useState<{
     teachers: Teacher[];
     applications: Application[];
@@ -309,7 +310,7 @@ export const ReportTab: React.FC = () => {
           <p className="py-6 text-center text-sm text-slate-500">Пока никого.</p>
         ) : (
           <ul className="border-t border-slate-100">
-            {applications.slice(0, 100).map((a) => (
+            {applications.slice(0, shown).map((a) => (
               <li
                 key={a.id}
                 className="flex items-start justify-between gap-3 border-b border-slate-100 py-2"
@@ -340,10 +341,10 @@ export const ReportTab: React.FC = () => {
             ))}
           </ul>
         )}
-        {applications.length > 100 && (
-          <p className="mt-2 text-xs text-slate-500">
-            Показаны последние 100. Все записи есть в файле для Excel.
-          </p>
+        {applications.length > shown && (
+          <button type="button" onClick={() => setShown(shown + 50)} className={`${secondaryBtn} mt-3 w-full sm:w-auto`}>
+            Показать ещё {Math.min(50, applications.length - shown)}
+          </button>
         )}
       </section>
     </div>
